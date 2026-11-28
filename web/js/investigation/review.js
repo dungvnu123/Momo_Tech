@@ -1,14 +1,21 @@
-const REVIEW_LABEL = { confirmed: "Đồng ý với nhận định của phiên này", rejected: "Bác bỏ nhận định của phiên này", needs_information: "Cần kiểm tra thêm" };
-const reviewTime = value => new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+const REVIEW_LABEL = {
+  confirmed: "Đồng ý với nhận định của phiên này",
+  rejected: "Bác bỏ nhận định của phiên này",
+  needs_information: "Cần kiểm tra thêm"
+};
+const reviewTime = formatDateTime;
 let reviewRequest = 0;
 
 async function loadVerification(alertId, preferredVersion = null) {
-  const request = ++reviewRequest, box = $("#verification");
+  const request = ++reviewRequest,
+    box = $("#verification");
   box.hidden = false;
   box.innerHTML = '<h3>Xác minh của nhân viên</h3><p role="status">Đang tải…</p>';
   const active = () => request === reviewRequest && current === alertId;
   try {
-    const { user } = await staffApi("staff/me");
+    const {
+      user
+    } = await staffApi("staff/me");
     if (!active()) return;
     if (!user) {
       box.innerHTML = '<h3>Xác minh của nhân viên</h3><p>Agent tự điều tra. Nhân viên đăng nhập để xem lịch sử và xác minh kết quả sau đó.</p><button class="btn ghost" id="staff-signin">Đăng nhập nhân viên</button>';
@@ -29,8 +36,11 @@ async function loadVerification(alertId, preferredVersion = null) {
       <p id="review-message" role="status"></p><h4>Lịch sử xác minh</h4><div id="review-history"></div>
       <button id="more-reviews" class="chip" hidden>Thêm lịch sử</button>`;
     $("#staff-signout").onclick = async () => {
-      try { await logoutStaff(); }
-      catch (error) { if (active()) $("#review-message").textContent = error.message; }
+      try {
+        await logoutStaff();
+      } catch (error) {
+        if (active()) $("#review-message").textContent = error.message;
+      }
     };
     const options = () => {
       $("#review-version").innerHTML = versions.map(v => `<option value="${esc(v.version_id)}">${esc(reviewTime(v.created_at))} · ${esc(v.mode)} · ${esc(v.verdict)}</option>`).join("");
@@ -52,15 +62,22 @@ async function loadVerification(alertId, preferredVersion = null) {
       try {
         const data = await staffApi(`cases/${encodeURIComponent(alertId)}/verification?offset=${nextReview}`);
         if (!active()) return;
-        appendReviews(data.items); nextReview = data.next_offset;
+        appendReviews(data.items);
+        nextReview = data.next_offset;
         $("#more-reviews").hidden = nextReview === null;
-      } catch (error) { if (active()) $("#review-message").textContent = error.message; }
-      finally { if (active()) $("#more-reviews").disabled = false; }
+      } catch (error) {
+        if (active()) $("#review-message").textContent = error.message;
+      } finally {
+        if (active()) $("#more-reviews").disabled = false;
+      }
     };
     const selectVersion = async () => {
       const version = $("#review-version").value;
       $("#review-form-container").innerHTML = "";
-      if (!version) { $("#review-preview").textContent = "Chưa có kết quả đã lưu. Chạy Điều tra trước."; return; }
+      if (!version) {
+        $("#review-preview").textContent = "Chưa có kết quả đã lưu. Chạy Điều tra trước.";
+        return;
+      }
       try {
         const data = await staffApi(`cases/${encodeURIComponent(alertId)}/versions/${encodeURIComponent(version)}`);
         if (!active() || $("#review-version").value !== version) return;
@@ -85,10 +102,16 @@ async function loadVerification(alertId, preferredVersion = null) {
           <label class="review-share"><input id="review-share" type="checkbox"> Chia sẻ lý do với Agent ở lần điều tra sau; tránh nhập dữ liệu cá nhân</label>
           <button id="review-submit" class="btn">Lưu xác minh</button></form>`;
         $("#case-review-form").onsubmit = async (event) => {
-          event.preventDefault(); $("#review-submit").disabled = true;
-          const payload = { version_id: version, expected_revision: review.revision,
-            outcome: $("#review-outcome").value, reason: $("#review-reason").value,
-            evidence_refs: [...$("#review-sources").selectedOptions].map(o => o.value), share_with_agent: $("#review-share").checked };
+          event.preventDefault();
+          $("#review-submit").disabled = true;
+          const payload = {
+            version_id: version,
+            expected_revision: review.revision,
+            outcome: $("#review-outcome").value,
+            reason: $("#review-reason").value,
+            evidence_refs: [...$("#review-sources").selectedOptions].map(o => o.value),
+            share_with_agent: $("#review-share").checked
+          };
           if (payload.outcome !== "needs_information" && !payload.evidence_refs.length) {
             $("#review-message").textContent = "Chọn ít nhất một nguồn đã đối chiếu để đồng ý hoặc bác bỏ nhận định.";
             $("#review-submit").disabled = false;
@@ -96,10 +119,20 @@ async function loadVerification(alertId, preferredVersion = null) {
           }
           try {
             await staffApi(`cases/${encodeURIComponent(alertId)}/reviews`, payload);
-            if (active()) { await loadVerification(alertId, version); await loadStaffWorkspace(); }
-          } catch (error) { if (active()) { $("#review-message").textContent = error.message; $("#review-submit").disabled = false; } }
+            if (active()) {
+              await loadVerification(alertId, version);
+              await loadStaffWorkspace();
+            }
+          } catch (error) {
+            if (active()) {
+              $("#review-message").textContent = error.message;
+              $("#review-submit").disabled = false;
+            }
+          }
         };
-      } catch (error) { if (active()) $("#review-message").textContent = error.message; }
+      } catch (error) {
+        if (active()) $("#review-message").textContent = error.message;
+      }
     };
     $("#review-version").onchange = selectVersion;
     $("#more-versions").onclick = async (event) => {
@@ -108,12 +141,24 @@ async function loadVerification(alertId, preferredVersion = null) {
         const selected = $("#review-version").value;
         const data = await staffApi(`cases/${encodeURIComponent(alertId)}/versions?offset=${nextVersion}`);
         if (!active()) return;
-        versions.push(...data.items); nextVersion = data.next_offset; options(); $("#review-version").value = selected;
-      } catch (error) { if (active()) $("#review-message").textContent = error.message; }
-      finally { if (active()) $("#more-versions").disabled = false; }
+        versions.push(...data.items);
+        nextVersion = data.next_offset;
+        options();
+        $("#review-version").value = selected;
+      } catch (error) {
+        if (active()) $("#review-message").textContent = error.message;
+      } finally {
+        if (active()) $("#more-versions").disabled = false;
+      }
     };
     await selectVersion();
   } catch (error) {
-    if (active()) { box.textContent = error.message; const retry = document.createElement("button"); retry.textContent = "Tải lại xác minh"; retry.onclick = () => loadVerification(alertId); box.append(retry); }
+    if (active()) {
+      box.textContent = error.message;
+      const retry = document.createElement("button");
+      retry.textContent = "Tải lại xác minh";
+      retry.onclick = () => loadVerification(alertId);
+      box.append(retry);
+    }
   }
 }

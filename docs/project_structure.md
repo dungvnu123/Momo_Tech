@@ -50,12 +50,17 @@ app/
 
 web/
 ├── app.js                     # khởi động màn đội rủi ro
+├── assets/                    # icon SVG dùng chung
+├── styles/                    # tokens, base, layout, components, overview, investigation, responsive
 ├── js/
 │   ├── core.js, auth.js, navigation.js
+│   ├── ui/                    # định dạng tiếng Việt, menu, tìm kiếm và tiêu đề màn
+│   ├── staff/                 # phiên nhân viên và đăng nhập
 │   ├── overview.js, shield.js, transfers.js, simulation.js, replay.js
 │   └── investigation/         # state, queue, graph, runner, case, evidence
 └── vi/
     ├── vi.js                  # khởi động app khách
+    ├── styles/                # bố cục và thành phần ví, dùng chung tokens của web
     └── js/                    # core, auth, profile, inbox, loans, transfers, history
 
 flows/

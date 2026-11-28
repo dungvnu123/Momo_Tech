@@ -144,6 +144,7 @@ def run():
             )
             try:
                 page = browser.new_page(viewport={"width": 1440, "height": 1100})
+                page.emulate_media(reduced_motion="reduce")
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.add_init_script("localStorage.setItem('tab','shield')")
@@ -259,6 +260,43 @@ def run():
                     "Chưa có kết quả Agent thật"
                 )
                 expect(page.locator("#staff-run-selected")).to_be_visible()
+                mobile = browser.new_page(
+                    viewport={"width": 390, "height": 844}, reduced_motion="reduce"
+                )
+                mobile.on("pageerror", lambda error: errors.append(str(error)))
+                mobile.add_init_script("localStorage.setItem('tab','net')")
+                mobile.goto(f"http://127.0.0.1:{port}/")
+                expect(mobile.locator("#login")).to_be_visible()
+                expect(mobile.locator("#login-pw")).to_be_visible()
+                mobile.locator("#login-as-staff").click()
+                expect(mobile.locator("#login")).not_to_be_visible()
+                expect(mobile.locator("#staff-username")).to_be_visible()
+                mobile.locator("#staff-login-close").click()
+                expect(mobile.locator("#login")).to_be_visible()
+                mobile.locator("#login-as-staff").click()
+                mobile.locator("#staff-username").fill("reviewer")
+                mobile.locator("#staff-password").fill(password)
+                mobile.locator("#staff-login-submit").click()
+                expect(mobile.locator("#staff-welcome")).to_contain_text("Test Reviewer")
+                expect(mobile.locator("#login")).not_to_be_visible()
+                mobile.locator("#sidebar-toggle").click()
+                expect(mobile.locator("#tab-shield")).to_be_visible()
+                mobile.locator("#tab-shield").click()
+                expect(mobile.locator("#sidebar-toggle")).to_have_attribute(
+                    "aria-expanded", "false"
+                )
+                mobile.locator("#global-search").fill("A")
+                mobile.locator("#global-search").press("Enter")
+                expect(mobile.locator("#f-q")).to_have_value("A")
+                expect(mobile.locator("#alert-list .item")).to_have_count(1)
+                assert not mobile.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
+                formatting = mobile.evaluate(
+                    "({money:formatMoney(5000000),missing:formatMoney(null),zero:formatCount(0),time:formatDateTime('2026-11-01T02:00:00Z')})"
+                )
+                assert formatting["money"].replace("\u00a0", " ") == "5.000.000 ₫"
+                assert formatting["missing"] == "—" and formatting["zero"] == "0"
+                assert formatting["time"] == "09:00 · 01/11/2026"
+                mobile.close()
                 assert not errors, errors
                 print(
                     json.dumps(
@@ -278,6 +316,9 @@ def run():
                                 "empty Agent result queue",
                                 "readable source records without raw JSON",
                                 "readable streamed tool results",
+                                "risk-to-staff login with cancellation",
+                                "mobile navigation and global search",
+                                "shared Vietnamese formatting",
                             ],
                         }
                     )

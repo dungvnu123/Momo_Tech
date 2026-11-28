@@ -7,6 +7,8 @@
 Chủ đề dự thi: **Chống lừa đảo** (chính) · An ninh mạng · Trợ lý AI.
 
 ## Tài liệu
+
+- [docs/ui_ux.md](docs/ui_ux.md) — thiết kế giao diện đội rủi ro và ví khách, hệ thống màu, định dạng và các luồng sử dụng.
 - [docs/cai_tien_ai_va_danh_gia.md](docs/cai_tien_ai_va_danh_gia.md) — eKYC/DPD theo snapshot, đánh giá tiếp cụm lớn và kết quả Gemini trên 18 tình huống mô phỏng.
 - [docs/xac_minh_ket_qua_agent.md](docs/xac_minh_ket_qua_agent.md) — Agent tự điều tra, nhân viên xác minh theo phiên bản, lịch sử và tool đọc phản hồi.
 - [docs/project_structure.md](docs/project_structure.md) — cấu trúc theo chức năng và middleware.
@@ -40,7 +42,7 @@ Nâng cấp DB đang có dữ liệu thì **không** chạy build: server tự �
 
 | Địa chỉ | Dành cho |
 |---|---|
-| http://localhost:4420 | **Đội rủi ro** (đăng nhập bằng `THIENLA_PASSWORD`): Tổng quan, Lá chắn, Chuyển tiền, Lưới & Thám tử (hàng đợi realtime, đồ thị, dòng thời gian hồ sơ, điều tra) |
+| http://localhost:4420 | **Đội rủi ro**: Tổng quan, Lá chắn tin báo, Giám sát giao dịch, Điều tra & xác minh, Kho chỉ báo. Đăng nhập bằng tài khoản nhân viên hoặc mật khẩu truy cập `THIENLA_PASSWORD` |
 | http://localhost:4420/vi/ | **App ví của khách** (demo): đăng nhập SĐT + PIN (`DEMO_PIN`), xem ví/khoản vay, hộp tin, báo lừa đảo, vay nhanh, tra cứu người nhận, chuyển tiền |
 | http://localhost:4420/huong-dan.html | **Hướng dẫn đầy đủ chức năng** + tài khoản dùng thử (chỉ hiện khi `DEMO_AUTOFILL=1`) |
 | http://localhost:4420/flows/ | Luồng trình chiếu (Feature Flow) |
@@ -59,7 +61,7 @@ tín hiệu → đường nhanh, không gọi AI.
 **Chế độ trình diễn:** đặt `DEMO_AUTOFILL=1` → màn đội rủi ro tự đăng nhập, app khách bấm 1 SĐT demo là vào luôn.
 Chế độ này **trả mật khẩu cho trình duyệt** — chỉ bật khi demo.
 
-**Mô phỏng hoạt động:** tab Lưới & Thám tử → **▶ Bật mô phỏng** (hoặc `SIM_AUTOSTART=1`): tự sinh khoản vay + chuyển tiền
+**Mô phỏng hoạt động:** tab Điều tra & xác minh → mở **Phòng mô phỏng** → **▶ Bật mô phỏng** (hoặc `SIM_AUTOSTART=1`): tự sinh khoản vay + chuyển tiền
 ngẫu nhiên, phần lớn bình thường, một phần là lừa — đếm số vụ lừa bị chặn và số giao dịch bình thường bị làm phiền.
 Mô phỏng luôn dùng bản luật (không tốn lượt gọi AI).
 

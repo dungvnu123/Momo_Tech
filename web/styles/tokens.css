@@ -1,0 +1,26 @@
+:root {
+  color-scheme: light;
+  --pink: #a50064;
+  --pink-2: #be167f;
+  --pink-soft: #fceef6;
+  --pink-line: #eed6e4;
+  --ink: #202a3c;
+  --muted: #687386;
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --line: #e7eaf0;
+  --nav: #182235;
+  --nav-muted: #a4b0c3;
+  --red: #c6354b;
+  --red-soft: #fff0f2;
+  --amber: #a76307;
+  --amber-soft: #fff7e8;
+  --green: #14785d;
+  --green-soft: #eaf7f1;
+  --blue: #4864b8;
+  --radius: 14px;
+  --shadow: 0 2px 8px #18223504, 0 8px 24px #18223503;
+  --sidebar-width: 236px;
+  --header-height: 76px;
+  --font: "Be Vietnam Pro", system-ui, sans-serif;
+}

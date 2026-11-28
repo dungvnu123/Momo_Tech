@@ -1,10 +1,23 @@
 // Kho chỉ báo: tra tài khoản/SĐT/URL từ tin báo, xem nguồn + lịch sử, duyệt/thu hồi theo quyền.
 // Tách 3 lớp: số tin báo (nguồn) · AI (đã ở màn điều tra) · trạng thái do NGƯỜI xác minh.
-const KST = { unverified: ["Chưa xác minh", ""], verified: ["Đã xác minh", "hot"], rejected: ["Bác bỏ", ""], expired: ["Hết hiệu lực", ""] };
+const KST = {
+  unverified: ["Chưa xác minh", ""],
+  verified: ["Đã xác minh", "hot"],
+  rejected: ["Bác bỏ", ""],
+  expired: ["Hết hiệu lực", ""]
+};
 let kCursor = "";
 async function knowledge(more) {
-  if (!more) { $("#k-go").onclick = () => knowledge(); $("#k-status").onchange = () => knowledge(); $("#k-more").onclick = () => knowledge(true); }
-  const p = new URLSearchParams({ limit: 30, q: $("#k-q").value.trim(), status: $("#k-status").value });
+  if (!more) {
+    $("#k-go").onclick = () => knowledge();
+    $("#k-status").onchange = () => knowledge();
+    $("#k-more").onclick = () => knowledge(true);
+  }
+  const p = new URLSearchParams({
+    limit: 30,
+    q: $("#k-q").value.trim(),
+    status: $("#k-status").value
+  });
   if (more && kCursor) p.set("cursor", kCursor);
   const r = await api("knowledge/indicators?" + p);
   kCursor = r.next_cursor || "";
@@ -17,8 +30,10 @@ async function knowledge(more) {
   $("#k-more").hidden = !r.has_more;
 }
 $("#k-list").onclick = async (e) => {
-  const b = e.target.closest("[data-ind]"); if (!b) return;
+  const b = e.target.closest("[data-ind]");
+  if (!b) return;
   const d = await api("knowledge/indicators/" + encodeURIComponent(b.dataset.ind) + "/detail");
+  $("#k-detail").classList.remove("empty");
   $("#k-detail").innerHTML = `<h3>${esc(d.indicator)}</h3>
     <p><span class="tag ${KST[d.status][1]}">${KST[d.status][0]}</span> · ${d.n_reports} tin báo · phiên bản ${d.version}
       ${d.updated_by ? ` · ${esc(d.updated_by)} ${esc((d.updated_at || "").slice(0, 16))}` : ""}</p>
@@ -30,9 +45,16 @@ $("#k-list").onclick = async (e) => {
     <h4>Lịch sử</h4>${d.history.length ? `<ul>${d.history.map((h) => `<li>${KST[h.status][0]} — ${esc(h.reason)} <small class="muted">${esc(h.actor)} · ${esc(h.at.slice(0, 16))}</small></li>`).join("")}</ul>` : `<p class="muted">Chưa ai xét.</p>`}`;
   $("#k-save")?.addEventListener("click", async () => {
     try {
-      await staffWrite("knowledge/indicators/" + encodeURIComponent(d.indicator) + "/reviews",
-                       { status: $("#k-new").value, reason: $("#k-reason").value.trim(), expected_version: d.version });
-      b.click(); knowledge();
-    } catch (err) { $("#k-err").hidden = false; $("#k-err").textContent = err.message; }
+      await staffWrite("knowledge/indicators/" + encodeURIComponent(d.indicator) + "/reviews", {
+        status: $("#k-new").value,
+        reason: $("#k-reason").value.trim(),
+        expected_version: d.version
+      });
+      b.click();
+      knowledge();
+    } catch (err) {
+      $("#k-err").hidden = false;
+      $("#k-err").textContent = err.message;
+    }
   });
 };

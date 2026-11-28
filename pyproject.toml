@@ -18,6 +18,11 @@ dependencies = [
 [tool.uv]
 package = false
 
+[tool.djlint]
+profile = "html"
+indent = 2
+max_line_length = 100
+
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",

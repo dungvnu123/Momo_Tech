@@ -72,7 +72,7 @@ khởi tạo, không tự xóa hoặc vô hiệu hóa tài khoản đã có.
 Trên giao diện:
 
 1. Bấm **Nhân viên xác minh** trên đầu trang, đăng nhập bằng tài khoản vừa tạo.
-2. Sau đăng nhập, giao diện tự mở **Lưới & Thám tử** và **Khu vực xác minh kết quả AI**,
+2. Sau đăng nhập, giao diện tự mở **Điều tra & xác minh** và **Khu vực xác minh kết quả AI**,
    hiển thị tên nhân viên, số kết quả Agent hoàn thành và danh sách chờ xác minh.
    Bấm một kết quả để mở đúng cảnh báo và phiên bản. Có thể đổi sang tất cả kết quả
    AI để xem cả những phiên bản hiện tại đã được xử lý.

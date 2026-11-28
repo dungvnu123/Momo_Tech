@@ -3,7 +3,13 @@ let staffSessionVersion = 0;
 
 async function staffApi(path, body) {
   const response = await fetch("api/" + path, {
-    ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
+    ...(body ? {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    } : {}),
     signal: AbortSignal.timeout(30000),
   });
   const data = await response.json().catch(() => ({}));
@@ -13,7 +19,8 @@ async function staffApi(path, body) {
 
 function showStaffIdentity(user) {
   staffUser = user;
-  $("#staff-login-open").textContent = user ? `Nhân viên: ${user.display_name}` : "Nhân viên xác minh";
+  $("#staff-identity").textContent = user ? user.display_name : "Nhân viên xác minh";
+  $("#staff-login-open .avatar").textContent = user ? user.display_name.trim().split(/\s+/).slice(-2).map(part => part[0]).join("").toUpperCase() : "NV";
   $("#staff-login-open").title = user ? "Mở khu vực xác minh kết quả AI" : "Đăng nhập nhân viên";
   if (user) $("#logout").hidden = false;
 }
@@ -23,29 +30,53 @@ async function openStaffWorkspace(alertId = null) {
   if (!session.user) throw new Error("Phiên nhân viên không còn hiệu lực. Hãy đăng nhập lại bằng cùng địa chỉ website.");
   showStaffIdentity(session.user);
   await show("net");
-  await loadStaffWorkspace({ openFirst: !alertId });
+  await loadStaffWorkspace({
+    openFirst: !alertId
+  });
   if (alertId) await loadVerification(alertId);
-  $("#staff-workspace").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#staff-workspace").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
 }
 
-function staffLogin(alertId = null) {
+function staffLogin(alertId = null, {
+  onSuccess,
+  onCancel
+} = {}) {
   const dialog = $("#staff-login");
+  dialog.oncancel = () => onCancel?.();
+  $("#staff-login-close").onclick = () => {
+    dialog.close();
+    onCancel?.();
+  };
   $("#staff-login-error").textContent = "";
   $("#staff-login-form").onsubmit = async (event) => {
     event.preventDefault();
     const button = $("#staff-login-submit");
     button.disabled = true;
     try {
-      const { user } = await staffApi("staff/login", { username: $("#staff-username").value, password: $("#staff-password").value });
+      const {
+        user
+      } = await staffApi("staff/login", {
+        username: $("#staff-username").value,
+        password: $("#staff-password").value
+      });
       $("#staff-password").value = "";
       staffSessionVersion++;
       showStaffIdentity(user);
       dialog.close();
+      onSuccess?.();
       await openStaffWorkspace(alertId);
     } catch (error) {
       if (dialog.open) $("#staff-login-error").textContent = error.message;
-      else { $("#staff-workspace").hidden = false; $("#staff-workspace").textContent = "Đã đăng nhập, nhưng chưa tải được khu vực xác minh: " + error.message; }
-    } finally { button.disabled = false; }
+      else {
+        $("#staff-workspace").hidden = false;
+        $("#staff-workspace").textContent = "Đã đăng nhập, nhưng chưa tải được khu vực xác minh: " + error.message;
+      }
+    } finally {
+      button.disabled = false;
+    }
   };
   dialog.showModal();
 }
@@ -60,11 +91,16 @@ async function logoutStaff() {
 }
 
 $("#staff-login-open").onclick = () => {
-  if (staffUser) openStaffWorkspace().catch(error => { $("#staff-workspace").textContent = error.message; });
+  if (staffUser) openStaffWorkspace().catch(error => {
+    $("#staff-workspace").textContent = error.message;
+  });
   else staffLogin();
 };
-$("#staff-login-close").onclick = () => $("#staff-login").close();
 document.addEventListener("DOMContentLoaded", () => {
   const version = staffSessionVersion;
-  staffApi("staff/me").then(({ user }) => { if (version === staffSessionVersion) showStaffIdentity(user); }).catch(() => {});
+  staffApi("staff/me").then(({
+    user
+  }) => {
+    if (version === staffSessionVersion) showStaffIdentity(user);
+  }).catch(() => {});
 });

@@ -1,233 +1,589 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thiên La</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23A50064'/%3E%3Cpath d='M6 10h20M6 16h20M6 22h20M10 6v20M16 6v20M22 6v20' stroke='white' stroke-width='1.6' opacity='.9'/%3E%3C/svg%3E">
-</head>
-<body>
-<header class="top">
-  <div class="brand">
-    <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 10h20M6 16h20M6 22h20M10 6v20M16 6v20M22 6v20"/></svg></span>
-    <div><b>Thiên La</b><small>Truy vết đường dây lừa đảo tín dụng</small></div>
-  </div>
-  <nav class="tabs" role="tablist">
-    <button data-tab="overview" class="on">Tổng quan</button>
-    <button data-tab="shield">Lá chắn</button>
-    <button data-tab="transfer">Chuyển tiền</button>
-    <button data-tab="net">Lưới &amp; Thám tử</button>
-    <button data-tab="knowledge">Kho chỉ báo</button>
-    <a href="huong-dan.html" target="_blank" rel="noopener">Hướng dẫn ↗</a>
-    <a href="flows/" target="_blank" rel="noopener">Luồng ↗</a>
-    <a href="vi/" target="_blank" rel="noopener">App khách ↗</a>
-  </nav>
-  <span id="mode" class="mode"></span>
-  <button id="staff-login-open" class="chip">Nhân viên xác minh</button>
-  <button id="logout" class="chip" hidden>Đăng xuất</button>
-</header>
-
-<dialog id="login" class="login">
-  <form method="dialog" id="login-form">
-    <h2>Đăng nhập đội rủi ro</h2>
-    <p class="muted">Màn hàng đợi, chuyển tiền và hồ sơ chứa dữ liệu khách hàng nên cần đăng nhập. Lá chắn vẫn dùng tự do.</p>
-    <input id="login-pw" type="password" autocomplete="current-password" placeholder="Mật khẩu" required maxlength="200">
-    <p id="login-err" class="err" hidden></p>
-    <button class="btn" type="submit">Đăng nhập</button>
-    <p id="login-hint" class="muted" hidden></p>
-  </form>
-</dialog>
-
-<main>
-  <!-- TỔNG QUAN -->
-  <section id="overview" class="tab on">
-    <div class="hero">
-      <div>
-        <h1>Một người bị lừa báo tin,<br>cả đường dây lộ diện.</h1>
-        <p>Trợ lý AI cho đội rủi ro của ngân hàng cho vay và nền tảng ví: ghép hồ sơ vay, tín hiệu kỹ thuật, dòng tiền sau giải ngân và tin báo của khách để tách <b>kẻ gian cần chặn</b> khỏi <b>nạn nhân cần bảo vệ</b>.</p>
-      </div>
-      <svg class="hero-net" viewBox="0 0 200 140" aria-hidden="true"><g></g></svg>
-    </div>
-    <h2>Phễu xử lý</h2>
-    <div id="funnel" class="funnel"></div>
-    <h2>So với luật cố định</h2>
-    <div id="compare" class="grid3"></div>
-    <h2 style="margin-top:28px">Phát hiện nhanh cỡ nào</h2>
-    <p class="muted">Từ lúc hồ sơ đầu tiên của nhóm xuất hiện đến cảnh báo đầu tiên — bộ máy chỉ dùng dữ liệu đã xảy ra tới thời điểm đó.</p>
-    <div id="ttd" class="card"></div>
-    <p class="note">Số liệu trên dữ liệu mô phỏng 200.000 hồ sơ (thương hiệu “FinVay” hư cấu). Đáp án chỉ dùng để chấm, không tham gia quyết định.</p>
-  </section>
-
-  <!-- LÁ CHẮN -->
-  <section id="shield" class="tab">
-    <div class="two">
-      <div class="card">
-        <h2>Tin này thật hay giả?</h2>
-        <p class="muted">Dán tin nhắn, đường link, số tài khoản hoặc ví mà bạn nghi ngờ.</p>
-        <div id="shield-samples" class="chips"></div>
-        <textarea id="shield-text" rows="7" placeholder="Ví dụ: FINVAY THONG BAO: Quy khach duoc GIAM 50% LAI neu tat toan som…"></textarea>
-        <button id="shield-go" class="btn">Phân tích thử</button>
-        <p class="muted small">“Phân tích thử” không lưu gì. Muốn đưa vào hệ thống: <b>Gửi báo tin</b> (cần đăng nhập nhân viên — người duyệt / quản trị).</p>
-        <div class="row2"><input id="shield-app" placeholder="Mã hồ sơ liên quan (tuỳ chọn, vd HS000123)" maxlength="20">
-          <button id="shield-report" class="btn ghost">Gửi báo tin</button></div>
-        <p id="shield-report-out" class="muted"></p>
-      </div>
-      <div id="shield-out" class="card result empty"><p class="muted">Kết quả sẽ hiện ở đây.</p></div>
-    </div>
-  </section>
-
-  <!-- CHUYỂN TIỀN -->
-  <section id="transfer" class="tab">
-    <div class="two">
-      <div class="card">
-        <h2>Giao dịch sắp chuyển đi</h2>
-        <p class="muted">Giao dịch thật trong dữ liệu, ngay sau khi khoản vay được giải ngân. Chọn một giao dịch để xem nền tảng ví sẽ xử lý thế nào.</p>
-        <div id="transfer-list" class="list"></div>
-      </div>
-      <div id="transfer-out" class="card empty"><p class="muted">Chọn một giao dịch.</p></div>
-    </div>
-  </section>
-
-  <!-- LƯỚI & THÁM TỬ -->
-  <section id="knowledge" class="tab">
-    <div class="two">
-      <div class="card">
-        <h2>Kho chỉ báo</h2>
-        <p class="muted">Tài khoản / ví / SĐT / link rút từ tin báo — kèm nguồn và trạng thái xác minh của người duyệt.</p>
-        <div class="row2"><input id="k-q" type="search" placeholder="Tìm số tài khoản, SĐT, link…">
-          <select id="k-status"><option value="">Mọi trạng thái</option><option value="unverified">Chưa xác minh</option>
-            <option value="verified">Đã xác minh</option><option value="rejected">Bác bỏ</option><option value="expired">Hết hiệu lực</option></select>
-          <button id="k-go" class="btn">Tìm</button></div>
-        <div id="k-list" class="list"></div>
-        <button id="k-more" class="btn ghost" hidden>Xem thêm</button>
-      </div>
-      <div id="k-detail" class="card"><p class="muted">Chọn một chỉ báo để xem nguồn, lịch sử và duyệt.</p></div>
-    </div>
-  </section>
-
-  <section id="net" class="tab">
-    <section id="staff-workspace" class="card staff-workspace" hidden></section>
-    <div class="card toolbar">
-      <div class="tb-row">
-        <div><h2>Hàng đợi điều tra</h2><p class="muted" id="net-sub">Cảnh báo sinh ra theo thời gian thật khi một cụm vượt ngưỡng hoặc có bằng chứng mới.</p></div>
-        <div class="live">
-          <span id="clock" class="clock">—</span>
-          <select id="speed" title="Tốc độ phát lại"><option value="24">1 ngày = 24 giây</option><option value="12" selected>1 ngày = 12 giây</option><option value="4">1 ngày = 4 giây</option></select>
-          <button id="live-btn" class="btn ghost">▶ Phát realtime</button>
-        </div>
-      </div>
-      <div id="days" class="days" title="Số cảnh báo mỗi ngày — bấm để lọc"></div>
-      <div id="days-axis" class="axis"></div>
-      <div class="hours-wrap">
-        <div class="hours-head"><b>Khung giờ</b><span id="hours-sub" class="muted"></span>
-          <span class="hchips"><button class="chip sel" data-h="0-24">Mọi giờ</button><button class="chip" data-h="0-6">Đêm 0–6h</button>
-          <button class="chip" data-h="6-12">Sáng 6–12h</button><button class="chip" data-h="12-18">Chiều 12–18h</button><button class="chip" data-h="18-24">Tối 18–24h</button></span></div>
-        <div id="hours" class="hours"></div>
-        <div id="hours-axis" class="axis hours-axis"></div>
-      </div>
-      <div class="filters">
-        <button class="chip sel" id="day-all">Mọi ngày</button>
-        <span class="chip-day" id="day-chip" hidden></span>
-        <span class="sep"></span>
-        <button class="chip sev" data-sev="khan">Khẩn</button><button class="chip sev" data-sev="cao">Cao</button><button class="chip sev" data-sev="tb">Trung bình</button>
-        <span class="sep"></span>
-        <select id="f-kind"><option value="">Mọi loại</option><option value="cluster">Cụm hồ sơ</option><option value="transfer">Giao dịch tạm giữ</option></select>
-        <select id="f-verdict"><option value="">Mọi kết luận</option><option value="fraud_ring">Đường dây</option><option value="victims">Nạn nhân</option><option value="benign">Vô hại</option><option value="none">Chưa điều tra</option></select>
-        <label class="conf">Tin cậy ≥ <input id="f-conf" type="range" min="0" max="0.9" step="0.1" value="0"><b id="f-conf-v">0%</b></label>
-        <label class="chk"><input id="f-latest" type="checkbox" checked> Mỗi cụm 1 dòng</label>
-        <input id="f-q" type="search" placeholder="Tìm mã cụm / hồ sơ">
-        <select id="f-sort"><option value="priority">Ưu tiên cao nhất</option><option value="time">Mới nhất</option><option value="confidence">Tin cậy cao nhất</option><option value="size">Cụm lớn nhất</option></select>
-      </div>
-    </div>
-    <div class="card sim">
-      <div class="tb-row">
-        <div><h2>Hoạt động trực tiếp <small class="muted">(mô phỏng)</small></h2>
-          <p class="muted">Tự sinh khoản vay + chuyển tiền ngẫu nhiên — phần lớn bình thường, một phần là lừa. Mọi giao dịch đi qua đúng bộ kiểm tra của app ví.</p></div>
-        <div class="live">
-          <select id="sim-speed" title="Nhịp sinh sự kiện"><option value="1">1 giây/sự kiện</option><option value="2" selected>2 giây/sự kiện</option><option value="5">5 giây/sự kiện</option></select>
-          <button id="sim-btn" class="btn ghost">▶ Bật mô phỏng</button>
-        </div>
-      </div>
-      <div id="sim-stats" class="sim-stats"></div>
-      <ol id="sim-feed" class="sim-feed"></ol>
-    </div>
-    <details id="jobs" class="card jobs">
-      <summary><b>Công việc AI</b> <span id="jobs-sub" class="muted">— bấm để xem hàng việc của worker</span></summary>
-      <div class="jobs-bar"><select id="jobs-status"><option value="">Mọi trạng thái</option><option value="pending,retry">Đang chờ</option>
-        <option value="running">Đang chạy</option><option value="failed,waiting_for_model">Lỗi / chờ model</option><option value="completed">Xong</option></select></div>
-      <ol id="jobs-list" class="jobs-list"></ol>
-      <button id="jobs-more" class="btn ghost" hidden>Xem thêm</button>
-    </details>
-    <div class="net">
-      <aside class="card side">
-        <p class="muted" id="list-sub"></p>
-        <div id="alert-list" class="list"></div>
-        <button id="alert-more" class="btn ghost" hidden>Xem thêm cảnh báo</button>
-      </aside>
-      <div class="card stage">
-        <div class="stage-head">
-          <div><h2 id="cl-title">Chọn một cảnh báo</h2><p class="muted" id="cl-sub"></p></div>
-          <button id="investigate" class="btn" disabled>Điều tra</button>
-        </div>
-        <div id="history" class="history"></div>
-        <div id="runs" class="history"></div>
-        <p id="run-state" class="muted" aria-live="polite"></p>
-        <div id="graph"></div>
-        <div class="legend">
-          <span><i class="dot app"></i>Hồ sơ vay</span><span><i class="dot dev"></i>Thiết bị</span><span><i class="dot ref"></i>SĐT tham chiếu</span>
-          <span><i class="dot rcv"></i>Nơi nhận tiền</span><span><i class="dot ip"></i>Dải IP / lô SIM</span>
-          <span class="muted">· Bấm vào 1 hồ sơ để xem dòng thời gian</span>
-          <button id="fit" class="chip" style="margin-left:auto" title="Đưa đồ thị về vừa khung (hoặc bấm đúp vào nền)">⤢ Vừa khung</button>
-        </div>
-        <div id="dossier" class="dossier" hidden></div>
-        <section id="verification" class="verification" hidden></section>
-        <div class="split">
-          <ol id="log" class="log"></ol>
-          <div id="case" class="case empty"></div>
-        </div>
-        <div id="workflow" class="review"></div>
-      </div>
-    </div>
-  </section>
-</main>
-<dialog id="staff-login">
-  <form id="staff-login-form">
-    <h2>Đăng nhập nhân viên xác minh</h2>
-    <label>Tài khoản <input id="staff-username" autocomplete="username" maxlength="64" required></label>
-    <label>Mật khẩu <input id="staff-password" type="password" autocomplete="current-password" maxlength="200" required></label>
-    <p id="staff-login-error" role="alert"></p>
-    <p id="staff-login-hint" class="muted" hidden></p>
-    <button id="staff-login-submit" class="btn">Đăng nhập</button>
-    <button id="staff-login-close" type="button" class="btn ghost">Đóng</button>
-  </form>
-</dialog>
-
-<script src="flows/static/vendor/cytoscape-3.30.2.min.js"></script>
-<script src="js/investigation/source/labels.js"></script>
-<script src="js/investigation/source/render.js"></script>
-<script src="js/investigation/evidence.js"></script>
-<script src="js/core.js"></script>
-<script src="js/auth.js"></script>
-<script src="js/navigation.js"></script>
-<script src="js/overview.js"></script>
-<script src="js/shield.js"></script>
-<script src="js/knowledge.js"></script>
-<script src="js/transfers.js"></script>
-<script src="js/investigation/state.js"></script>
-<script src="js/staff/session.js"></script>
-<script src="js/investigation/review.js"></script>
-<script src="js/investigation/workspace.js"></script>
-<script src="js/investigation/workflow.js"></script>
-<script src="js/investigation/queue.js"></script>
-<script src="js/investigation/graph.js"></script>
-<script src="js/investigation/runner.js"></script>
-<script src="js/investigation/case.js"></script>
-<script src="js/investigation/activity.js"></script>
-<script src="js/simulation.js"></script>
-<script src="js/replay.js"></script>
-<script src="app.js"></script>
-</body>
-</html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#182235">
+    <meta name="description"
+          content="Thiên La — bàn điều hành cảnh báo, điều tra và xác minh rủi ro tín dụng.">
+    <title>Tổng quan · Thiên La</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23A50064'/%3E%3Cpath d='M6 10h20M6 16h20M6 22h20M10 6v20M16 6v20M22 6v20' stroke='white' stroke-width='1.6' opacity='.9'/%3E%3C/svg%3E">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <aside id="app-sidebar" class="sidebar" aria-label="Điều hướng chính">
+      <a class="brand" href="./" aria-label="Thiên La — trang chủ">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <path d="M6 10h20M6 16h20M6 22h20M10 6v20M16 6v20M22 6v20"></path>
+          </svg>
+        </span>
+        <div><b>Thiên La<span class="brand-dot">.</span></b><small>RISK INTELLIGENCE</small></div>
+      </a>
+      <p class="sidebar-label">KHÔNG GIAN LÀM VIỆC</p>
+      <nav class="tabs"
+           role="tablist"
+           aria-label="Màn nghiệp vụ"
+           aria-orientation="vertical">
+        <button id="tab-overview"
+                role="tab"
+                aria-controls="overview"
+                aria-selected="true"
+                data-tab="overview"
+                class="on">
+          <svg class="icon">
+            <use href="assets/icons.svg#grid"></use>
+          </svg>Tổng quan
+        </button>
+        <button id="tab-shield"
+                role="tab"
+                aria-controls="shield"
+                aria-selected="false"
+                data-tab="shield"
+                tabindex="-1">
+          <svg class="icon">
+            <use href="assets/icons.svg#shield"></use>
+          </svg>Lá chắn tin báo
+        </button>
+        <button id="tab-transfer"
+                role="tab"
+                aria-controls="transfer"
+                aria-selected="false"
+                data-tab="transfer"
+                tabindex="-1">
+          <svg class="icon">
+            <use href="assets/icons.svg#transfer"></use>
+          </svg>Giám sát giao dịch
+        </button>
+        <button id="tab-net"
+                role="tab"
+                aria-controls="net"
+                aria-selected="false"
+                data-tab="net"
+                tabindex="-1">
+          <svg class="icon">
+            <use href="assets/icons.svg#network"></use>
+          </svg>Điều tra &amp; xác minh
+        </button>
+        <button id="tab-knowledge"
+                role="tab"
+                aria-controls="knowledge"
+                aria-selected="false"
+                data-tab="knowledge"
+                tabindex="-1">
+          <svg class="icon">
+            <use href="assets/icons.svg#database"></use>
+          </svg>Kho chỉ báo
+        </button>
+      </nav>
+      <p class="sidebar-label sidebar-resources">TÀI NGUYÊN</p>
+      <nav class="resource-links" aria-label="Tài nguyên liên quan">
+        <a href="huong-dan.html" target="_blank" rel="noopener">
+          <svg class="icon">
+            <use href="assets/icons.svg#file"></use>
+          </svg>Hướng dẫn sử dụng<span>↗</span></a>
+          <a href="flows/" target="_blank" rel="noopener">
+            <svg class="icon">
+              <use href="assets/icons.svg#network"></use>
+            </svg>Luồng nghiệp vụ<span>↗</span></a>
+            <a href="vi/" target="_blank" rel="noopener">
+              <svg class="icon">
+                <use href="assets/icons.svg#transfer"></use>
+              </svg>Ứng dụng ví FinVay<span>↗</span></a>
+            </nav>
+            <div class="sidebar-footer">
+              <i class="environment-dot"></i>
+              <div><b>Không gian mô phỏng</b><small>Dữ liệu phục vụ kiểm thử</small></div>
+              <span>DEMO</span>
+            </div>
+          </aside>
+          <button id="sidebar-backdrop"
+                  class="sidebar-backdrop"
+                  aria-label="Đóng menu"
+                  hidden></button>
+          <div class="app-shell">
+            <header class="top">
+              <button id="sidebar-toggle"
+                      class="icon-button menu-toggle"
+                      aria-label="Mở menu"
+                      aria-controls="app-sidebar"
+                      aria-expanded="false">
+                <svg class="icon">
+                  <use href="assets/icons.svg#menu"></use>
+                </svg>
+              </button>
+              <div class="breadcrumb"><span>Không gian làm việc</span><span aria-hidden="true">/</span><b id="breadcrumb-current">Tổng quan</b></div>
+              <form id="global-search-form" class="global-search" role="search">
+                <svg class="icon" aria-hidden="true">
+                  <use href="assets/icons.svg#search"></use>
+                </svg><input id="global-search"
+                             type="search"
+                             placeholder="Tìm mã hồ sơ, cụm…"
+                             aria-label="Tìm hồ sơ hoặc cụm trong hàng đợi"><kbd>↵</kbd>
+              </form>
+              <span id="mode" class="mode" aria-label="Trạng thái AI">Đang kết nối</span>
+              <button id="staff-login-open" class="staff-account">
+                <span class="avatar" aria-hidden="true">NV</span><span id="staff-identity">Nhân viên xác minh</span><svg class="icon">
+                  <use href="assets/icons.svg#chevron"></use>
+                </svg>
+              </button>
+              <button id="logout"
+                      class="icon-button"
+                      aria-label="Đăng xuất"
+                      title="Đăng xuất"
+                      hidden>
+                <svg class="icon">
+                  <use href="assets/icons.svg#logout"></use>
+                </svg>
+              </button>
+            </header>
+            <dialog id="login"
+                    class="login"
+                    aria-labelledby="risk-login-title"
+                    aria-describedby="risk-login-description">
+              <button id="login-close"
+                      class="dialog-close icon-button"
+                      aria-label="Đóng đăng nhập">
+                <svg class="icon">
+                  <use href="assets/icons.svg#close"></use>
+                </svg>
+              </button>
+              <span class="dialog-icon">
+                <svg class="icon">
+                  <use href="assets/icons.svg#lock"></use>
+                </svg>
+              </span>
+              <p class="eyebrow">TRUY CẬP KHÔNG GIAN LÀM VIỆC</p>
+              <h2 id="risk-login-title">Đăng nhập đội rủi ro</h2>
+              <p id="risk-login-description" class="muted">Dùng mật khẩu truy cập chung do quản trị cung cấp. Nếu bạn có tài khoản nhân viên, chọn cách đăng nhập bên dưới.</p>
+              <form id="login-form">
+                <label class="field-label" for="login-pw">Mật khẩu truy cập chung</label>
+                <input id="login-pw"
+                       type="password"
+                       autocomplete="current-password"
+                       placeholder="Nhập mật khẩu đội rủi ro"
+                       required
+                       maxlength="200">
+                <p id="login-err" class="err" role="alert" hidden></p>
+                <button class="btn full-width" type="submit">Truy cập đội rủi ro</button>
+                <p id="login-hint" class="muted" hidden></p>
+              </form>
+              <div class="login-divider"><span>HOẶC</span></div>
+              <button id="login-as-staff" class="btn ghost full-width">
+                <svg class="icon">
+                  <use href="assets/icons.svg#user"></use>
+                </svg>Đăng nhập bằng tài khoản nhân viên
+              </button>
+              <p class="login-footnote">Nhân viên có thể xem kết quả và lưu xác minh theo quyền được cấp.</p>
+            </dialog>
+            <main id="main-content" tabindex="-1">
+              <div class="page-heading">
+                <div>
+                  <p class="eyebrow">THIÊN LA · BÀN ĐIỀU HÀNH</p>
+                  <h1 id="page-title">Tổng quan hệ thống</h1>
+                  <p id="page-description">Theo dõi tín hiệu, kết nối bằng chứng và xử lý nghi vấn.</p>
+                </div>
+                <span id="current-date" class="date-label"></span>
+              </div>
+              <p id="shell-message" class="shell-message" role="status" hidden></p>
+              <!-- TỔNG QUAN -->
+              <section id="overview"
+                       class="tab on"
+                       role="tabpanel"
+                       aria-labelledby="tab-overview">
+                <div class="overview-intro">
+                  <div class="hero">
+                    <p class="eyebrow">TỪ TÍN HIỆU ĐẾN BẰNG CHỨNG</p>
+                    <h2>
+                      Kết nối dữ liệu.
+                      <br>
+                      Làm rõ từng nghi vấn.
+                    </h2>
+                    <p>Đối chiếu hồ sơ vay, dòng tiền và tin báo để hiểu rủi ro của cụm, làm rõ thông tin cần kiểm chứng cho từng hồ sơ.</p>
+                    <button class="btn" data-navigate="net">
+                      Mở hàng đợi điều tra<svg class="icon">
+                      <use href="assets/icons.svg#arrow"></use>
+                      </svg>
+                    </button><small>AI hỗ trợ phân tích · Nhân viên đối chiếu và xác minh</small>
+                  </div>
+                  <div class="network-preview">
+                    <p class="eyebrow">PHÂN TÍCH QUAN HỆ</p>
+                    <h3>Mỗi dấu vết đều có nguồn</h3>
+                    <svg class="hero-net" viewBox="0 0 200 140" aria-hidden="true">
+                      <g>
+                      </g>
+                    </svg>
+                    <div class="network-labels"><span>Hồ sơ</span><span>Dòng tiền</span><span>Tin báo</span></div>
+                  </div>
+                </div>
+                <div class="section-heading">
+                  <div>
+                    <h2>Phạm vi &amp; quy trình xử lý</h2>
+                    <p>Từ tập dữ liệu tới các nhận định cần xác minh.</p>
+                  </div>
+                  <span class="badge neutral">Dữ liệu mô phỏng</span>
+                </div>
+                <div id="funnel" class="funnel" aria-live="polite"></div>
+                <div class="section-heading">
+                  <div>
+                    <h2>Hiệu quả trên tập đánh giá</h2>
+                    <p>Đối chiếu kết quả với nhãn mô phỏng.</p>
+                  </div>
+                  <span class="badge neutral">Không phải số liệu vận hành thực</span>
+                </div>
+                <div id="compare" class="grid3"></div>
+                <div class="card detection-card">
+                  <div class="section-heading">
+                    <div>
+                      <h2>Thời gian phát hiện theo nhóm</h2>
+                      <p>Từ hồ sơ đầu tiên tới cảnh báo đầu tiên, chỉ dùng dữ liệu đã xảy ra.</p>
+                    </div>
+                    <span class="badge brand">TRUY VẾT THEO THỜI GIAN</span>
+                  </div>
+                  <div id="ttd" class="table-scroll"></div>
+                </div>
+                <p class="note dataset-note">Số liệu đánh giá trên 200.000 hồ sơ mô phỏng. FinVay là thương hiệu hư cấu; nhãn đáp án chỉ dùng để chấm.</p>
+              </section>
+              <!-- LÁ CHẮN -->
+              <section id="shield" class="tab" role="tabpanel" aria-labelledby="tab-shield">
+                <div class="two">
+                  <div class="card">
+                    <h2>Kiểm tra nội dung đáng ngờ</h2>
+                    <p class="muted">Dán tin nhắn, đường link, số tài khoản hoặc ví mà bạn nghi ngờ.</p>
+                    <label class="field-label" for="shield-text">Nội dung cần phân tích</label>
+                    <textarea id="shield-text"
+                              rows="8"
+                              placeholder="Dán nội dung tin nhắn, tài khoản hoặc đường dẫn cần kiểm tra…"></textarea>
+                    <p class="sample-label">Thử với tình huống mẫu</p>
+                    <div id="shield-samples" class="chips"></div>
+                    <button id="shield-go" class="btn full-width">Phân tích nội dung</button>
+                    <div class="form-divider"></div>
+                    <h3>Đưa tin báo vào hệ thống</h3>
+                    <p class="muted small">“Phân tích thử” không lưu gì. Muốn đưa vào hệ thống: <b>Gửi báo tin</b> (cần đăng nhập nhân viên — người duyệt / quản trị).</p>
+                    <label class="field-label"
+                           for="shield-app">Mã hồ sơ liên quan <span class="muted">· tùy chọn</span></label>
+                    <div class="row2">
+                      <input id="shield-app" placeholder="Ví dụ: HS000123" maxlength="20">
+                      <button id="shield-report" class="btn ghost">Gửi báo tin</button>
+                    </div>
+                    <p id="shield-report-out" class="muted" role="status"></p>
+                  </div>
+                  <div id="shield-out" class="card result empty">
+                    <div class="empty-state">
+                      <span class="empty-icon">
+                        <svg class="icon">
+                          <use href="assets/icons.svg#shield"></use>
+                        </svg>
+                      </span>
+                      <h3>Sẵn sàng kiểm tra</h3>
+                      <p>Nhập nội dung bên trái. Kết quả phân tích, dấu vết và hướng xử lý sẽ xuất hiện tại đây.</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <!-- CHUYỂN TIỀN -->
+              <section id="transfer"
+                       class="tab"
+                       role="tabpanel"
+                       aria-labelledby="tab-transfer">
+                <div class="two">
+                  <div class="card">
+                    <h2>Tình huống giao dịch</h2>
+                    <p class="muted">Chọn giao dịch mô phỏng để xem ngữ cảnh người nhận, dấu hiệu và đề xuất xử lý.</p>
+                    <div id="transfer-list" class="list"></div>
+                  </div>
+                  <div id="transfer-out" class="card empty">
+                    <div class="empty-state">
+                      <span class="empty-icon">
+                        <svg class="icon">
+                          <use href="assets/icons.svg#transfer"></use>
+                        </svg>
+                      </span>
+                      <h3>Chọn một giao dịch</h3>
+                      <p>Đối chiếu dấu hiệu rủi ro và thông báo dành cho khách hàng.</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <!-- LƯỚI & THÁM TỬ -->
+              <section id="knowledge"
+                       class="tab"
+                       role="tabpanel"
+                       aria-labelledby="tab-knowledge">
+                <div class="two">
+                  <div class="card">
+                    <h2>Kho chỉ báo</h2>
+                    <p class="muted">Tài khoản / ví / SĐT / link rút từ tin báo — kèm nguồn và trạng thái xác minh của người duyệt.</p>
+                    <div class="knowledge-search">
+                      <input id="k-q"
+                             type="search"
+                             placeholder="Số tài khoản, điện thoại, đường dẫn…"
+                             aria-label="Tìm chỉ báo">
+                      <select id="k-status" aria-label="Trạng thái chỉ báo">
+                        <option value="">Mọi trạng thái</option>
+                        <option value="unverified">Chưa xác minh</option>
+                        <option value="verified">Đã xác minh</option>
+                        <option value="rejected">Bác bỏ</option>
+                        <option value="expired">Hết hiệu lực</option>
+                      </select>
+                      <button id="k-go" class="btn">Tìm</button>
+                    </div>
+                    <div id="k-list" class="list"></div>
+                    <button id="k-more" class="btn ghost" hidden>Xem thêm</button>
+                  </div>
+                  <div id="k-detail" class="card empty">
+                    <div class="empty-state">
+                      <span class="empty-icon">
+                        <svg class="icon">
+                          <use href="assets/icons.svg#database"></use>
+                        </svg>
+                      </span>
+                      <h3>Chi tiết chỉ báo</h3>
+                      <p>Chọn một chỉ báo để đối chiếu nguồn, xem lịch sử và cập nhật xác minh.</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+              <section id="net" class="tab" role="tabpanel" aria-labelledby="tab-net">
+                <section id="staff-workspace" class="card staff-workspace" hidden>
+                </section>
+                <div class="card toolbar">
+                  <div class="tb-row">
+                    <div>
+                      <h2>Hàng đợi điều tra</h2>
+                      <p class="muted" id="net-sub">Cảnh báo sinh ra theo thời gian thật khi một cụm vượt ngưỡng hoặc có bằng chứng mới.</p>
+                    </div>
+                    <div class="live">
+                      <span id="clock" class="clock">—</span>
+                      <select id="speed" title="Tốc độ phát lại">
+                        <option value="24">1 ngày = 24 giây</option>
+                        <option value="12" selected>1 ngày = 12 giây</option>
+                        <option value="4">1 ngày = 4 giây</option>
+                      </select>
+                      <button id="live-btn" class="btn ghost">▶ Phát lại cảnh báo</button>
+                    </div>
+                  </div>
+                  <details class="analytics-panel">
+                    <summary>Phân bố theo ngày và giờ <span class="muted">· mở để lọc theo thời gian</span></summary>
+                    <div id="days" class="days" title="Số cảnh báo mỗi ngày — bấm để lọc"></div>
+                    <div id="days-axis" class="axis"></div>
+                    <div class="hours-wrap">
+                      <div class="hours-head">
+                        <b>Khung giờ</b><span id="hours-sub" class="muted"></span>
+                        <span class="hchips">
+                          <button class="chip sel" data-h="0-24">Mọi giờ</button><button class="chip" data-h="0-6">Đêm 0–6h</button>
+                          <button class="chip" data-h="6-12">Sáng 6–12h</button><button class="chip" data-h="12-18">Chiều 12–18h</button><button class="chip" data-h="18-24">Tối 18–24h</button>
+                        </span>
+                      </div>
+                      <div id="hours" class="hours"></div>
+                      <div id="hours-axis" class="axis hours-axis"></div>
+                    </div>
+                  </details>
+                  <div class="filters">
+                    <button class="chip sel" id="day-all">Mọi ngày</button>
+                    <span class="chip-day" id="day-chip" hidden></span>
+                    <span class="sep"></span>
+                    <button class="chip sev" data-sev="khan">Khẩn</button><button class="chip sev" data-sev="cao">Cao</button><button class="chip sev" data-sev="tb">Trung bình</button>
+                    <span class="sep"></span>
+                    <select id="f-kind">
+                      <option value="">Mọi loại</option>
+                      <option value="cluster">Cụm hồ sơ</option>
+                      <option value="transfer">Giao dịch tạm giữ</option>
+                    </select>
+                    <select id="f-verdict">
+                      <option value="">Mọi kết luận</option>
+                      <option value="fraud_ring">Đường dây</option>
+                      <option value="victims">Nạn nhân</option>
+                      <option value="benign">Vô hại</option>
+                      <option value="none">Chưa điều tra</option>
+                    </select>
+                    <label class="conf">
+                      Điểm sàng lọc ≥
+                      <input id="f-conf"
+                             type="range"
+                             min="0"
+                             max="0.9"
+                             step="0.1"
+                             value="0"><b id="f-conf-v">0%</b>
+                    </label>
+                    <label class="chk">
+                      <input id="f-latest" type="checkbox" checked>
+                      Mỗi cụm 1 dòng
+                    </label>
+                    <input id="f-q"
+                           type="search"
+                           placeholder="Tìm mã cụm / hồ sơ"
+                           aria-label="Tìm trong cảnh báo">
+                    <select id="f-sort">
+                      <option value="priority">Ưu tiên cao nhất</option>
+                      <option value="time">Mới nhất</option>
+                      <option value="confidence">Tin cậy cao nhất</option>
+                      <option value="size">Cụm lớn nhất</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="net">
+                  <aside class="card side">
+                    <div class="queue-heading">
+                      <h3>Danh sách cảnh báo</h3>
+                      <span class="badge brand">ƯU TIÊN</span>
+                    </div>
+                    <p class="muted" id="list-sub"></p>
+                    <div id="alert-list" class="list"></div>
+                    <button id="alert-more" class="btn ghost" hidden>Xem thêm cảnh báo</button>
+                  </aside>
+                  <div class="card stage">
+                    <div class="stage-head">
+                      <div>
+                        <h2 id="cl-title">Chọn một cảnh báo</h2>
+                        <p class="muted" id="cl-sub"></p>
+                      </div>
+                      <button id="investigate" class="btn" disabled>Chạy điều tra AI</button>
+                    </div>
+                    <div id="history" class="history"></div>
+                    <div id="runs" class="history"></div>
+                    <p id="run-state" class="muted" aria-live="polite"></p>
+                    <div class="graph-heading">
+                      <h3>Graph quan hệ</h3>
+                    </div>
+                    <div id="graph" aria-label="Đồ thị quan hệ giữa hồ sơ và các dấu vết"></div>
+                    <div class="legend">
+                      <span><i class="dot app"></i>Hồ sơ vay</span><span><i class="dot dev"></i>Thiết bị</span><span><i class="dot ref"></i>SĐT tham chiếu</span>
+                      <span><i class="dot rcv"></i>Nơi nhận tiền</span><span><i class="dot ip"></i>Dải IP / lô SIM</span>
+                      <span class="muted">· Bấm vào 1 hồ sơ để xem dòng thời gian</span>
+                      <button id="fit"
+                              class="chip"
+                              title="Đưa đồ thị về vừa khung (hoặc bấm đúp vào nền)">⤢ Vừa khung</button>
+                    </div>
+                    <div id="dossier" class="dossier" hidden></div>
+                    <div class="split">
+                      <section class="agent-log">
+                        <h3>Nhật ký điều tra</h3>
+                        <ol id="log" class="log" aria-live="polite">
+                        </ol>
+                      </section>
+                      <section class="agent-result">
+                        <h3>Nhận định &amp; bằng chứng</h3>
+                        <div id="case" class="case empty"></div>
+                      </section>
+                    </div>
+                    <section id="verification" class="verification" hidden>
+                    </section>
+                    <div id="workflow" class="review"></div>
+                  </div>
+                </div>
+                <div class="operations-tools">
+                  <details class="card sim">
+                    <summary><span><b>Phòng mô phỏng</b><small>Tạo tình huống để thử luồng nghiệp vụ</small></span><span class="badge neutral">CÔNG CỤ KIỂM THỬ</span></summary>
+                    <div class="tb-row">
+                      <div>
+                        <h2>Hoạt động trực tiếp <small class="muted">(mô phỏng)</small></h2>
+                        <p class="muted">Tự sinh khoản vay + chuyển tiền ngẫu nhiên — phần lớn bình thường, một phần là lừa. Mọi giao dịch đi qua đúng bộ kiểm tra của app ví.</p>
+                      </div>
+                      <div class="live">
+                        <select id="sim-speed" title="Nhịp sinh sự kiện">
+                          <option value="1">1 giây/sự kiện</option>
+                          <option value="2" selected>2 giây/sự kiện</option>
+                          <option value="5">5 giây/sự kiện</option>
+                        </select>
+                        <button id="sim-btn" class="btn ghost">▶ Bật mô phỏng</button>
+                      </div>
+                    </div>
+                    <div id="sim-stats" class="sim-stats"></div>
+                    <ol id="sim-feed" class="sim-feed">
+                    </ol>
+                  </details>
+                  <details id="jobs" class="card jobs">
+                    <summary><span><b>Công việc AI</b><small id="jobs-sub">Theo dõi các phiên xử lý nền</small></span><span class="badge neutral">HÀNG ĐỢI</span></summary>
+                    <div class="jobs-bar">
+                      <select id="jobs-status">
+                        <option value="">Mọi trạng thái</option>
+                        <option value="pending,retry">Đang chờ</option>
+                        <option value="running">Đang chạy</option>
+                        <option value="failed,waiting_for_model">Lỗi / chờ model</option>
+                        <option value="completed">Xong</option>
+                      </select>
+                    </div>
+                    <ol id="jobs-list" class="jobs-list">
+                    </ol>
+                    <button id="jobs-more" class="btn ghost" hidden>Xem thêm</button>
+                  </details>
+                </div>
+              </section>
+              <footer class="workspace-footer">
+                <span>Thiên La · Nền tảng điều tra rủi ro tín dụng</span><span>Nhận định AI cần được đối chiếu với bằng chứng.</span>
+              </footer>
+            </main>
+          </div>
+          <dialog id="staff-login" class="login" aria-labelledby="staff-login-title">
+            <button id="staff-login-close"
+                    type="button"
+                    class="dialog-close icon-button"
+                    aria-label="Đóng đăng nhập nhân viên">
+              <svg class="icon">
+                <use href="assets/icons.svg#close"></use>
+              </svg>
+            </button>
+            <span class="dialog-icon">
+              <svg class="icon">
+                <use href="assets/icons.svg#user"></use>
+              </svg>
+            </span>
+            <p class="eyebrow">TÀI KHOẢN NHÂN VIÊN</p>
+            <h2 id="staff-login-title">Chào mừng trở lại</h2>
+            <p class="muted">Đăng nhập để xem bằng chứng và xác minh kết quả điều tra AI.</p>
+            <form id="staff-login-form">
+              <label class="field-label" for="staff-username">Tên đăng nhập</label><input id="staff-username"
+                                                                                          autocomplete="username"
+                                                                                          maxlength="64"
+                                                                                          placeholder="Ví dụ: reviewer_test"
+                                                                                          required>
+              <label class="field-label" for="staff-password">Mật khẩu nhân viên</label><input id="staff-password"
+                                                                                               type="password"
+                                                                                               autocomplete="current-password"
+                                                                                               maxlength="200"
+                                                                                               placeholder="Nhập mật khẩu của bạn"
+                                                                                               required>
+              <p id="staff-login-error" role="alert"></p>
+              <p id="staff-login-hint" class="muted" hidden></p>
+              <button id="staff-login-submit" class="btn full-width">Đăng nhập</button>
+            </form>
+            <p class="login-footnote">
+              <svg class="icon">
+                <use href="assets/icons.svg#lock"></use>
+              </svg>Danh tính nhân viên gắn với từng lần xác minh.
+            </p>
+          </dialog>
+          <script src="flows/static/vendor/cytoscape-3.30.2.min.js"></script>
+          <script src="js/ui/format.js"></script>
+          <script src="js/investigation/source/labels.js"></script>
+          <script src="js/investigation/source/render.js"></script>
+          <script src="js/investigation/evidence.js"></script>
+          <script src="js/core.js"></script>
+          <script src="js/auth.js"></script>
+          <script src="js/navigation.js"></script>
+          <script src="js/overview.js"></script>
+          <script src="js/shield.js"></script>
+          <script src="js/knowledge.js"></script>
+          <script src="js/transfers.js"></script>
+          <script src="js/investigation/state.js"></script>
+          <script src="js/staff/session.js"></script>
+          <script src="js/investigation/review.js"></script>
+          <script src="js/investigation/workspace.js"></script>
+          <script src="js/investigation/workflow.js"></script>
+          <script src="js/investigation/queue.js"></script>
+          <script src="js/investigation/graph.js"></script>
+          <script src="js/investigation/runner.js"></script>
+          <script src="js/investigation/case.js"></script>
+          <script src="js/investigation/activity.js"></script>
+          <script src="js/simulation.js"></script>
+          <script src="js/replay.js"></script>
+          <script src="js/ui/shell.js"></script>
+          <script src="app.js"></script>
+        </body>
+      </html>
