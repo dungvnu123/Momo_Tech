@@ -63,8 +63,9 @@ async def investigate(self, alert):
             case["source_evidence"] = data["case"]["evidence"]
             case["tool_steps"] = data["steps"]
             case["model_turns"] = data["model_turns"]
-            if data["status"] == "completed":
+            if data["status"] == "completed" and (getattr(self, "guard", None) is None or self.guard()):
                 from app.backend.cases.repository import persist_case
 
+                # ponytail: kiểm tra quyền rồi mới ghi, chưa cùng 1 transaction với finish — cửa sổ rất hẹp; gộp nếu chạy nhiều worker thật
                 persist_case(self.store, alert, case)
             yield {"type": "case", "case": case}

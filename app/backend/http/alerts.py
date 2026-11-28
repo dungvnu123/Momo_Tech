@@ -1,6 +1,9 @@
+import base64
 import json
-from fastapi import HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import HTTPException, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+from app import db
+from ..cases import runs
 from ..store import mask
 from .common import alert_row
 
@@ -8,13 +11,18 @@ from .common import alert_row
 def register(app, tools, adapter, META):
     SORTS = {"priority": "priority DESC, ts DESC", "time": "ts DESC", "confidence": "COALESCE(case_conf, confidence) DESC, priority DESC",
              "size": "size DESC, priority DESC"}
+    # Khoá phân trang theo từng kiểu sắp xếp (đều giảm dần) + alert_id làm khoá phụ → cursor ổn định khi có cảnh báo mới
+    KEYS = {"priority": ["COALESCE(priority, 0)", "ts"], "time": ["ts"],
+            "confidence": ["COALESCE(case_conf, confidence, 0)", "COALESCE(priority, 0)"],
+            "size": ["COALESCE(size, 0)", "COALESCE(priority, 0)"]}   # COALESCE: NULL làm hỏng so sánh theo dòng
 
 
     @app.get("/api/alerts")
     def alerts(day: str = "", date_from: str = "", date_to: str = "", severity: str = "", kind: str = "", verdict: str = "",
                min_conf: float = 0, latest: bool = True, q: str = "", sort: str = "priority", limit: int = 200,
-               hour_from: int = 0, hour_to: int = 24):
+               hour_from: int = 0, hour_to: int = 24, cursor: str = ""):
         limit = max(1, min(limit, 500))
+        sort = sort if sort in SORTS else "priority"
         hour_from, hour_to = max(0, min(hour_from, 24)), max(0, min(hour_to, 24))
         where, p = ["1=1"], []
         if hour_from > 0 or hour_to < 24:   # khung giờ trong ngày [hour_from, hour_to)
@@ -41,8 +49,24 @@ def register(app, tools, adapter, META):
             where.append("(cid LIKE ? OR app_ids LIKE ? OR title LIKE ?)"); p += [f"%{q}%"] * 3
         w = " AND ".join(where)
         total = tools.q(f"SELECT COUNT(*) n FROM alerts WHERE {w}", *p)[0]["n"]
-        rows = tools.q(f"SELECT * FROM alerts WHERE {w} ORDER BY {SORTS.get(sort, SORTS['priority'])} LIMIT ?", *p, limit)
-        return {"total": total, "items": [alert_row(r) for r in rows]}
+        keys = KEYS[sort] + ["alert_id"]
+        page_where, page_p = w, list(p)
+        if cursor:
+            try:
+                values = json.loads(base64.urlsafe_b64decode(cursor.encode()))
+                assert isinstance(values, list) and len(values) == len(keys)
+            except Exception:
+                raise HTTPException(422, "cursor không hợp lệ") from None
+            page_where += f" AND ({', '.join(keys)}) < ({', '.join('?' * len(keys))})"
+            page_p += values
+        order = ", ".join(k + " DESC" for k in keys)
+        cols = ", ".join(f"{k} AS _k{i}" for i, k in enumerate(keys))
+        rows = tools.q(f"SELECT *, {cols} FROM alerts WHERE {page_where} ORDER BY {order} LIMIT ?", *page_p, limit + 1)
+        more, rows = len(rows) > limit, rows[:limit]
+        nxt = base64.urlsafe_b64encode(json.dumps([rows[-1][f"_k{i}"] for i in range(len(keys))]).encode()).decode() \
+            if more and rows else None
+        items = [alert_row({k: v for k, v in r.items() if not k.startswith("_k")}) for r in rows]
+        return {"total": total, "items": items, "has_more": more, "next_cursor": nxt}
 
 
     @app.get("/api/alerts/days")
@@ -114,13 +138,55 @@ def register(app, tools, adapter, META):
         return r
 
 
-    @app.get("/api/alerts/{aid}/investigate")
-    async def investigate(aid: str):
+    SSE = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+
+    @app.post("/api/alerts/{aid}/investigation-runs")
+    async def create_run(aid: str, request: Request):
+        """Tạo phiên điều tra (chạy nền). Đang có phiên chạy cho cảnh báo này → trả lại phiên đó (200), không gọi model lần 2."""
+        app.state.web_security.require(request, "investigator")   # người chỉ xem không được gọi AI
         a = tools.alert(aid)
         if not a:
             raise HTTPException(404, "Không thấy cảnh báo")
+        if not db.has_table(tools.db, "investigation_runs"):
+            raise HTTPException(503, "Chưa có bảng phiên điều tra — chạy migrate")
+        run, created = runs.start_run(tools, adapter, a)
+        body = {**{k: run[k] for k in ("run_id", "alert_id", "status")}, "events_url": f"/api/investigation-runs/{run['run_id']}/events"}
+        return JSONResponse(body, status_code=202 if created else 200)
 
-        async def stream():
-            async for ev in adapter.investigate(a):
-                yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
-        return StreamingResponse(stream(), media_type="text/event-stream")
+    @app.get("/api/alerts/{aid}/investigation-runs")
+    def alert_runs(aid: str):
+        return runs.list_runs(tools, aid)
+
+    @app.get("/api/investigation-runs/{run_id}")
+    def get_run(run_id: str):
+        run = runs.get_run(tools, run_id)
+        if not run:
+            raise HTTPException(404, "Không thấy phiên điều tra")
+        return run
+
+    @app.get("/api/investigation-runs/{run_id}/events")
+    async def run_events(run_id: str, request: Request, after: int = 0):
+        if not runs.get_run(tools, run_id):
+            raise HTTPException(404, "Không thấy phiên điều tra")
+        last = request.headers.get("last-event-id", "")   # trình duyệt tự gửi khi kết nối lại
+        start = int(last) if last.isdigit() else max(0, after)
+        return StreamingResponse(runs.stream(tools, run_id, start), media_type="text/event-stream", headers=SSE)
+
+    @app.get("/api/alerts/{aid}/investigate")
+    async def investigate(aid: str):
+        """Tương thích ngược: tạo (hoặc nối vào) phiên chạy rồi stream nó — kết quả vẫn được lưu như phiên thường."""
+        a = tools.alert(aid)
+        if not a:
+            raise HTTPException(404, "Không thấy cảnh báo")
+        if not db.has_table(tools.db, "investigation_runs"):   # DB chưa migrate (chỉ có dữ liệu điều tra) → stream trực tiếp như cũ
+            async def direct():
+                async for ev in adapter.investigate(a):
+                    yield f"data: {json.dumps(ev, ensure_ascii=False)}\n\n"
+            return StreamingResponse(direct(), media_type="text/event-stream", headers=SSE)
+        run, _ = runs.start_run(tools, adapter, a)
+
+        async def legacy():   # client cũ chỉ đọc data, không cần id/end
+            async for chunk in runs.stream(tools, run["run_id"]):
+                if chunk.startswith("id: "):
+                    yield chunk.split("\n", 1)[1]
+        return StreamingResponse(legacy(), media_type="text/event-stream", headers=SSE)

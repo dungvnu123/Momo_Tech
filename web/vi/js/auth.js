@@ -1,7 +1,7 @@
 let DEMO = [];
 fetch("../api/khach/demo").then((r) => r.json()).then((d) => {
   DEMO = d;
-  if (d.length) $("#demo-phones").innerHTML = (d[0]?.pin ? '<span class="muted">Chế độ demo: bấm 1 khách để đăng nhập luôn.</span>' : "")
+  if (d.length) $("#demo-phones").innerHTML = (d[0]?.pin ? `<span class="muted">Chế độ demo — tài khoản dùng thử: bấm 1 khách để đăng nhập luôn, hoặc tự gõ SĐT bên dưới + PIN <code>${esc(d[0].pin)}</code>.</span>` : "")
     + d.map((x, i) => `<a href="#" class="persona" data-i="${i}"><b>${esc(x.name)}</b> · ${esc(x.phone)}<small>${esc(x.scenario || "")}</small></a>`).join("");
 }).catch(() => {});
 $("#demo-phones").onclick = (e) => {

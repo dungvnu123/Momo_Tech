@@ -193,3 +193,19 @@ table.ttd th { color: var(--muted); font-weight: 600; font-size: 13px; }
   main, .top { padding-left: 16px; padding-right: 16px; }
 }
 .load-error { color: var(--bad, #c0392b); margin: 8px 0; }
+
+.jobs summary { cursor: pointer; }
+.jobs-bar { margin: 8px 0; }
+.jobs-list { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow: auto; font-size: 13px; }
+.jobs-list li { padding: 6px 0; border-bottom: 1px solid #f1dbe7; }
+.jobs-list .job-failed, .jobs-list .job-waiting_for_model { background: #fff4f4; }
+#alert-more { width: 100%; margin-top: 8px; }
+
+.review { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #e8b5cf; }
+.wf-form, .rv-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.rv-form textarea, .rv-form input, .wf-form input { flex: 1 1 220px; }
+.reviews { padding-left: 18px; }
+#whoami:empty { display: none; }
+
+.small { font-size: 12px; }
+#k-list .item, #k-list .row { width: 100%; }

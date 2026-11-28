@@ -40,6 +40,7 @@ Nâng cấp DB đang có dữ liệu thì **không** chạy build: server tự �
 |---|---|
 | http://localhost:4420 | **Đội rủi ro** (đăng nhập bằng `THIENLA_PASSWORD`): Tổng quan, Lá chắn, Chuyển tiền, Lưới & Thám tử (hàng đợi realtime, đồ thị, dòng thời gian hồ sơ, điều tra) |
 | http://localhost:4420/vi/ | **App ví của khách** (demo): đăng nhập SĐT + PIN (`DEMO_PIN`), xem ví/khoản vay, hộp tin, báo lừa đảo, vay nhanh, tra cứu người nhận, chuyển tiền |
+| http://localhost:4420/huong-dan.html | **Hướng dẫn đầy đủ chức năng** + tài khoản dùng thử (chỉ hiện khi `DEMO_AUTOFILL=1`) |
 | http://localhost:4420/flows/ | Luồng trình chiếu (Feature Flow) |
 | http://localhost:4420/docs | Swagger (tắt khi đặt mật khẩu) |
 

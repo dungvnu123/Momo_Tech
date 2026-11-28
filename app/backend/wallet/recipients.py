@@ -1,7 +1,7 @@
 from fastapi import HTTPException, Request
 from app.backend import mock_ai as ai
 from .runtime import me, now_iso
-from app.backend.knowledge.recipients import recipient_filter, related_case_count, recipient_reports
+from app.backend.knowledge.recipients import indicator_states, recipient_filter, related_case_count, recipient_reports
 
 
 def times_reported(wallet, ids):
@@ -46,6 +46,8 @@ def register(router, wallet):
             )
             if on
         ]
+        if scoped and "verified" in indicator_states(wallet.tools, to_type, to_bank, to_id):
+            labels.insert(0, "Đã được nhân viên xác minh là tài khoản lừa đảo")
         if related:
             labels.append("Có liên kết tới vụ việc AI đề nghị kiểm tra; chưa xác minh là lừa đảo")
         if (to_bank or to_type == "momo_wallet") and unscoped:

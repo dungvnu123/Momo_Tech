@@ -1,6 +1,25 @@
 const VERDICT = { scam: ["Lừa đảo", "Đừng chuyển tiền"], suspicious: ["Đáng ngờ", "Cần xác minh thêm"], safe: ["An toàn", "Không thấy dấu hiệu lừa"] };
+// Gửi báo tin THẬT (lưu nguồn, có khoá chống gửi lặp); gắn hồ sơ thì AI điều tra tiếp — khác "Phân tích thử"
+let reportKey = null;
+async function submitReport() {
+  const text = $("#shield-text").value.trim(), out = $("#shield-report-out"), btn = $("#shield-report");
+  if (text.length < 5) { out.textContent = "Nhập nội dung tin nhắn trước."; return; }
+  reportKey ||= (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+  btn.disabled = true;
+  try {
+    const r = await fetch("api/reports", { method: "POST", headers: { "Content-Type": "application/json", "Idempotency-Key": reportKey },
+                                           body: JSON.stringify({ text, app_id: $("#shield-app").value.trim() || null }) });
+    if (r.status === 401) { await askLogin(); btn.disabled = false; return submitReport(); }
+    const d = await r.json();
+    if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : API_ERR[r.status] || "Lỗi");
+    reportKey = null;
+    out.textContent = `Đã lưu báo tin ${d.report_id.slice(0, 12)}… (${d.verdict || "?"}, ${d.mode || ""}). ` + (d.note || "Đã đưa vào hàng việc AI.");
+  } catch (err) { out.textContent = "Chưa gửi được: " + err.message; }
+  finally { btn.disabled = false; }
+}
 async function shield() {
   $("#shield-go").onclick = runShield;
+  $("#shield-report").onclick = submitReport;
   const container = $("#shield-samples");
   try {
     const samples = await api("shield/samples");

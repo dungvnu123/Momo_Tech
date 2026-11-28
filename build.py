@@ -213,3 +213,13 @@ if os.environ.get("DEMO_PIN"):
     print("  PIN: lấy từ DEMO_PIN trong .env")
 else:
     print(f"  PIN (sinh ngẫu nhiên, đặt DEMO_PIN trong .env để cố định): {pin}")
+
+# Áp migration ngay (không chờ server) + tài khoản nhân viên demo cùng mật khẩu đội rủi ro
+from app.backend.events import ensure_schema
+from app.backend.staff import DEMO_STAFF, seed_demo
+ensure_schema(tools)
+if os.environ.get("THIENLA_PASSWORD"):
+    seed_demo(tools, os.environ["THIENLA_PASSWORD"])
+conn.commit()
+if os.environ.get("THIENLA_PASSWORD"):
+    print("\nTài khoản đội rủi ro (mật khẩu = THIENLA_PASSWORD): " + ", ".join(f"{u} ({r})" for u, _, r in DEMO_STAFF))

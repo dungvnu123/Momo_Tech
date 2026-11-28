@@ -20,17 +20,21 @@
     <button data-tab="shield">Lá chắn</button>
     <button data-tab="transfer">Chuyển tiền</button>
     <button data-tab="net">Lưới &amp; Thám tử</button>
+    <button data-tab="knowledge">Kho chỉ báo</button>
+    <a href="huong-dan.html" target="_blank" rel="noopener">Hướng dẫn ↗</a>
     <a href="flows/" target="_blank" rel="noopener">Luồng ↗</a>
     <a href="vi/" target="_blank" rel="noopener">App khách ↗</a>
   </nav>
   <span id="mode" class="mode"></span>
-  <button id="logout" class="chip" hidden>Đăng xuất</button>
+  <span id="whoami" class="mode"></span>
+  <button id="logout" class="chip" hidden>Đổi tài khoản / Đăng xuất</button>
 </header>
 
 <dialog id="login" class="login">
   <form method="dialog" id="login-form">
     <h2>Đăng nhập đội rủi ro</h2>
     <p class="muted">Màn hàng đợi, chuyển tiền và hồ sơ chứa dữ liệu khách hàng nên cần đăng nhập. Lá chắn vẫn dùng tự do.</p>
+    <input id="login-user" autocomplete="username" placeholder="Tài khoản (để trống = mật khẩu chung)" maxlength="40">
     <input id="login-pw" type="password" autocomplete="current-password" placeholder="Mật khẩu" required maxlength="200">
     <p id="login-err" class="err" hidden></p>
     <button class="btn" type="submit">Đăng nhập</button>
@@ -66,7 +70,11 @@
         <p class="muted">Dán tin nhắn, đường link, số tài khoản hoặc ví mà bạn nghi ngờ.</p>
         <div id="shield-samples" class="chips"></div>
         <textarea id="shield-text" rows="7" placeholder="Ví dụ: FINVAY THONG BAO: Quy khach duoc GIAM 50% LAI neu tat toan som…"></textarea>
-        <button id="shield-go" class="btn">Kiểm tra</button>
+        <button id="shield-go" class="btn">Phân tích thử</button>
+        <p class="muted small">“Phân tích thử” không lưu gì. Muốn đưa vào hệ thống: <b>Gửi báo tin</b> (cần đăng nhập, vai trò điều tra trở lên).</p>
+        <div class="row2"><input id="shield-app" placeholder="Mã hồ sơ liên quan (tuỳ chọn, vd HS000123)" maxlength="20">
+          <button id="shield-report" class="btn ghost">Gửi báo tin</button></div>
+        <p id="shield-report-out" class="muted"></p>
       </div>
       <div id="shield-out" class="card result empty"><p class="muted">Kết quả sẽ hiện ở đây.</p></div>
     </div>
@@ -85,6 +93,22 @@
   </section>
 
   <!-- LƯỚI & THÁM TỬ -->
+  <section id="knowledge" class="tab">
+    <div class="two">
+      <div class="card">
+        <h2>Kho chỉ báo</h2>
+        <p class="muted">Tài khoản / ví / SĐT / link rút từ tin báo — kèm nguồn và trạng thái xác minh của người duyệt.</p>
+        <div class="row2"><input id="k-q" type="search" placeholder="Tìm số tài khoản, SĐT, link…">
+          <select id="k-status"><option value="">Mọi trạng thái</option><option value="unverified">Chưa xác minh</option>
+            <option value="verified">Đã xác minh</option><option value="rejected">Bác bỏ</option><option value="expired">Hết hiệu lực</option></select>
+          <button id="k-go" class="btn">Tìm</button></div>
+        <div id="k-list" class="list"></div>
+        <button id="k-more" class="btn ghost" hidden>Xem thêm</button>
+      </div>
+      <div id="k-detail" class="card"><p class="muted">Chọn một chỉ báo để xem nguồn, lịch sử và duyệt.</p></div>
+    </div>
+  </section>
+
   <section id="net" class="tab">
     <div class="card toolbar">
       <div class="tb-row">
@@ -130,10 +154,18 @@
       <div id="sim-stats" class="sim-stats"></div>
       <ol id="sim-feed" class="sim-feed"></ol>
     </div>
+    <details id="jobs" class="card jobs">
+      <summary><b>Công việc AI</b> <span id="jobs-sub" class="muted">— bấm để xem hàng việc của worker</span></summary>
+      <div class="jobs-bar"><select id="jobs-status"><option value="">Mọi trạng thái</option><option value="pending,retry">Đang chờ</option>
+        <option value="running">Đang chạy</option><option value="failed,waiting_for_model">Lỗi / chờ model</option><option value="completed">Xong</option></select></div>
+      <ol id="jobs-list" class="jobs-list"></ol>
+      <button id="jobs-more" class="btn ghost" hidden>Xem thêm</button>
+    </details>
     <div class="net">
       <aside class="card side">
         <p class="muted" id="list-sub"></p>
         <div id="alert-list" class="list"></div>
+        <button id="alert-more" class="btn ghost" hidden>Xem thêm cảnh báo</button>
       </aside>
       <div class="card stage">
         <div class="stage-head">
@@ -141,6 +173,8 @@
           <button id="investigate" class="btn" disabled>Điều tra</button>
         </div>
         <div id="history" class="history"></div>
+        <div id="runs" class="history"></div>
+        <p id="run-state" class="muted" aria-live="polite"></p>
         <div id="graph"></div>
         <div class="legend">
           <span><i class="dot app"></i>Hồ sơ vay</span><span><i class="dot dev"></i>Thiết bị</span><span><i class="dot ref"></i>SĐT tham chiếu</span>
@@ -153,6 +187,7 @@
           <ol id="log" class="log"></ol>
           <div id="case" class="case empty"></div>
         </div>
+        <div id="review" class="review"></div>
       </div>
     </div>
   </section>
@@ -165,12 +200,15 @@
 <script src="js/navigation.js"></script>
 <script src="js/overview.js"></script>
 <script src="js/shield.js"></script>
+<script src="js/knowledge.js"></script>
 <script src="js/transfers.js"></script>
 <script src="js/investigation/state.js"></script>
 <script src="js/investigation/queue.js"></script>
 <script src="js/investigation/graph.js"></script>
 <script src="js/investigation/runner.js"></script>
 <script src="js/investigation/case.js"></script>
+<script src="js/investigation/activity.js"></script>
+<script src="js/investigation/review.js"></script>
 <script src="js/simulation.js"></script>
 <script src="js/replay.js"></script>
 <script src="app.js"></script>

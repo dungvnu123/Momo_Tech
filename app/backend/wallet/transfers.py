@@ -173,9 +173,11 @@ def register(router, wallet):
         )
 
     @router.get("/transfers")
-    def history(request: Request):
+    def history(request: Request, limit: int = 50, before: int = 0):
+        """Mới nhất trước; trang sau: before = tx_id cuối trang trước."""
         acc = me(wallet, request)
         return wallet.tools.q(
-            "SELECT tx_id, ts, to_name, to_bank, to_id, amount, note, decision, status FROM khach_transfers WHERE phone=? ORDER BY tx_id DESC",
-            acc["phone"],
+            "SELECT tx_id, ts, to_name, to_bank, to_id, amount, note, decision, status FROM khach_transfers "
+            "WHERE phone=? AND (?=0 OR tx_id<?) ORDER BY tx_id DESC LIMIT ?",
+            acc["phone"], before, before, max(1, min(limit, 200)),
         )

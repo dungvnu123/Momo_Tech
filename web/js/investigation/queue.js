@@ -22,6 +22,7 @@ async function net() {
   $("#f-sort").onchange = (e) => { F.sort = e.target.value; loadAlerts(); };
   $("#alert-list").onclick = (e) => { const b = e.target.closest(".item"); if (b) openAlert(b.dataset.id, b); };
   $("#investigate").onclick = () => runInvestigate(current);
+  $("#alert-more").onclick = () => loadAlerts(false, true);
   $("#live-btn").onclick = toggleLive;
   await loadAlerts(true);
   simInit();
@@ -46,6 +47,7 @@ async function net() {
         }
       }
       lastEvents = signature;
+      if ($("#jobs").open) loadJobs();
     } catch {}
   }, 15000);
 }
@@ -79,8 +81,10 @@ function alertItem(a, fresh) {
     <small>${a.cid || "giao dịch"} · ${a.size} hồ sơ${a.n_pending ? ` · <b>${a.n_pending} chờ giải ngân</b>` : ""}${a.n_reports ? ` · ${a.n_reports} tin báo` : ""} · ${confidenceText}</small>
     <div>${v ? `<span class="tag ${v[1]}">${v[0]}</span>` : `<span class="tag">Chưa điều tra</span>`}${a.signals.slice(0, 3).map((k) => `<span class="tag">${SIG[k] || k}</span>`).join("")}</div></button>`;
 }
-async function loadAlerts(openFirst) {
-  const p = new URLSearchParams({ sort: F.sort, latest: F.latest, limit: 150 });
+let alertCursor = "";
+async function loadAlerts(openFirst, more) {
+  const p = new URLSearchParams({ sort: F.sort, latest: F.latest, limit: 100 });
+  if (more && alertCursor) p.set("cursor", alertCursor);
   if (F.day) p.set("day", F.day);
   if (F.sev.size) p.set("severity", [...F.sev].join(","));
   if (F.kind) p.set("kind", F.kind);
@@ -89,7 +93,12 @@ async function loadAlerts(openFirst) {
   if (F.q) p.set("q", F.q);
   if (F.h1 - F.h0 < 24) { p.set("hour_from", F.h0); p.set("hour_to", F.h1); }
   const r = await api("alerts?" + p);
-  $("#list-sub").textContent = `${num(r.total)} cảnh báo${r.total > r.items.length ? ` · hiện ${r.items.length} đầu` : ""}`;
-  $("#alert-list").innerHTML = r.items.map((a) => alertItem(a)).join("") || `<p class="muted">Không có cảnh báo khớp bộ lọc.</p>`;
+  alertCursor = r.next_cursor || "";
+  const html = r.items.map((a) => alertItem(a)).join("");
+  if (more) $("#alert-list").insertAdjacentHTML("beforeend", html);
+  else $("#alert-list").innerHTML = html || `<p class="muted">Không có cảnh báo khớp bộ lọc.</p>`;
+  const shown = $("#alert-list").querySelectorAll(".item").length;
+  $("#list-sub").textContent = `${num(r.total)} cảnh báo${r.total > shown ? ` · đang hiện ${num(shown)}` : ""}`;
+  $("#alert-more").hidden = !r.has_more;
   if (openFirst && r.items[0]) openAlert(r.items[0].alert_id, $("#alert-list .item"));
 }
