@@ -53,6 +53,9 @@ def score_pipeline(result, truth_file):
         "completed_investigations": len(completed),
         "cluster_assessment_levels": cluster_levels,
         "application_assessments_count": len(roles),
+        "assessment_passes_attempted": sum((c.get("assessment_coverage") or {}).get("passes_attempted", 1) for c in clusters if c.get("case")),
+        "assessment_stop_reasons": {c["cluster_id"]: c["assessment_coverage"]["stop_reason"]
+                                    for c in clusters if c.get("assessment_coverage")},
         "applications_not_assessed": unassessed,
         "application_roles": {role: sum(item["role"] == role for item in roles)
                               for role in ("suspected_participant", "possible_victim", "no_adverse_evidence", "undetermined")},

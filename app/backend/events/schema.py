@@ -75,7 +75,13 @@ def m004_transfer_intents(store):
     )""")
 
 
-MIGRATIONS = [(1, m001_realtime_base), (2, m002_recipient_scope), (3, m003_idempotency), (4, m004_transfer_intents)]
+def m005_case_verification(store):
+    from app.backend.cases.migration import migrate_reviews
+    migrate_reviews(store)
+
+
+MIGRATIONS = [(1, m001_realtime_base), (2, m002_recipient_scope), (3, m003_idempotency),
+              (4, m004_transfer_intents), (5, m005_case_verification)]
 
 
 def ensure_schema(store):

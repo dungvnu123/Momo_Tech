@@ -12,6 +12,7 @@ SECRET = (os.environ.get("THIENLA_SECRET") or secrets.token_hex(32)).encode()
 DEMO_AUTOFILL = os.environ.get("DEMO_AUTOFILL") == "1"
 
 PROTECTED = (
+    "/api/cases",
     "/api/alerts",
     "/api/apps",
     "/api/transfer",
@@ -26,9 +27,11 @@ PROTECTED = (
     "/api/ai/realtime",
 )
 
-PUBLIC_API = ("/api/login", "/api/logout", "/api/me", "/api/overview", "/api/metrics")
+PUBLIC_API = ("/api/login", "/api/logout", "/api/me", "/api/overview", "/api/metrics",
+              "/api/staff/login", "/api/staff/me", "/api/staff/logout")
 
 LIMITS = [
+    ("/api/staff/login", 5, 60),
     ("/api/login", 5, 60),
     ("/api/khach/login", 5, 60),
     ("/api/khach/transfer", 20, 60),

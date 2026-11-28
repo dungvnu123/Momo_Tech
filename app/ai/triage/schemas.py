@@ -3,6 +3,12 @@ from typing import Literal
 
 from ..common.schemas import Confidence, Contract, Identifier, Reason
 
+class CreditCoverage(Contract):
+    applications: int = Field(ge=0, le=100)
+    ekyc_known: int = Field(ge=0, le=100)
+    dpd_known: int = Field(ge=0, le=100)
+
+
 class ClusterSummary(Contract):
     cluster_id: Identifier
     app_ids: list[Identifier] = Field(min_length=1, max_length=100)
@@ -23,6 +29,7 @@ class ClusterSummary(Contract):
     reported_recipient_count: int = Field(ge=0)
     self_report_count: int = Field(ge=0)
     median_dpd: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    credit_coverage: CreditCoverage | None = None
     note: str = Field(default="", max_length=300)
 
     @model_validator(mode="after")

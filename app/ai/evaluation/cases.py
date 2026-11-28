@@ -14,16 +14,3 @@ def entity_cases():
     ]
     return [{"pair": {"pair_id": f"pair-{index}", "left": left, "right": right}, "expected": expected}
             for index, (expected, left, right) in enumerate(cases)]
-
-
-def transfer_cases():
-    base = {"loan_amount": 10000000, "transfer_amount": 9000000, "minutes_after_disbursal": 20,
-            "recipient_name_matches": False, "recipient_in_contacts": False,
-            "prior_transfers_to_recipient": 0}
-    return [
-        {"input": {**base, "recipient_name_matches": True, "recipient_in_contacts": True,
-                   "prior_transfers_to_recipient": 10}, "expected": "allow"},
-        {"input": base, "expected": "warn"},
-        {"input": {**base, "recipient_in_contacts": True, "contact_saved_minutes_ago": 5}, "expected": "warn"},
-        {"input": {**base, "simo_flag": True}, "expected": "hold"},
-    ]

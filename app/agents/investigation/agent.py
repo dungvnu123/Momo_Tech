@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import json
 from contextlib import aclosing
 from pathlib import Path
 from uuid import uuid4
@@ -21,12 +22,16 @@ class InvestigationAgent(BaseAgent):
     prompt_file = Path(__file__).with_name("prompt.md")
 
     def __init__(self, llm_client, *, database="data/graph.db", max_tool_calls=12,
-                 timeout_seconds=180.0, operation_timeout=30.0, tools_factory=None, require_assessments=False):
+                 timeout_seconds=180.0, operation_timeout=30.0, tools_factory=None, require_assessments=False,
+                 max_assessment_passes=1):
         super().__init__(llm_client, timeout_seconds=timeout_seconds)
         if type(max_tool_calls) is not int or not 1 <= max_tool_calls <= 12:
             raise ValueError("max_tool_calls must be an integer from 1 to 12")
         if not 0 < operation_timeout <= timeout_seconds:
             raise ValueError("operation_timeout must be positive and within the total timeout")
+        if type(max_assessment_passes) is not int or not 1 <= max_assessment_passes <= 13:
+            raise ValueError("max_assessment_passes must be an integer from 1 to 13")
+        self.max_assessment_passes = max_assessment_passes
         self.database = Path(database)
         self.max_tool_calls = max_tool_calls
         self.operation_timeout = operation_timeout
@@ -40,12 +45,23 @@ class InvestigationAgent(BaseAgent):
         return self._graph
 
     async def _events(self, app_id: str, context: AgentContext):
+        if self.require_assessments:
+            from .coverage import continue_assessments
+            async for event, data in continue_assessments(self, app_id, context):
+                yield event, data
+        else:
+            async for event, data in self._single_pass_events(app_id, context):
+                yield event, data
+
+    async def _single_pass_events(self, app_id, context, *, tools=None, focus=None, timeout_budget=None):
         request = InvestigationRequest(app_id=app_id.removeprefix("app:"), cluster_id=context.metadata.get("cluster_id"))
         self.llm_client.ensure_ready()
         run_id = uuid4().hex
         instruction = f"Điều tra hồ sơ app_id={request.app_id}."
         if request.cluster_id:
             instruction += f"\nCụm ứng viên được cung cấp: cluster_id={request.cluster_id}."
+        if focus:
+            instruction += "\nassessment_focus_app_ids=" + json.dumps(focus) + "\nLượt này đánh giá riêng các hồ sơ trên; vẫn phải đọc tổng hợp TOÀN BỘ cụm để đánh giá cụm và đối chiếu từng hồ sơ."
         prompt = self.system_prompt
         if self.require_assessments:
             prompt += "\n\n" + Path(__file__).with_name("assessment_prompt.md").read_text(encoding="utf-8")
@@ -53,13 +69,13 @@ class InvestigationAgent(BaseAgent):
             "app_id": request.app_id, "cluster_id": request.cluster_id,
             "messages": [ToolMessage(role="system", content=prompt),
                          ToolMessage(role="user", content=instruction)],
-            "tools": self.tools_factory() if self.tools_factory else GraphTools(self.database),
+            "tools": tools if tools is not None else self.tools_factory() if self.tools_factory else GraphTools(self.database),
             "calls": [], "steps": [], "turns": 0,
             "case": None, "reason": None, "events": [],
         }
         yield "started", {"run_id": run_id, "app_id": request.app_id}
         try:
-            async with asyncio.timeout(self.timeout_seconds):
+            async with asyncio.timeout(timeout_budget if timeout_budget is not None else self.timeout_seconds):
                 updates = self._get_graph().astream(state, stream_mode="updates",
                                                     config={"recursion_limit": 2 * self.max_tool_calls + 4})
                 async with aclosing(updates):

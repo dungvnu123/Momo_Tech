@@ -7,7 +7,7 @@ from app.types.schemas import AgentContext
 
 async def investigate_groups(client, database, groups, decisions, limit, directory, *, on_result=None):
     by_id = {item.cluster_id: item for item in decisions}
-    agent = InvestigationAgent(client, database=database, require_assessments=True)
+    agent = InvestigationAgent(client, database=database, require_assessments=True, max_assessment_passes=3)
     result, investigated = [], 0
     for group in groups:
         decision = by_id[group["cluster_id"]]
@@ -31,6 +31,7 @@ async def investigate_groups(client, database, groups, decisions, limit, directo
                        "run_id": run.run_id, "trace_file": trace_file, "tool_calls": len(run.steps), "model_turns": run.model_turns,
                        "elapsed_seconds": round(perf_counter() - started, 3),
                        "evidence_count": len(run.case.evidence),
+                       "assessment_coverage": run.assessment_coverage,
                        "failed_tool_calls": sum(not step.result.get("ok") for step in run.steps),
                        "evidence_valid": all(e.source in {s.tool_call_id for s in run.steps
                                                if s.result.get("ok") and s.name != "submit_case"} for e in run.case.evidence)})

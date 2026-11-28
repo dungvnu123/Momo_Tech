@@ -102,7 +102,13 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         runner = PipelineService(client, self.fixture.database, self.root)
         result = await runner.run(self.config())
         self.assertEqual(result["status"], "completed", result)
-        self.assertEqual(client.calls, ["report_verdict", "er_decisions", "triage", "cluster_money_flow", "get_application", "submit_case"])
+        self.assertEqual(client.calls, ["report_verdict", "er_decisions", "triage",
+                                       "cluster_money_flow", "get_application", "submit_case",
+                                       "cluster_money_flow", "get_application", "submit_case"])
+        coverage = result["clusters"][0]["assessment_coverage"]
+        self.assertEqual(coverage["stop_reason"], "no_progress")
+        self.assertEqual(coverage["assessed"], 1)
+        self.assertEqual(coverage["unassessed_app_ids"], ["B"])
         self.assertEqual(result["model_calls"], len(client.calls))
         self.assertEqual(result["clusters"][0]["case"]["verdict"], "victims")
         self.assertEqual(result["stages"]["reports"]["result"]["coverage"]["indexed"], 1)
