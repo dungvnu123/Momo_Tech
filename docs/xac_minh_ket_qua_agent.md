@@ -141,6 +141,8 @@ mới nhất và nêu lý do. Danh tính, created_at và revision do backend ghi
 - Giao diện: `web/js/staff/session.js` quản lý đăng nhập và danh tính;
   `web/js/investigation/workspace.js` hiển thị danh sách xác minh;
   `review.js` xử lý từng phiên bản, render nguồn vẫn dùng `evidence.js`.
+  `investigation/source/` định dạng nguồn thành các trường có nhãn tiếng Việt,
+  số tiền và trạng thái; mở bằng chứng hoặc kết quả tool không hiện JSON thô.
 - Tests: `tests/test_case_verification.py` cho auth, conflict, version, privacy,
   review → Agent mới; browser test ở `tests/browser_case_verification.py`.
 

@@ -183,7 +183,14 @@ table.ttd th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .cluster-assessment, .application-assessment { padding: 14px; margin: 14px 0; border: 1px solid var(--pink-line); border-radius: 12px; }
 .case-evidence { margin: 8px 0; padding: 8px 10px; background: #faf6f8; border-radius: 8px; }
 .case-evidence summary, .unassessed-applications summary { cursor: pointer; }
-.case-evidence pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 280px; overflow: auto; font-size: 12px; }
+.source-content { max-height: 460px; overflow: auto; overflow-wrap: anywhere; font-size: 13px; padding: 8px 0; }
+.source-fields { margin: 0; }
+.source-fields > div { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 7px 0; border-bottom: 1px solid #efdce7; }
+.source-fields dt { flex: 1 1 130px; font-weight: 600; color: #654d5b; }
+.source-fields dd { flex: 2 1 160px; min-width: 0; margin: 0; }
+.source-records { padding-left: 20px; margin: 0; }
+.source-records > li + li { margin-top: 10px; }
+.tool-data summary { cursor: pointer; color: var(--pink); margin: 6px 0; }
 
 @media (max-width: 900px) {
   .two, .net, .split, .grid3 { grid-template-columns: 1fr; }
@@ -194,6 +201,20 @@ table.ttd th { color: var(--muted); font-weight: 600; font-size: 13px; }
 }
 .load-error { color: var(--bad, #c0392b); margin: 8px 0; }
 
+.jobs summary { cursor: pointer; }
+.jobs-bar { margin: 8px 0; }
+.jobs-list { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow: auto; font-size: 13px; }
+.jobs-list li { padding: 6px 0; border-bottom: 1px solid #f1dbe7; }
+.jobs-list .job-failed, .jobs-list .job-waiting_for_model { background: #fff4f4; }
+#alert-more { width: 100%; margin-top: 8px; }
+
+.review { margin-top: 14px; padding-top: 10px; border-top: 1px dashed #e8b5cf; }
+.wf-form, .rv-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+.rv-form textarea, .rv-form input, .wf-form input { flex: 1 1 220px; }
+.reviews { padding-left: 18px; }
+
+.small { font-size: 12px; }
+#k-list .item, #k-list .row { width: 100%; }
 .verification { border-top: 1px solid #efdce7; margin-top: 20px; padding: 16px 0; }
 .verification label, #staff-login label { display: grid; gap: 6px; margin: 12px 0; }
 .verification textarea { min-height: 90px; width: 100%; }

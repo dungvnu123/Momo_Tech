@@ -7,13 +7,16 @@ function renderCaseEvidence(evidence, item, escape) {
   if (data && ids.length) {
     source = {
       records: [...(data.application_summaries || []), ...(data.transfers || []), ...(data.reports || []), ...(data.staff_reviews || []), ...(data.credit_profiles || [])]
-        .filter((r) => ids.includes(r.record_id)),
+        .concat([data.transfer, data.application, data.record, data.loan].filter(Boolean))
+        .filter((r) => ids.includes(r.record_id || r.loan_record_id)),
       as_of: data.as_of, coverage: data.coverage,
     };
   }
   return `<details class="case-evidence"><summary>${escape(evidence.claim)} <small>· Xem nguồn ${escape(evidence.source)}</small></summary>
     ${ids.length ? `<p>Mã bản ghi: ${ids.map(escape).join(", ")}</p>` : ""}
-    ${step ? `<p>Tool: ${escape(step.name)}</p><pre>${escape(JSON.stringify(source, null, 2))}</pre>` :
+    ${step ? `<p>${escape(toolLabel(step.name))}</p>
+      ${ids.length && !source?.records?.length ? '<p>Chưa tìm thấy bản ghi được dẫn trong dấu vết này. Cần đối chiếu lại nguồn.</p>' : ""}
+      <div class="source-content">${renderSourceValue(source, escape)}</div>` :
       `<p>Chưa có dấu vết tool trong kết quả này; cần mở trace của phiên để kiểm chứng.</p>`}</details>`;
 }
 

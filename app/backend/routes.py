@@ -14,7 +14,7 @@ from .wallet import WalletContext, create_router
 from .simulation import Simulator
 from .simulation.routes import register as register_simulation
 
-from .http import alerts, live, metrics, shield, transfer, staff, case_reviews
+from .http import alerts, cases, live, metrics, shield, transfer, staff, case_reviews
 from .integration import BackendAI
 from .store import Tools
 
@@ -27,6 +27,8 @@ def mount_backend(app, database):
     from app.ai.realtime import RealtimeService
 
     enabled = ensure_schema(tools)
+    from .cases.runs import mark_interrupted
+    mark_interrupted(tools)   # run đang dở của tiến trình trước không còn ai chạy tiếp
     realtime = (
         RealtimeService(
             database,
@@ -60,7 +62,7 @@ def mount_backend(app, database):
             tools.db.close()
 
     app.router.lifespan_context = lifespan
-    for feature in (shield, transfer, alerts, live, metrics, staff, case_reviews):
+    for feature in (shield, transfer, alerts, live, metrics, staff, case_reviews, cases):
         feature.register(app, tools, adapter, metadata)
 
     app.include_router(create_router(wallet))

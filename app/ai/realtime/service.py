@@ -182,7 +182,9 @@ class RealtimeService:
             alert["alert_id"],
         )
         case = None
-        async for response in BackendAI(self.service, self.client, store).investigate(alert):
+        adapter = BackendAI(self.service, self.client, store)
+        adapter.guard = lambda: jobs.owns(store, event)   # mất lease giữa chừng → không lưu case đè lên worker mới
+        async for response in adapter.investigate(alert):
             if response["type"] == "case":
                 case = response["case"]
         if not case or case.get("status") != "completed":

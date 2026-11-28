@@ -32,6 +32,8 @@ def register(app):
     @app.get("/api/me", tags=["auth"])
     def me(request: Request):
         out = {"auth_required": bool(policy.password), "logged_in": policy.valid_session(request)}
-        if DEMO_AUTOFILL:   # chế độ trình diễn: giao diện tự đăng nhập
+        if DEMO_AUTOFILL:   # chế độ trình diễn: tự đăng nhập + ghi chú tài khoản nhân viên dùng thử (KHÔNG bật khi chạy thật)
+            from app.backend.staff.demo import DEMO_STAFF
             out["demo_password"] = policy.password
+            out["demo_accounts"] = [{"user": u, "name": n, "role": r} for u, n, r in DEMO_STAFF]
         return out

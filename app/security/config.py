@@ -25,6 +25,11 @@ PROTECTED = (
     "/api/ai/pipeline",
     "/api/sim",
     "/api/ai/realtime",
+    "/api/investigation-runs",
+    "/api/knowledge",
+    "/api/reports",
+    "/api/audit",
+    "/api/assignees",
 )
 
 PUBLIC_API = ("/api/login", "/api/logout", "/api/me", "/api/overview", "/api/metrics",

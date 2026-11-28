@@ -64,7 +64,42 @@ def run():
             "evidence": [],
             "actions": ["Check sources"],
             "benign_explanation": "An ordinary payment is possible",
-            "tool_steps": [],
+            "tool_steps": [
+                {
+                    "tool_call_id": "transfer-source",
+                    "name": "get_transfer",
+                    "result": {
+                        "ok": True,
+                        "data": {
+                            "transfer": {
+                                "record_id": "transfers:T1",
+                                "app_id": "A",
+                                "transfer_id": "T1",
+                                "amount": 5000000,
+                                "status": "held",
+                                "recipient_name_matches_applicant": None,
+                                "prior_transfers_to_recipient": 0,
+                                "note": "<img src=x onerror=alert(1)>",
+                            },
+                            "as_of": alert["ts"],
+                        },
+                    },
+                }
+            ],
+            "transaction_assessments": [
+                {
+                    "transfer_id": "T1",
+                    "recommendation": "review",
+                    "reason": "Check whether this is a normal rent payment",
+                    "evidence": [
+                        {
+                            "claim": "Check the original transfer",
+                            "source": "transfer-source",
+                            "record_ids": ["transfers:T1"],
+                        }
+                    ],
+                }
+            ],
         }
         persist_case(store, alert, case)
         latest = {
@@ -123,6 +158,55 @@ def run():
                 expect(page.locator("#staff-result-list [data-review-alert]")).to_have_count(1)
                 expect(page.locator("#review-version")).to_be_visible(timeout=15000)
                 expect(page.locator("#review-preview")).to_contain_text("Latest Agent result")
+                evidence = page.locator("#review-preview .case-evidence").first
+                evidence.locator("summary").click()
+                expect(evidence.locator(".source-fields").first).to_be_visible()
+                expect(evidence).to_contain_text("Mã giao dịch")
+                expect(evidence).to_contain_text("5.000.000 ₫")
+                expect(evidence).to_contain_text("Đang tạm giữ")
+                expect(evidence).to_contain_text("Chưa có dữ liệu")
+                expect(
+                    evidence.get_by_text("Số giao dịch trước tới người nhận", exact=True)
+                    .locator("..")
+                    .locator("dd")
+                ).to_have_text("0")
+                expect(evidence.locator("pre, img")).to_have_count(0)
+                page.route(
+                    "**/api/alerts/AL1/investigation-runs",
+                    lambda route: (
+                        route.fulfill(
+                            json={
+                                "run_id": "browser-source-test",
+                                "alert_id": "AL1",
+                                "status": "running",
+                            }
+                        )
+                        if route.request.method == "POST"
+                        else route.continue_()
+                    ),
+                )
+                step_event = {
+                    "type": "step",
+                    "tool": "get_transfer",
+                    "thought": "Read original transfer",
+                    "result": json.dumps(case["tool_steps"][0]["result"]),
+                }
+                stream_body = (
+                    "data: "
+                    + json.dumps(step_event)
+                    + '\n\nevent: end\ndata: {"status":"completed"}\n\n'
+                )
+                page.route(
+                    "**/api/investigation-runs/browser-source-test/events",
+                    lambda route: route.fulfill(content_type="text/event-stream", body=stream_body),
+                )
+                page.locator("#investigate").click()
+                tool_result = page.locator("#log .tool-data")
+                tool_result.locator("summary").click()
+                expect(tool_result).to_contain_text("5.000.000 ₫")
+                expect(tool_result).to_contain_text("Mã giao dịch")
+                expect(tool_result.locator("pre, img")).to_have_count(0)
+                expect(tool_result).not_to_contain_text('"ok"')
                 expect(page.locator("#case")).to_contain_text("Đánh giá nhiều lượt: 0/1")
                 page.locator("#review-version").select_option(case["version_id"])
                 expect(page.locator("#review-preview")).to_contain_text("First result <img")
@@ -191,6 +275,8 @@ def run():
                                 "viewer read-only",
                                 "pending current version",
                                 "empty Agent result queue",
+                                "readable source records without raw JSON",
+                                "readable streamed tool results",
                             ],
                         }
                     )

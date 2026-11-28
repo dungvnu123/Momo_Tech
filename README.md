@@ -42,6 +42,7 @@ Nâng cấp DB đang có dữ liệu thì **không** chạy build: server tự �
 |---|---|
 | http://localhost:4420 | **Đội rủi ro** (đăng nhập bằng `THIENLA_PASSWORD`): Tổng quan, Lá chắn, Chuyển tiền, Lưới & Thám tử (hàng đợi realtime, đồ thị, dòng thời gian hồ sơ, điều tra) |
 | http://localhost:4420/vi/ | **App ví của khách** (demo): đăng nhập SĐT + PIN (`DEMO_PIN`), xem ví/khoản vay, hộp tin, báo lừa đảo, vay nhanh, tra cứu người nhận, chuyển tiền |
+| http://localhost:4420/huong-dan.html | **Hướng dẫn đầy đủ chức năng** + tài khoản dùng thử (chỉ hiện khi `DEMO_AUTOFILL=1`) |
 | http://localhost:4420/flows/ | Luồng trình chiếu (Feature Flow) |
 | http://localhost:4420/docs | Swagger (tắt khi đặt mật khẩu) |
 
@@ -73,7 +74,7 @@ Luồng AI cho sự kiện mới từ app khách, cập nhật graph và tự đ
 `AI_REALTIME_ENABLED=0` để xử lý từng sự kiện qua API.
 
 ```bash
-uv run python -m unittest discover -s tests          # 216 test, chạy trên database <tên>_test riêng, tự dọn
+uv run python -m unittest discover -s tests          # 224 test, chạy trên database <tên>_test riêng, tự dọn
 uv run python -X utf8 build.py && python tests/smoke.py .env   # server đang chạy ở :4420 — 62 phép thử API đầu-cuối
 ```
 

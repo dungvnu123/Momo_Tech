@@ -14,8 +14,18 @@ def related_case_count(store, kind, bank, number):
     )[0]["n"]
 
 
+def indicator_states(store, kind, bank, number):
+    """(trạng thái khoá chuẩn có ngân hàng, trạng thái khoá dãy số chưa rõ ngân hàng) — 'unverified' nếu chưa ai xét."""
+    from .indicators import statuses
+    exact, loose = account(kind, bank, number), "number:" + number
+    found = statuses(store, [exact, loose])
+    return found.get(exact, "unverified"), found.get(loose, "unverified")
+
+
 def recipient_reports(store, kind, bank, number, as_of):
     key = account(kind, bank, number)
+    from .indicators import INACTIVE
+    exact_state, loose_state = indicator_states(store, kind, bank, number)
     exact = store.q(
         "SELECT COUNT(*) AS n FROM reports WHERE reported_at<=? AND analysis::jsonb->>'verdict' IN ('scam','suspicious') AND "
         "COALESCE(analysis::jsonb->'canonical_indicators','[]'::jsonb) @> ?::jsonb",
@@ -30,7 +40,8 @@ def recipient_reports(store, kind, bank, number, as_of):
         json.dumps([number]),
         json.dumps([number]),
     )[0]["n"]
-    return exact, loose
+    # nhân viên đã bác bỏ / cho hết hiệu lực → tin báo đó không còn tác động tới lần tra cứu sau
+    return (0 if exact_state in INACTIVE else exact), (0 if loose_state in INACTIVE else loose)
 
 
 def recipient_filter(kind, bank, number):

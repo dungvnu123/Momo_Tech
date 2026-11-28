@@ -30,6 +30,8 @@ async function openAlert(id, btn, preferredVersion = null) {
   $("#dossier").hidden = true;
   cy.on("tap", "node[kind='app']", (e) => openDossier(e.target.id(), a.ts));
   cy.on("dbltap", (e) => { if (e.target === cy) fitGraph(); });
+  loadWorkflow(id);
+  loadRuns(id);   // lịch sử các lần điều tra + nối lại phiên đang chạy (vd vừa tải lại trang)
   await verification;
 }
 function fitGraph() { if (cy) { cy.resize(); cy.fit(undefined, 24); } }

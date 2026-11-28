@@ -1,4 +1,5 @@
 import os
+from fastapi import Request
 from pydantic import BaseModel, Field
 
 
@@ -12,12 +13,12 @@ def register(app, simulator):
         return simulator.status()
 
     @app.post("/api/sim/start")
-    async def sim_start(body: SimIn):
+    async def sim_start(body: SimIn, request: Request):
         simulator.start(body.interval)
         return simulator.status()
 
     @app.post("/api/sim/stop")
-    def sim_stop():
+    def sim_stop(request: Request):
         simulator.stop()
         return simulator.status()
 
