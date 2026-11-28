@@ -29,11 +29,14 @@ async def investigate(self, alert):
             },
         }
         return
-    agent = InvestigationAgent(self.client, tools_factory=lambda: tools, require_assessments=True)
+    agent = InvestigationAgent(self.client, tools_factory=lambda: tools, require_assessments=True, max_assessment_passes=3)
     agent.prompt_file = Path(__file__).resolve().parents[1] / "investigation_prompt.md"
     context = AgentContext(metadata={"cluster_id": alert["cluster_id"]})
     async for event, data in agent._events(tools.ids[0], context):
-        if event == "model_step":
+        if event == "coverage_progress":
+            yield {"type": "step", "tool": None, "thought": f"Đánh giá hồ sơ lượt {data['pass']}",
+                   "result": f"Đã đánh giá {data['assessed']}/{data['scope_size']}; lượt này: {', '.join(data['focus_app_ids'])}"}
+        elif event == "model_step":
             yield {
                 "type": "step",
                 "tool": None,
@@ -63,6 +66,7 @@ async def investigate(self, alert):
             case["source_evidence"] = data["case"]["evidence"]
             case["tool_steps"] = data["steps"]
             case["model_turns"] = data["model_turns"]
+            case["assessment_coverage"] = data.get("assessment_coverage")
             if data["status"] == "completed":
                 from app.backend.cases.repository import persist_case
 

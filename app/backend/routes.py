@@ -14,7 +14,7 @@ from .wallet import WalletContext, create_router
 from .simulation import Simulator
 from .simulation.routes import register as register_simulation
 
-from .http import alerts, live, metrics, shield, transfer
+from .http import alerts, live, metrics, shield, transfer, staff, case_reviews
 from .integration import BackendAI
 from .store import Tools
 
@@ -60,7 +60,7 @@ def mount_backend(app, database):
             tools.db.close()
 
     app.router.lifespan_context = lifespan
-    for feature in (shield, transfer, alerts, live, metrics):
+    for feature in (shield, transfer, alerts, live, metrics, staff, case_reviews):
         feature.register(app, tools, adapter, metadata)
 
     app.include_router(create_router(wallet))

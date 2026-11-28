@@ -2,6 +2,12 @@
 
 Ngày rà soát: **28/11/2026**. Mốc code: `4c86b5e`.
 
+**Cập nhật triển khai:** đợt 1 đã có trong `484ca6e`. Luồng nhân viên xác minh kết
+quả Agent, lịch sử phiên bản và tool đọc review được bổ sung tiếp, xem
+[hướng dẫn xác minh](xac_minh_ket_qua_agent.md). Đây là một phần BE-05/FE-05;
+chưa bao gồm phân công/đóng vụ việc, SSO, kho chỉ báo liên cảnh báo hoặc run điều
+tra bền vững/reconnect của BE-04.
+
 Tài liệu này ghi những việc cần triển khai tiếp từ code hiện có. Các API, bảng
 và folder ghi **đề xuất mới** là thiết kế cho bước tiếp theo, chưa phải chức năng
 đã chạy. Phạm vi đợt này là lập kế hoạch; chưa thay đổi logic ứng dụng.

@@ -1,4 +1,7 @@
 const V = { fraud_ring: ["Nghi vấn gian lận", "v-scam"], victims: ["Có dấu hiệu bị hại", "v-warn"], benign: ["Chưa thấy bất thường", "v-safe"], inconclusive: ["Chưa đủ căn cứ", "v-suspicious"] };
+const COVERAGE_STOP = { complete: "Đã đánh giá đủ phạm vi", pass_limit: "Đã hết số lượt cho phép", no_progress: "Chưa có thêm đánh giá hợp lệ",
+  initial_failed: "Lượt đầu chưa hoàn thành", supplement_failed: "Lượt bổ sung chưa hoàn thành", timeout: "Đã hết thời gian",
+  conflicting_cluster_assessment: "Các lượt đánh giá cụm chưa thống nhất", merge_rejected: "Cần kiểm tra lại bằng chứng giữa các lượt" };
 function showCase(c, cached) {
   const incomplete = c.status && c.status !== "completed";
   const clusterLevels = { suspicious: ["Cụm đáng điều tra", "v-warn"], no_pattern_observed: ["Chưa thấy mẫu bất thường trong dữ liệu đã đọc", "v-safe"], insufficient_data: ["Chưa đủ dữ liệu đánh giá cụm", "v-suspicious"] };
@@ -10,6 +13,7 @@ function showCase(c, cached) {
   $("#case").innerHTML = `<div class="verdict ${cls}">${t}<small>${certainty}${c.mode === "mock" ? " · giả lập" : ""}${cached ? " · đã lưu" : ""}</small></div>
     ${c.summary ? `<p>${esc(c.summary)}</p>` : ""}
     ${renderCaseAssessments(c, esc)}
+    ${c.assessment_coverage ? `<p class="muted">Đánh giá nhiều lượt: ${c.assessment_coverage.assessed}/${c.assessment_coverage.scope_size} hồ sơ trong phạm vi · ${c.assessment_coverage.passes_attempted}/${c.assessment_coverage.max_passes} lượt · ${esc(COVERAGE_STOP[c.assessment_coverage.stop_reason] || "Cần kiểm tra thêm")}.${c.assessment_coverage.scope_truncated ? " Phạm vi cụm đã bị giới hạn." : ""} Hồ sơ chưa đánh giá không được coi là an toàn.</p>` : ""}
     ${(c.transaction_assessments || []).map((a) => `<div class="transaction-assessment"><h3>${esc(recommendation[a.recommendation] || a.recommendation)} · ${esc(a.transfer_id)}</h3><p>${esc(a.reason)}</p>${a.evidence?.length ? `<ul>${a.evidence.map((e) => `<li>${esc(e.claim)} <small>[${esc(e.source)}]</small></li>`).join("")}</ul>` : ""}<small>Đề xuất để người có thẩm quyền xem xét, chưa thực hiện giữ tiền.</small></div>`).join("")}
     ${!c.cluster_assessment && c.members.length ? `<p><b>Hồ sơ nghi liên quan:</b> ${c.members.map((x) => `<span class="tag hot">${x}</span>`).join("")}</p>` : ""}
     ${!c.cluster_assessment && c.victims.length ? `<p><b>Hồ sơ có dấu hiệu bị hại:</b> ${c.victims.map((x) => `<span class="tag">${x}</span>`).join("")}</p>` : ""}

@@ -6,7 +6,7 @@ function renderCaseEvidence(evidence, item, escape) {
   let source = data;
   if (data && ids.length) {
     source = {
-      records: [...(data.application_summaries || []), ...(data.transfers || []), ...(data.reports || [])]
+      records: [...(data.application_summaries || []), ...(data.transfers || []), ...(data.reports || []), ...(data.staff_reviews || []), ...(data.credit_profiles || [])]
         .filter((r) => ids.includes(r.record_id)),
       as_of: data.as_of, coverage: data.coverage,
     };

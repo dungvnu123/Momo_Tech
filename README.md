@@ -7,6 +7,8 @@
 Chủ đề dự thi: **Chống lừa đảo** (chính) · An ninh mạng · Trợ lý AI.
 
 ## Tài liệu
+- [docs/cai_tien_ai_va_danh_gia.md](docs/cai_tien_ai_va_danh_gia.md) — eKYC/DPD theo snapshot, đánh giá tiếp cụm lớn và kết quả Gemini trên 18 tình huống mô phỏng.
+- [docs/xac_minh_ket_qua_agent.md](docs/xac_minh_ket_qua_agent.md) — Agent tự điều tra, nhân viên xác minh theo phiên bản, lịch sử và tool đọc phản hồi.
 - [docs/project_structure.md](docs/project_structure.md) — cấu trúc theo chức năng và middleware.
 - [docs/ke_hoach_trien_khai_backend_frontend.md](docs/ke_hoach_trien_khai_backend_frontend.md) — đầu việc backend/frontend còn lại, thứ tự triển khai và tiêu chí nghiệm thu.
 - [docs/system_design.md](docs/system_design.md) — thiết kế hệ thống, đánh giá, đối chiếu thủ đoạn thực tế 2026 (có nguồn).
@@ -71,7 +73,7 @@ Luồng AI cho sự kiện mới từ app khách, cập nhật graph và tự đ
 `AI_REALTIME_ENABLED=0` để xử lý từng sự kiện qua API.
 
 ```bash
-uv run python -m unittest discover -s tests          # 176 test, chạy trên database <tên>_test riêng, tự dọn
+uv run python -m unittest discover -s tests          # 210 test, chạy trên database <tên>_test riêng, tự dọn
 uv run python -X utf8 build.py && python tests/smoke.py .env   # server đang chạy ở :4420 — 62 phép thử API đầu-cuối
 ```
 

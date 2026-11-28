@@ -4,10 +4,12 @@ import json
 
 from app import db
 from app.graph.normalize import account
+from .versions import save_version
 
 
 def persist_case(store, alert, case):
     with store.transaction():
+        save_version(store, alert["alert_id"], case)
         store.run(
             "INSERT OR REPLACE INTO cases VALUES (?,?,?,?,?,?)",
             alert["alert_id"],

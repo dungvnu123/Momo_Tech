@@ -24,6 +24,7 @@
     <a href="vi/" target="_blank" rel="noopener">App khách ↗</a>
   </nav>
   <span id="mode" class="mode"></span>
+  <button id="staff-login-open" class="chip">Nhân viên xác minh</button>
   <button id="logout" class="chip" hidden>Đăng xuất</button>
 </header>
 
@@ -148,6 +149,7 @@
           <button id="fit" class="chip" style="margin-left:auto" title="Đưa đồ thị về vừa khung (hoặc bấm đúp vào nền)">⤢ Vừa khung</button>
         </div>
         <div id="dossier" class="dossier" hidden></div>
+        <section id="verification" class="verification" hidden></section>
         <div class="split">
           <ol id="log" class="log"></ol>
           <div id="case" class="case empty"></div>
@@ -156,6 +158,16 @@
     </div>
   </section>
 </main>
+<dialog id="staff-login">
+  <form id="staff-login-form">
+    <h2>Đăng nhập nhân viên xác minh</h2>
+    <label>Tài khoản <input id="staff-username" autocomplete="username" maxlength="64" required></label>
+    <label>Mật khẩu <input id="staff-password" type="password" autocomplete="current-password" maxlength="200" required></label>
+    <p id="staff-login-error" role="alert"></p>
+    <button id="staff-login-submit" class="btn">Đăng nhập</button>
+    <button id="staff-login-close" type="button" class="btn ghost">Đóng</button>
+  </form>
+</dialog>
 
 <script src="flows/static/vendor/cytoscape-3.30.2.min.js"></script>
 <script src="js/investigation/evidence.js"></script>
@@ -166,6 +178,7 @@
 <script src="js/shield.js"></script>
 <script src="js/transfers.js"></script>
 <script src="js/investigation/state.js"></script>
+<script src="js/investigation/review.js"></script>
 <script src="js/investigation/queue.js"></script>
 <script src="js/investigation/graph.js"></script>
 <script src="js/investigation/runner.js"></script>

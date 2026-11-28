@@ -111,6 +111,7 @@ class InvestigationResult(BaseModel):
     case: CaseSubmission
     steps: list[ToolStep]
     model_turns: int = Field(default=0, ge=0)
+    assessment_coverage: dict | None = None
 
 
 def submit_definition() -> dict:
