@@ -69,3 +69,14 @@ uv tool run djlint web/index.html web/vi/index.html --reformat
 uv tool run --from cssbeautifier css-beautify -r -s 2 -n web/styles/components.css
 uv tool run --from jsbeautifier js-beautify -r -s 2 -n web/js/ui/shell.js
 ```
+
+## Cache khi triển khai
+
+Docker tự gắn `?v=<hash nội dung>` vào URL CSS/JS/SVG và các CSS import khi build.
+HTML mới vì vậy không dùng nhầm file giao diện cũ đang được Cloudflare hoặc trình
+duyệt giữ cache. Một thay đổi ở CSS con cũng cập nhật phiên bản URL trên HTML.
+Không cần bật bỏ qua cache cho API hoặc thay đổi cấu hình đăng nhập.
+
+Nếu triển khai bằng uv trực tiếp, có thể chạy `uv run python -m app.backend.web.assets`
+trong bản sao triển khai trước khi khởi động app. Không cần chạy lệnh này khi sửa
+giao diện local hoặc build Docker; không commit các URL đã gắn hash từ bản deploy.
