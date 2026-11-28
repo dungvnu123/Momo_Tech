@@ -9,6 +9,16 @@ COOKIE = "tl_staff"
 TTL = 8 * 3600
 
 
+def revoke_session(request, store):
+    try:
+        user = current_user(request, store)
+    except HTTPException:
+        return
+    store.run(
+        "UPDATE staff_users SET session_version=session_version+1 WHERE user_id=?", user["user_id"]
+    )
+
+
 def make_session(user, secret):
     body = f"{user['user_id']}.{user['session_version']}.{int(time.time()) + TTL}"
     signature = hmac.new(secret, b"staff:" + body.encode(), hashlib.sha256).hexdigest()

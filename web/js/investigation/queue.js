@@ -25,6 +25,7 @@ async function net() {
   $("#live-btn").onclick = toggleLive;
   await loadAlerts(true);
   simInit();
+  loadStaffWorkspace();
   // cảnh báo phát sinh trực tiếp từ app khách → tự làm mới danh sách (khi đang mở màn này, không ở chế độ phát lại)
   let lastTop = "", lastEvents = "";
   setInterval(async () => {
@@ -91,5 +92,5 @@ async function loadAlerts(openFirst) {
   const r = await api("alerts?" + p);
   $("#list-sub").textContent = `${num(r.total)} cảnh báo${r.total > r.items.length ? ` · hiện ${r.items.length} đầu` : ""}`;
   $("#alert-list").innerHTML = r.items.map((a) => alertItem(a)).join("") || `<p class="muted">Không có cảnh báo khớp bộ lọc.</p>`;
-  if (openFirst && r.items[0]) openAlert(r.items[0].alert_id, $("#alert-list .item"));
+  if (openFirst && r.items[0]) await openAlert(r.items[0].alert_id, $("#alert-list .item"));
 }

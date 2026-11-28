@@ -19,6 +19,46 @@ PASSWORD = "TestOnly-Password-123!"
 
 
 class CaseVerificationTests(RealtimeFixture):
+    def test_review_workspace_requires_named_login_and_lists_latest_ai(self):
+        self.assertEqual(self.http.get("/api/cases/review-queue").status_code, 401)
+        self.login("viewer")
+        response = self.http.get("/api/cases/review-queue")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(data["counts"], {"ai_completed": 1, "pending": 1, "demo_only": 0})
+        self.assertEqual(data["items"][0]["version_id"], self.case["version_id"])
+
+    def test_workspace_distinguishes_mock_only_from_reviewable_agent_result(self):
+        self.login()
+        case = {**self.case, "run_id": "demo-only", "mode": "mock"}
+        persist_case(self.store, self.alert, case)
+        data = self.http.get("/api/cases/review-queue").json()
+        self.assertEqual(data["counts"]["ai_completed"], 0)
+        self.assertEqual(data["counts"]["demo_only"], 1)
+        self.assertEqual(data["items"], [])
+
+    def test_workspace_review_state_is_for_the_exact_current_version(self):
+        self.login()
+        self.assertEqual(self.review().status_code, 201)
+        data = self.http.get("/api/cases/review-queue").json()
+        self.assertEqual(data["counts"]["pending"], 0)
+        self.assertEqual(data["items"], [])
+        all_rows = self.http.get("/api/cases/review-queue?pending_only=false").json()
+        self.assertEqual(all_rows["items"][0]["review_outcome"], "rejected")
+        newer = {**self.case, "run_id": "new-current-run"}
+        persist_case(self.store, self.alert, newer)
+        data = self.http.get("/api/cases/review-queue").json()
+        self.assertEqual(data["counts"]["pending"], 1)
+        self.assertIsNone(data["items"][0]["review_outcome"])
+        self.assertEqual(data["items"][0]["version_id"], newer["version_id"])
+
+    def test_global_logout_also_revokes_staff_session(self):
+        self.login()
+        cookie = self.http.cookies.get("tl_staff")
+        self.assertEqual(self.http.post("/api/logout", json={}).status_code, 200)
+        self.http.cookies.set("tl_staff", cookie)
+        self.assertIsNone(self.http.get("/api/staff/me").json()["user"])
+
     def setUp(self):
         super().setUp()
         self.staff_id = create_user(self.store, "reviewer", "Reviewer", PASSWORD)

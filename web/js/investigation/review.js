@@ -2,34 +2,6 @@ const REVIEW_LABEL = { confirmed: "Đồng ý với nhận định của phiên 
 const reviewTime = value => new Date(value).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 let reviewRequest = 0;
 
-async function staffApi(path, body) {
-  const response = await fetch("api/" + path, {
-    ...(body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
-    signal: AbortSignal.timeout(30000),
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Không thực hiện được; kiểm tra nội dung và quyền nhân viên");
-  return data;
-}
-
-function staffLogin() {
-  const dialog = $("#staff-login");
-  $("#staff-login-error").textContent = "";
-  $("#staff-login-form").onsubmit = async (event) => {
-    event.preventDefault();
-    const button = $("#staff-login-submit");
-    button.disabled = true;
-    try {
-      await staffApi("staff/login", { username: $("#staff-username").value, password: $("#staff-password").value });
-      $("#staff-password").value = "";
-      dialog.close();
-      if (current) await loadVerification(current);
-    } catch (error) { $("#staff-login-error").textContent = error.message; }
-    finally { button.disabled = false; }
-  };
-  dialog.showModal();
-}
-
 async function loadVerification(alertId, preferredVersion = null) {
   const request = ++reviewRequest, box = $("#verification");
   box.hidden = false;
@@ -40,7 +12,7 @@ async function loadVerification(alertId, preferredVersion = null) {
     if (!active()) return;
     if (!user) {
       box.innerHTML = '<h3>Xác minh của nhân viên</h3><p>Agent tự điều tra. Nhân viên đăng nhập để xem lịch sử và xác minh kết quả sau đó.</p><button class="btn ghost" id="staff-signin">Đăng nhập nhân viên</button>';
-      $("#staff-signin").onclick = staffLogin;
+      $("#staff-signin").onclick = () => staffLogin(alertId);
       return;
     }
     let versions = [];
@@ -57,7 +29,7 @@ async function loadVerification(alertId, preferredVersion = null) {
       <p id="review-message" role="status"></p><h4>Lịch sử xác minh</h4><div id="review-history"></div>
       <button id="more-reviews" class="chip" hidden>Thêm lịch sử</button>`;
     $("#staff-signout").onclick = async () => {
-      try { await staffApi("staff/logout", {}); if (active()) await loadVerification(alertId); }
+      try { await logoutStaff(); }
       catch (error) { if (active()) $("#review-message").textContent = error.message; }
     };
     const options = () => {
@@ -124,7 +96,7 @@ async function loadVerification(alertId, preferredVersion = null) {
           }
           try {
             await staffApi(`cases/${encodeURIComponent(alertId)}/reviews`, payload);
-            if (active()) await loadVerification(alertId, version);
+            if (active()) { await loadVerification(alertId, version); await loadStaffWorkspace(); }
           } catch (error) { if (active()) { $("#review-message").textContent = error.message; $("#review-submit").disabled = false; } }
         };
       } catch (error) { if (active()) $("#review-message").textContent = error.message; }
@@ -145,6 +117,3 @@ async function loadVerification(alertId, preferredVersion = null) {
     if (active()) { box.textContent = error.message; const retry = document.createElement("button"); retry.textContent = "Tải lại xác minh"; retry.onclick = () => loadVerification(alertId); box.append(retry); }
   }
 }
-
-$("#staff-login-open").onclick = staffLogin;
-$("#staff-login-close").onclick = () => $("#staff-login").close();

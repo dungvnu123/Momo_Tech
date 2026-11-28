@@ -20,7 +20,12 @@ def register(app):
         return {"ok": True}
 
     @app.post("/api/logout", tags=["auth"])
-    def logout(response: Response):
+    def logout(request: Request, response: Response):
+        from app.backend.staff.sessions import COOKIE as STAFF_COOKIE, revoke_session
+        store = getattr(request.app.state, "backend_tools", None)
+        if store:
+            revoke_session(request, store)
+        response.delete_cookie(STAFF_COOKIE)
         response.delete_cookie(COOKIE)
         return {"ok": True}
 

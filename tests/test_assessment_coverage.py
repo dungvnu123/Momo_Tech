@@ -121,6 +121,47 @@ class AssessmentCoverageTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.assessment_coverage["stop_reason"], "no_progress")
         self.assertTrue(all(a.role == "undetermined" for a in result.case.application_assessments))
 
+    async def test_report_coverage_description_does_not_interrupt_terminal_result(self):
+        class ReportTools(ScopeTools):
+            @property
+            def definitions(self):
+                return super().definitions + [{"name": "reports_mentioning", "description": "Read reports",
+                                                "parameters": {"type": "object"}}]
+
+            def call(self, name, args):
+                if name == "reports_mentioning":
+                    return {"ok": True, "tool": name, "data": {"reports": [],
+                            "coverage": "Stored report assessments; annotations may be simulated."}}
+                return super().call(name, args)
+
+        class ReportClient(FocusClient):
+            async def complete(self, messages, definitions):
+                if sum(m.role == "tool" for m in messages) == 1:
+                    return turn("reports", "reports_mentioning", {})
+                return await super().complete(messages, definitions)
+
+        tools = ReportTools(1)
+        agent = InvestigationAgent(ReportClient(), tools_factory=lambda: tools,
+                                   require_assessments=True, max_assessment_passes=1)
+        events = [item async for item in agent._events(tools.ids[0], AgentContext())]
+        self.assertEqual(events[-1][0], "done")
+        self.assertEqual(events[-1][1]["status"], "completed")
+        self.assertEqual(events[-1][1]["assessment_coverage"]["assessed"], 1)
+        self.assertFalse(events[-1][1]["assessment_coverage"]["scope_truncated"])
+
+    async def test_truncated_money_cohort_is_reported_in_terminal_coverage(self):
+        class TruncatedTools(ScopeTools):
+            def call(self, name, args):
+                result = super().call(name, args)
+                result["data"]["coverage"]["cohort_truncated"] = True
+                return result
+
+        tools = TruncatedTools(1)
+        agent = InvestigationAgent(FocusClient(), tools_factory=lambda: tools, require_assessments=True)
+        result = await agent.investigate(tools.ids[0])
+        self.assertEqual(result.status, "completed")
+        self.assertTrue(result.assessment_coverage["scope_truncated"])
+
     async def test_conflicting_cluster_claims_do_not_silently_replace_original(self):
         result = await self.run_scope(client=FocusClient(conflict_after=1))
         self.assertEqual(result.case.cluster_assessment.level, "suspicious")

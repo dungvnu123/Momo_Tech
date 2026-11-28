@@ -67,9 +67,19 @@ def run():
             "tool_steps": [],
         }
         persist_case(store, alert, case)
-        latest = {**case, "run_id": "second", "summary": "Latest Agent result",
-                  "assessment_coverage": {"assessed": 0, "scope_size": 1, "passes_attempted": 1,
-                                          "max_passes": 3, "stop_reason": "pass_limit", "scope_truncated": False}}
+        latest = {
+            **case,
+            "run_id": "second",
+            "summary": "Latest Agent result",
+            "assessment_coverage": {
+                "assessed": 0,
+                "scope_size": 1,
+                "passes_attempted": 1,
+                "max_passes": 3,
+                "stop_reason": "pass_limit",
+                "scope_truncated": False,
+            },
+        }
         persist_case(store, alert, latest)
         application = create_app(
             tool_llm_client=fixture.client,
@@ -107,7 +117,10 @@ def run():
                 page.locator("#staff-password").fill(password)
                 page.locator("#staff-login-submit").click()
                 expect(page.locator("#staff-login")).not_to_be_visible()
-                page.locator('[data-tab="net"]').click()
+                expect(page.locator("#net")).to_have_class("tab on")
+                expect(page.locator("#staff-welcome")).to_contain_text("Test Reviewer")
+                expect(page.locator("#staff-login-open")).to_contain_text("Test Reviewer")
+                expect(page.locator("#staff-result-list [data-review-alert]")).to_have_count(1)
                 expect(page.locator("#review-version")).to_be_visible(timeout=15000)
                 expect(page.locator("#review-preview")).to_contain_text("Latest Agent result")
                 expect(page.locator("#case")).to_contain_text("Đánh giá nhiều lượt: 0/1")
@@ -124,6 +137,7 @@ def run():
                 expect(page.locator("#review-history")).to_contain_text(
                     "normal rent payment", timeout=15000
                 )
+                expect(page.locator("#staff-queue-counts")).to_contain_text("1 chờ xác minh")
                 row = store.q("SELECT version_id,reviewer_id FROM case_reviews")[0]
                 assert row["version_id"] == case["version_id"], (
                     "Review was attached to the wrong Agent version"
@@ -131,6 +145,17 @@ def run():
                 data = BackendAgentTools(store, alert).call("get_case_reviews", {})["data"]
                 assert data["staff_reviews"][0]["outcome"] == "rejected"
                 assert "normal rent payment" in data["staff_reviews"][0]["reason"]
+                page.locator("#review-version").select_option(latest["version_id"])
+                expect(page.locator("#review-preview")).to_contain_text("Latest Agent result")
+                page.locator("#review-outcome").select_option("confirmed")
+                page.locator("#review-reason").fill(
+                    "Checked the current version against original source records"
+                )
+                page.locator("#review-sources").select_option("apps:A")
+                page.locator("#review-submit").click()
+                expect(page.locator("#staff-queue-counts")).to_contain_text(
+                    "0 chờ xác minh", timeout=15000
+                )
                 page.locator("#verification").screenshot(
                     path=str(ROOT / ".tools/verification-ui.png")
                 )
@@ -142,6 +167,13 @@ def run():
                 page.locator("#staff-login-submit").click()
                 expect(page.locator("#review-form-container")).to_contain_text("chỉ xem")
                 expect(page.locator("#review-submit")).to_have_count(0)
+                persist_case(store, alert, {**latest, "run_id": "demo-only-check", "mode": "mock"})
+                page.locator("#staff-refresh").click()
+                expect(page.locator("#staff-queue-counts")).to_contain_text("0 kết quả Agent thật")
+                expect(page.locator("#staff-result-list")).to_contain_text(
+                    "Chưa có kết quả Agent thật"
+                )
+                expect(page.locator("#staff-run-selected")).to_be_visible()
                 assert not errors, errors
                 print(
                     json.dumps(
@@ -150,12 +182,15 @@ def run():
                             "model_calls": 0,
                             "checks": [
                                 "staff login",
+                                "automatic staff workspace",
                                 "version selection",
                                 "XSS escaping",
                                 "review saved",
                                 "Agent reads feedback",
                                 "logout",
                                 "viewer read-only",
+                                "pending current version",
+                                "empty Agent result queue",
                             ],
                         }
                     )

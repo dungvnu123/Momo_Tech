@@ -37,10 +37,19 @@ Tài khoản được cấp qua CLI local; chưa thêm màn đăng ký tài kho�
 Trên giao diện:
 
 1. Bấm **Nhân viên xác minh** trên đầu trang, đăng nhập bằng tài khoản vừa tạo.
-2. Vào **Lưới & Thám tử**, chọn cảnh báo và chạy **Điều tra** như trước.
+2. Sau đăng nhập, giao diện tự mở **Lưới & Thám tử** và **Khu vực xác minh kết quả AI**,
+   hiển thị tên nhân viên, số kết quả Agent hoàn thành và danh sách chờ xác minh.
+   Bấm một kết quả để mở đúng cảnh báo và phiên bản. Có thể đổi sang tất cả kết quả
+   AI để xem cả những phiên bản hiện tại đã được xử lý.
 3. Trong **Xác minh của nhân viên**, chọn đúng phiên bản và mở bằng chứng.
 4. Chọn kết quả, nhập căn cứ, chọn các mã nguồn đã kiểm tra rồi lưu.
 5. Lịch sử giữ người xử lý, thời gian Việt Nam, phiên bản và thứ tự review.
+
+Nếu chưa có kết quả Agent thật, khu vực này giải thích rõ trạng thái trống và có
+nút **Điều tra cảnh báo đang chọn**. Chọn cảnh báo rồi chạy Agent; kết quả Gemini
+hoàn thành được lưu và tự xuất hiện trong danh sách. Đăng nhập không tự gọi LLM.
+Danh sách tính phiên bản hiện tại của mỗi cảnh báo; xác minh phiên bản cũ không
+làm mất trạng thái chờ của phiên bản mới. `needs_information` vẫn thuộc danh sách chờ.
 
 Kết quả luật/demo hoặc phiên Agent thất bại không được xác minh như một kết quả
 AI hoàn thành. Với `confirmed`/`rejected`, backend yêu cầu ít nhất một mã nguồn
@@ -59,7 +68,8 @@ minh diễn giải của người xử lý là đúng.
 - Agent chạy lại tiếp tục cập nhật `cases` latest nhưng không sửa review hoặc
   `case_versions` cũ. Review một phiên bản cũ được lưu đúng phiên bản đó.
 - Đăng xuất nhân viên tăng phiên bản session; cookie nhân viên cũ không ghi review
-  được nữa. Tài khoản inactive cũng bị từ chối ở backend.
+  được nữa. Nút đăng xuất web chung cũng thu hồi phiên nhân viên và xóa cả hai cookie.
+  Tài khoản inactive cũng bị từ chối ở backend.
 
 Cookie khách, mật khẩu đội rủi ro dùng chung và service key **không thay thế** tài
 khoản nhân viên khi ghi review. Đăng nhập nhân viên cũng cấp phiên xem web hiện có.
@@ -100,6 +110,7 @@ chấp nhận kết quả mới. Không thêm Agent riêng hoặc tool ghi/xác 
 | POST | `/api/staff/login` | Đăng nhập bằng username/password |
 | GET | `/api/staff/me` | Danh tính nhân viên hiện tại, hoặc user=null |
 | POST | `/api/staff/logout` | Thu hồi phiên nhân viên, xóa cookie |
+| GET | `/api/cases/review-queue?pending_only=true&limit=20&offset=0` | Danh sách kết quả Agent hoàn thành theo cảnh báo, số lượng chờ xác minh và bản mẫu luật; yêu cầu phiên nhân viên |
 | GET | `/api/cases/{alert_id}/versions?limit=20&offset=0` | Danh sách phiên bản, có next_offset |
 | GET | `/api/cases/{alert_id}/versions/{version_id}` | Kết quả nguyên bản và mã nguồn có thể đối chiếu |
 | GET | `/api/cases/{alert_id}/verification?limit=50&offset=0` | Lịch sử review, revision hiện tại và người đang xem |
@@ -127,7 +138,9 @@ mới nhất và nêu lý do. Danh tính, created_at và revision do backend ghi
   và `http/case_reviews.py`; migration bổ sung trong chuỗi migration hiện tại.
 - Tool: `app/backend/agent_tools.py`, `cases/context.py`; luật dẫn nguồn ở
   `app/agents/investigation/assessments.py`, hướng dẫn ở `backend/investigation_prompt.md`.
-- Giao diện: `web/js/investigation/review.js`; render nguồn vẫn dùng `evidence.js`.
+- Giao diện: `web/js/staff/session.js` quản lý đăng nhập và danh tính;
+  `web/js/investigation/workspace.js` hiển thị danh sách xác minh;
+  `review.js` xử lý từng phiên bản, render nguồn vẫn dùng `evidence.js`.
 - Tests: `tests/test_case_verification.py` cho auth, conflict, version, privacy,
   review → Agent mới; browser test ở `tests/browser_case_verification.py`.
 
@@ -141,3 +154,5 @@ uv run python tests/browser_case_verification.py
 Browser test dùng fixture/schema riêng, model giả lập; không gọi Gemini thật,
 không reset DB demo. Playwright thuộc dependency dev, quản lý bằng uv. Các lượt
 thử này xác nhận chức năng tích hợp, không đo mức tăng độ chính xác phát hiện lừa đảo.
+Kiểm thử bao gồm tự mở khu vực nhân viên sau đăng nhập, chọn phiên bản cũ/mới,
+đếm danh sách chờ, trạng thái chưa có AI, lưu review và quyền chỉ xem.

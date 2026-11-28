@@ -8,9 +8,25 @@ from app.backend.cases.schemas import ReviewIn
 from app.backend.cases.versions import list_versions
 from app.backend.staff.accounts import public_user
 from app.backend.staff.sessions import current_user
+from app.backend.cases.queue import review_queue
 
 
 def register(app, store, adapter, metadata):
+    @app.get("/api/cases/review-queue", tags=["case verification"])
+    def queue(
+        request: Request,
+        pending_only: bool = True,
+        limit: int = Query(20, ge=1, le=50),
+        offset: int = Query(0, ge=0),
+    ):
+        if not db.has_table(store.db, "case_versions"):
+            raise HTTPException(503, "Chưa nâng cấp schema xác minh")
+        user = current_user(request, store)
+        return {
+            **review_queue(store, pending_only=pending_only, limit=limit, offset=offset),
+            "user": public_user(user),
+        }
+
     def available(alert_id):
         if not db.has_table(store.db, "case_reviews"):
             raise HTTPException(503, "Chưa nâng cấp schema xác minh")

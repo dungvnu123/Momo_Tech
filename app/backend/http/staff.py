@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app import db
 from app.security import COOKIE as WEB_COOKIE, TTL as WEB_TTL, make_token
 from app.backend.staff.accounts import authenticate, public_user
-from app.backend.staff.sessions import COOKIE, TTL, current_user, make_session
+from app.backend.staff.sessions import COOKIE, TTL, current_user, make_session, revoke_session
 
 
 class StaffLogin(BaseModel):
@@ -51,15 +51,7 @@ def register(app, store, adapter, metadata):
 
     @app.post("/api/staff/logout", tags=["staff"])
     def logout(request: Request, response: Response):
-        try:
-            user = current_user(request, store)
-        except HTTPException:
-            user = None
-        if user:
-            store.run(
-                "UPDATE staff_users SET session_version=session_version+1 WHERE user_id=?",
-                user["user_id"],
-            )
+        revoke_session(request, store)
         response.delete_cookie(COOKIE)
         response.delete_cookie(WEB_COOKIE)
         return {"ok": True}

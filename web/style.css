@@ -205,3 +205,10 @@ table.ttd th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .verification p, .staff-review small { overflow-wrap: anywhere; }
 #staff-login { max-width: min(460px, 95vw); }
 #staff-login-error, #review-message { color: #9f1239; }
+
+.staff-workspace { scroll-margin-top: 100px; margin-bottom: 18px; }
+.staff-workspace-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.staff-result { display: grid; width: 100%; gap: 5px; text-align: left; margin-top: 10px; }
+.staff-result span, .staff-result small { overflow-wrap: anywhere; }
+.staff-empty { border-left: 3px solid #a50064; padding: 12px; background: #fff5fa; }
+#staff-workspace-message { color: #9f1239; }

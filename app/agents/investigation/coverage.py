@@ -152,7 +152,7 @@ async def continue_assessments(agent, app_id, context):
     scope_truncated |= any(
         step.result.get("data", {}).get("coverage", {}).get("cohort_truncated", False)
         for step in all_steps
-        if step.result.get("ok")
+        if step.name == "cluster_money_flow" and step.result.get("ok")
     )
     root.assessment_coverage = {
         "scope_size": len(scope),

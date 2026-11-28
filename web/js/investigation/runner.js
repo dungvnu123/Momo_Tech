@@ -10,7 +10,7 @@ function runInvestigate(id) {
     if (ev.type === "step") {
       $("#log").insertAdjacentHTML("beforeend", `<li><b>${ev.tool ? "Tool · " + esc(ev.tool) : "Giả thuyết"}</b><p>${esc(ev.thought)}</p>${ev.result ? `<p class="muted">→ ${esc(ev.result)}</p>` : ""}</li>`);
       cy?.nodes("[kind='app']").addClass("hl");
-    } else if (ev.type === "case") { es.close(); showCase(ev.case); $("#investigate").disabled = false; loadVerification(id); }
+    } else if (ev.type === "case") { es.close(); showCase(ev.case); $("#investigate").disabled = false; loadVerification(id); loadStaffWorkspace(); }
   };
   es.onerror = () => { es.close(); if (current === id) $("#investigate").disabled = false; };
 }
