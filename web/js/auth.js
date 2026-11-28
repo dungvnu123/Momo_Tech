@@ -23,6 +23,10 @@ function manualLogin() {
     };
   });
   dlg.showModal();
+  // Chế độ demo: ghi mật khẩu ngay dưới nút (server chỉ trả khi DEMO_AUTOFILL=1 — không ghi cứng trong HTML)
+  fetch("api/me").then((r) => r.json()).then((m) => {
+    if (m.demo_password) { $("#login-hint").hidden = false; $("#login-hint").textContent = "Mật khẩu demo: " + m.demo_password; }
+  }).catch(() => {});
   return loginWait;
 }
 $("#logout").onclick = async () => { await api("logout", {}); location.reload(); };
