@@ -34,15 +34,18 @@
   </section>
 
   <section id="vaitro">
-    <h2>2. Vai trò và quyền</h2>
+    <h2>2. Hai lớp đăng nhập và vai trò</h2>
+    <ol>
+      <li><b>Đăng nhập đội rủi ro</b> (mật khẩu chung <code>THIENLA_PASSWORD</code>) — mở các màn có dữ liệu khách: hàng đợi, hồ sơ, chuyển tiền, kho chỉ báo; bấm <b>Điều tra</b>. Chế độ demo tự đăng nhập.</li>
+      <li><b>Đăng nhập nhân viên</b> (nút <b>Nhân viên xác minh</b> ở góc trên) — tài khoản riêng từng người, dùng cho mọi thao tác GHI cần biết ai làm: xác minh kết quả Agent, đổi trạng thái/phân công vụ việc, duyệt chỉ báo, gửi báo tin. Hộp đăng nhập nhân viên có sẵn nút điền tài khoản dùng thử (chế độ demo).</li>
+    </ol>
     <table>
-      <tr><th>Vai trò</th><th>Được làm</th></tr>
-      <tr><td><b>Người xem</b> (<code>xem</code>)</td><td>Xem hàng đợi, hồ sơ, đồ thị, kết luận AI, lịch sử vụ việc, kho chỉ báo. Không chạy AI, không sửa gì.</td></tr>
-      <tr><td><b>Điều tra viên</b> (<code>dieutra</code>)</td><td>+ Bấm <b>Điều tra</b> (gọi AI), thử lại việc AI lỗi, đổi trạng thái/phân công vụ việc, <b>gửi báo tin</b>, bật/tắt mô phỏng.</td></tr>
-      <tr><td><b>Người duyệt</b> (<code>duyet</code>)</td><td>+ <b>Ghi kết quả xác minh</b> vụ việc, duyệt/bác bỏ/thu hồi chỉ báo trong kho.</td></tr>
-      <tr><td><b>Quản trị</b> (<code>quantri</code>, hoặc để trống tài khoản + mật khẩu chung)</td><td>Toàn quyền, xem nhật ký audit (<code>/api/audit</code>).</td></tr>
+      <tr><th>Vai trò nhân viên</th><th>Được làm</th></tr>
+      <tr><td><b>Người xem</b> (<code>xem</code>)</td><td>Xem lịch sử xác minh. Không ghi gì (máy chủ trả 403).</td></tr>
+      <tr><td><b>Người duyệt</b> (<code>duyet</code>)</td><td>Xác minh kết quả Agent theo từng phiên bản; đổi trạng thái + phân công vụ việc; duyệt / bác bỏ / thu hồi chỉ báo; gửi báo tin.</td></tr>
+      <tr><td><b>Quản trị</b> (<code>quantri</code>)</td><td>Như người duyệt + xem nhật ký audit (<code>/api/audit</code>).</td></tr>
     </table>
-    <p>Quyền được <b>kiểm tra ở máy chủ</b> (giao diện chỉ ẩn nút cho gọn). Đổi người: bấm <b>Đổi tài khoản / Đăng xuất</b> ở góc trên → hộp đăng nhập hiện ra, bấm 1 tài khoản dùng thử để điền sẵn. Góc trên luôn ghi đang đăng nhập bằng ai, vai trò gì.</p>
+    <p>Quyền được <b>kiểm tra ở máy chủ</b>. Tạo tài khoản thật: <code>uv run python -m app.backend.staff &lt;tên&gt; --name "&lt;Tên&gt;" --role reviewer</code> (mật khẩu ≥ 12 ký tự).</p>
   </section>
 
   <section id="tongquan">
@@ -58,7 +61,7 @@
     <h2>4. Lá chắn (kiểm tra tin nhắn)</h2>
     <ol>
       <li>Dán tin nhắn / link / số tài khoản nghi ngờ (hoặc bấm 1 tin mẫu) → <b>Phân tích thử</b>: ra Lừa đảo / Đáng ngờ / An toàn, lý do, dấu vết trích được, số người đã báo cùng dấu vết. <b>Không lưu gì.</b></li>
-      <li>Muốn đưa vào hệ thống: <b>Gửi báo tin</b> (cần vai trò điều tra trở lên). Nhập mã hồ sơ liên quan (vd <code>HS000123</code>) thì AI điều tra tiếp; không nhập thì chỉ lưu nguồn tin vào kho chỉ báo. Bấm lặp không tạo báo tin trùng.</li>
+      <li>Muốn đưa vào hệ thống: <b>Gửi báo tin</b> (cần đăng nhập nhân viên — người duyệt / quản trị). Nhập mã hồ sơ liên quan (vd <code>HS000123</code>) thì AI điều tra tiếp; không nhập thì chỉ lưu nguồn tin vào kho chỉ báo. Bấm lặp không tạo báo tin trùng.</li>
     </ol>
   </section>
 
@@ -72,7 +75,7 @@
     <ol>
       <li><b>Lọc</b>: theo ngày (thanh cột), khung giờ, mức độ, loại, kết luận, độ tin cậy, tìm mã cụm/hồ sơ; sắp xếp theo ưu tiên / mới nhất / tin cậy / cụm lớn. Danh sách tải 100 dòng mỗi lần — bấm <b>Xem thêm cảnh báo</b> để xem tiếp (không trùng, không sót khi có cảnh báo mới chen vào).</li>
       <li>Bấm 1 cảnh báo: đồ thị cụm (hồ sơ – thiết bị – SĐT tham chiếu – nơi nhận tiền – dải IP/lô SIM), diễn biến cụm. Bấm 1 hồ sơ → dòng thời gian (nộp, eKYC, giải ngân, chuyển tiền, trả nợ, tin báo) tới đúng thời điểm cảnh báo. <b>⤢ Vừa khung</b> / bấm đúp nền để căn lại.</li>
-      <li><b>Điều tra</b> (điều tra viên trở lên): tạo 1 <b>phiên điều tra</b> chạy nền trên máy chủ, hiện từng bước tool và kết luận. Mất mạng / tải lại trang: màn tự nối lại đúng phiên, <b>không gọi AI lần 2</b>. Hai người bấm cùng lúc → cùng 1 phiên. Phiên lỗi không ghi đè kết luận tốt trước đó.</li>
+      <li><b>Điều tra</b>: tạo 1 <b>phiên điều tra</b> chạy nền trên máy chủ, hiện từng bước tool và kết luận. Mất mạng / tải lại trang: màn tự nối lại đúng phiên, <b>không gọi AI lần 2</b>. Hai người bấm cùng lúc → cùng 1 phiên. Phiên lỗi không ghi đè kết luận tốt trước đó.</li>
       <li><b>Các lần điều tra</b>: dòng chip dưới tiêu đề — bấm để xem lại kết quả từng lần.</li>
       <li>Đổi sang cảnh báo khác khi đang điều tra: kết quả cảnh báo cũ không bao giờ hiện nhầm sang cảnh báo mới.</li>
     </ol>
@@ -80,11 +83,10 @@
 
   <section id="vuviec">
     <h2>7. Xử lý vụ việc (người xác minh)</h2>
-    <p>Phần <b>Người xử lý</b> nằm dưới kết luận AI — tách bạch AI đề nghị với người đã xác minh.</p>
+    <p>Dưới kết luận AI có 2 khung — tách bạch <b>AI đề nghị</b> với <b>người đã xác minh</b>:</p>
     <ul>
-      <li><b>Trạng thái</b>: Mới → Đang xử lý → Cần thêm thông tin → Đã đóng; <b>phân công</b> cho 1 nhân viên; ghi chú. Hai người sửa cùng lúc: người sau nhận thông báo "vừa được người khác cập nhật" thay vì ghi đè.</li>
-      <li><b>Ghi kết quả xác minh</b> (người duyệt): Xác minh có rủi ro / Cảnh báo sai / Cần thêm thông tin + lý do (bắt buộc) + mã bằng chứng; tự gắn phiên điều tra gần nhất. Bản ghi <b>không sửa/xoá được</b>; chạy lại AI không ảnh hưởng.</li>
-      <li>Lịch sử xác minh và lịch sử trạng thái ghi rõ ai, lúc nào. Đóng vụ việc <b>không</b> có nghĩa đã giải tỏa hay chuyển tiền.</li>
+      <li><b>Xác minh của nhân viên</b>: chọn đúng <b>phiên bản kết quả Agent</b>, ghi Đồng ý / Bác bỏ / Cần kiểm tra thêm + lý do + bằng chứng; tuỳ chọn chia sẻ cho Agent ở lần chạy sau. Bản ghi không sửa/xoá; đồng ý với nhận định không đồng nghĩa đã xác nhận tội phạm hay chặn tiền.</li>
+      <li><b>Trạng thái vụ việc</b>: Mới → Đang xử lý → Cần thêm thông tin → Đã đóng, <b>phân công</b> cho người duyệt, ghi chú. Hai người sửa cùng lúc: người sau nhận "vừa được người khác cập nhật" thay vì ghi đè. Có lịch sử. Đóng vụ việc <b>không</b> có nghĩa đã giải tỏa hay chuyển tiền.</li>
     </ul>
   </section>
 
@@ -92,14 +94,14 @@
     <h2>8. Kho chỉ báo</h2>
     <ul>
       <li>Tìm tài khoản / SĐT / link; xem số tin báo, lần thấy đầu/cuối, phạm vi (<b>đúng ngân hàng</b> hay <b>chưa rõ ngân hàng</b> với tin báo cũ chỉ có dãy số).</li>
-      <li>Trạng thái: Chưa xác minh (mặc định) · Đã xác minh · Bác bỏ · Hết hiệu lực — người duyệt đổi, bắt buộc lý do, có lịch sử. "Nhiều người báo" không tự thành "đã xác minh".</li>
+      <li>Trạng thái: Chưa xác minh (mặc định) · Đã xác minh · Bác bỏ · Hết hiệu lực — người duyệt (đăng nhập nhân viên) đổi, bắt buộc lý do, có lịch sử. "Nhiều người báo" không tự thành "đã xác minh".</li>
       <li><b>Bác bỏ / Hết hiệu lực</b> → lần tra cứu và chuyển tiền sau không còn tính các tin báo đó. <b>Đã xác minh</b> → app khách thấy nhãn "Đã được nhân viên xác minh".</li>
     </ul>
   </section>
 
   <section id="congviec">
     <h2>9. Công việc AI</h2>
-    <p>Khung gập <b>Công việc AI</b> trong tab Lưới &amp; Thám tử: mỗi báo tin / khoản vay / chuyển tiền mới thành 1 việc cho worker (sàng lọc → điều tra). Xem trạng thái (chờ, đang chạy, xong, lỗi, chờ model), số lần thử, mã lỗi, việc chờ lâu nhất; lọc theo trạng thái; <b>Thử lại</b> việc lỗi (điều tra viên trở lên); <b>Xem thêm</b> để xem việc cũ.</p>
+    <p>Khung gập <b>Công việc AI</b> trong tab Lưới &amp; Thám tử: mỗi báo tin / khoản vay / chuyển tiền mới thành 1 việc cho worker (sàng lọc → điều tra). Xem trạng thái (chờ, đang chạy, xong, lỗi, chờ model), số lần thử, mã lỗi, việc chờ lâu nhất; lọc theo trạng thái; <b>Thử lại</b> việc lỗi; <b>Xem thêm</b> để xem việc cũ.</p>
   </section>
 
   <section id="vi">
@@ -116,17 +118,17 @@
 
   <section id="mophong">
     <h2>11. Mô phỏng hoạt động</h2>
-    <p>Tab Lưới &amp; Thám tử → <b>▶ Bật mô phỏng</b> (điều tra viên trở lên): tự sinh khoản vay + chuyển tiền ngẫu nhiên — tự chuyển, gửi người thân, mua hàng, bị dụ vay rồi chuyển, giả thu nợ, người thân nhờ gấp. Đếm số vụ lừa bị chặn và số giao dịch bình thường bị làm phiền. Mô phỏng luôn dùng bản luật (không tốn lượt AI). <b>▶ Phát realtime</b> phát lại lịch sử cảnh báo theo tốc độ chọn.</p>
+    <p>Tab Lưới &amp; Thám tử → <b>▶ Bật mô phỏng</b>: tự sinh khoản vay + chuyển tiền ngẫu nhiên — tự chuyển, gửi người thân, mua hàng, bị dụ vay rồi chuyển, giả thu nợ, người thân nhờ gấp. Đếm số vụ lừa bị chặn và số giao dịch bình thường bị làm phiền. Mô phỏng luôn dùng bản luật (không tốn lượt AI). <b>▶ Phát realtime</b> phát lại lịch sử cảnh báo theo tốc độ chọn.</p>
   </section>
 
   <section id="kichban">
     <h2>12. Kịch bản demo đầu-cuối (5 phút)</h2>
     <ol>
       <li>App khách: đăng nhập khách ① → mở tin lạ trong hộp tin → <b>Vay nhanh</b> → chuyển đúng số tài khoản trong tin → <b>tạm giữ</b> kèm lý do → <b>Báo lừa đảo</b>.</li>
-      <li>Màn đội rủi ro (đăng nhập <code>dieutra</code>): cảnh báo <code>LV…</code> mới trên hàng đợi → mở → <b>Điều tra</b> → xem từng bước và kết luận → đặt trạng thái <i>Đang xử lý</i>, phân công <code>duyet</code>.</li>
-      <li>Đổi tài khoản sang <code>duyet</code>: <b>Ghi kết quả xác minh</b> → sang <b>Kho chỉ báo</b> tìm số tài khoản vừa bị báo → <b>Đã xác minh</b>.</li>
-      <li>Quay lại app khách (khách ②), <b>Kiểm tra người nhận</b> số đó → thấy nhãn đã xác minh.</li>
-      <li>Thử quyền: đăng nhập <code>xem</code> → nút Điều tra / ghi xác minh không có; gọi thẳng API cũng bị từ chối (403).</li>
+      <li>Màn đội rủi ro: cảnh báo <code>LV…</code> mới trên hàng đợi → mở → <b>Điều tra</b> → xem từng bước và kết luận (tải lại trang giữa chừng vẫn nối đúng phiên).</li>
+      <li><b>Nhân viên xác minh</b> → đăng nhập <code>duyet</code> → ghi xác minh cho phiên bản vừa chạy → đặt trạng thái <i>Đang xử lý</i>, phân công.</li>
+      <li><b>Kho chỉ báo</b>: tìm số tài khoản vừa bị báo → <b>Đã xác minh</b>. Quay lại app khách (khách ②), <b>Kiểm tra người nhận</b> số đó → thấy nhãn đã xác minh.</li>
+      <li>Thử quyền: đăng nhập nhân viên <code>xem</code> → ghi xác minh / đổi trạng thái bị từ chối (403).</li>
     </ol>
   </section>
 
@@ -136,7 +138,7 @@
       <tr><th>Việc</th><th>Lệnh / địa chỉ</th></tr>
       <tr><td>Dựng lại dữ liệu demo (XOÁ SẠCH)</td><td><code>uv run python build.py</code> — kèm tài khoản nhân viên demo khi có <code>THIENLA_PASSWORD</code></td></tr>
       <tr><td>Nâng cấp DB đang có dữ liệu</td><td>Tự chạy khi khởi động, hoặc <code>uv run python -m app.backend.events.schema</code> (migration có phiên bản, chạy lại an toàn)</td></tr>
-      <tr><td>Tạo/đổi tài khoản nhân viên</td><td><code>uv run python -m app.backend.staff &lt;tên&gt; &lt;viewer|investigator|reviewer|admin&gt; "&lt;Tên hiển thị&gt;"</code></td></tr>
+      <tr><td>Tạo tài khoản nhân viên</td><td><code>uv run python -m app.backend.staff &lt;tên&gt; --name "&lt;Tên&gt;" --role viewer|reviewer|admin</code></td></tr>
       <tr><td>Kiểm tra sống / sẵn sàng</td><td><code>/health</code> (tiến trình) · <code>/ready</code> (DB + bảng bắt buộc, 503 nếu chưa)</td></tr>
       <tr><td>Nhật ký thao tác</td><td><code>/api/audit</code> (quản trị) — ai làm gì, lúc nào</td></tr>
       <tr><td>Luồng trình chiếu · API</td><td><a href="flows/">/flows/</a> · <code>/docs</code> (tắt khi đặt mật khẩu)</td></tr>
@@ -149,9 +151,9 @@
   Promise.all([fetch("api/me").then((r) => r.json()).catch(() => ({})), fetch("api/khach/demo").then((r) => r.json()).catch(() => [])]).then(([m, k]) => {
     let html = "";
     if (m.demo_accounts) {
-      html += `<b>Màn đội rủi ro</b> (<a href="./">trang chính</a>) — mật khẩu chung: <code>${esc(m.demo_password)}</code><ul>`
-        + m.demo_accounts.map((a) => `<li><code>${esc(a.user)}</code> — ${ROLE[a.role]}</li>`).join("")
-        + `<li>để trống tài khoản + mật khẩu chung — quản trị (chế độ demo tự đăng nhập bằng cách này)</li></ul>`;
+      html += `<b>Màn đội rủi ro</b> (<a href="./">trang chính</a>) — mật khẩu chung: <code>${esc(m.demo_password)}</code> (chế độ demo tự đăng nhập)<br>`
+        + `<b>Nhân viên xác minh</b> (nút góc trên) — cùng mật khẩu:<ul>`
+        + m.demo_accounts.map((a) => `<li><code>${esc(a.user)}</code> — ${ROLE[a.role]}</li>`).join("") + "</ul>";
     }
     if (k.length && k[0].pin) {
       html += `<b>App ví khách</b> (<a href="vi/">/vi/</a>) — PIN: <code>${esc(k[0].pin)}</code><ul>`

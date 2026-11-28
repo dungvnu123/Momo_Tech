@@ -14,12 +14,25 @@ from .pipeline import analyze_stored_reports, resolve_stored_entities, triage_gr
 from .service import AIService
 from .pipeline.runner import PipelineService
 from .pipeline.schemas import PipelineRequest
+from .evaluation.transfer import evaluate_transfers
+from .evaluation.transfer_metrics import summarize_transfers
+from .evaluation.transfer_cases import VERSION
+from .evaluation.manifest import transfer_manifest
 
 
 async def execute(args):
     client = configured_tool_client()
-    service = AIService(client, cache_path=args.cache) if args.command != "pipeline" else None
-    if args.command == "pipeline":
+    service = AIService(client, cache_path=None if args.no_cache else args.cache) if args.command != "pipeline" else None
+    if args.command == "evaluate-transfers":
+        client.ensure_ready()
+        rows = await evaluate_transfers(service)
+        diagnostics = summarize_transfers(rows)
+        result = {"status": "completed" if not diagnostics["errors"] else "partial" if diagnostics["responses"] else "failed",
+                  "model": getattr(client, "model", "test"), "scenario_version": VERSION,
+                  "summary": diagnostics, "cases": rows, "model_calls": service.runner.model_calls,
+                  "cache_hits": service.runner.cache_hits}
+        result["manifest"] = transfer_manifest()
+    elif args.command == "pipeline":
         config = PipelineRequest(report_limit=args.report_limit, entity_pair_limit=args.entity_pair_limit,
                                  cluster_limit=args.cluster_limit, investigation_limit=args.investigation_limit)
         runner = PipelineService(client, args.backend_database, args.runs_dir)
@@ -53,10 +66,11 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Thiên La AI processing and measured evaluation")
-    parser.add_argument("command", choices=["reports", "entities", "triage", "evaluate", "pipeline"])
+    parser.add_argument("command", choices=["reports", "entities", "triage", "evaluate", "pipeline", "evaluate-transfers"])
     parser.add_argument("--database", type=Path, default=Path("data/graph.db"))
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--cache", type=Path, default=Path("data/ai-cache.db"))
+    parser.add_argument("--no-cache", action="store_true", help="Measure fresh model responses without reading or writing cache")
     parser.add_argument("--output", type=Path, default=Path("data/ai-evaluation.json"))
     parser.add_argument("--limit", type=int, choices=range(1, 201), default=20)
     parser.add_argument("--report-limit", type=int, choices=range(1, 201))
@@ -74,12 +88,12 @@ def main():
     from app import db
     if args.command == "pipeline" and not db.exists(args.backend_database):
         parser.error("Build the backend database before running the pipeline")
-    if args.command != "pipeline" and not db.exists(args.database):
+    if args.command not in {"pipeline", "evaluate-transfers"} and not db.exists(args.database):
         parser.error("Build the graph database before running AI processing")
     if args.command == "triage" and args.groups is None:
         parser.error("triage requires --groups with a JSON list of cluster_id/app_ids")
     result = asyncio.run(execute(args))
-    if args.command == "pipeline" and result["status"] in {"failed", "cancelled"}:
+    if result.get("status") in {"failed", "cancelled"}:
         raise SystemExit(1)
 
 

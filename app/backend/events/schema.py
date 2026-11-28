@@ -75,7 +75,13 @@ def m004_transfer_intents(store):
     )""")
 
 
-def m005_investigation_runs(store):
+def m005_case_verification(store):
+    from app.backend.cases.migration import migrate_reviews
+    migrate_reviews(store)
+
+
+
+def m006_investigation_runs(store):
     """Phiên điều tra có run_id + nhật ký sự kiện có thứ tự (SSE nối lại được, xem lại lịch sử các lần điều tra)."""
     store.run("""CREATE TABLE IF NOT EXISTS investigation_runs (
         run_id TEXT PRIMARY KEY, alert_id TEXT NOT NULL, status TEXT NOT NULL, mode TEXT, error_code TEXT, result TEXT,
@@ -89,13 +95,9 @@ def m005_investigation_runs(store):
     )""")
 
 
-def m006_review_and_knowledge(store):
-    """Nhân viên + vai trò, quy trình vụ việc (version chống ghi đè), review bất biến, audit, trạng thái chỉ báo."""
-    store.run("""CREATE TABLE IF NOT EXISTS staff_users (
-        username TEXT PRIMARY KEY, display_name TEXT NOT NULL, role TEXT NOT NULL
-            CHECK (role IN ('viewer','investigator','reviewer','admin')),
-        pw_salt BYTEA NOT NULL, pw_hash BYTEA NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE
-    )""")
+def m007_workflow_and_knowledge(store):
+    """Trạng thái + phân công vụ việc (version chống ghi đè), audit theo người, trạng thái chỉ báo.
+    Tài khoản nhân viên + xác minh kết quả Agent: m005 (app/backend/staff, app/backend/cases/reviews)."""
     store.run("""CREATE TABLE IF NOT EXISTS case_workflow (
         alert_id TEXT PRIMARY KEY, status TEXT NOT NULL CHECK (status IN ('open','in_review','needs_information','closed')),
         assignee TEXT, version INTEGER NOT NULL, updated_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -104,13 +106,6 @@ def m006_review_and_knowledge(store):
         id BIGSERIAL PRIMARY KEY, alert_id TEXT NOT NULL, version INTEGER NOT NULL, status TEXT NOT NULL, assignee TEXT,
         reason TEXT, actor TEXT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now()
     )""")
-    store.run("""CREATE TABLE IF NOT EXISTS case_reviews (
-        review_id BIGSERIAL PRIMARY KEY, alert_id TEXT NOT NULL, run_id TEXT,
-        decision TEXT NOT NULL CHECK (decision IN ('confirmed_risk','false_positive','needs_information')),
-        reason TEXT NOT NULL, evidence_ids TEXT NOT NULL DEFAULT '[]', actor TEXT NOT NULL, role TEXT NOT NULL,
-        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )""")
-    store.run("CREATE INDEX IF NOT EXISTS case_reviews_alert ON case_reviews(alert_id, review_id)")
     store.run("""CREATE TABLE IF NOT EXISTS audit_events (
         id BIGSERIAL PRIMARY KEY, actor TEXT NOT NULL, role TEXT NOT NULL, action TEXT NOT NULL, object TEXT NOT NULL,
         detail TEXT NOT NULL DEFAULT '{}', at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -125,8 +120,9 @@ def m006_review_and_knowledge(store):
     )""")
 
 
-MIGRATIONS = [(1, m001_realtime_base), (2, m002_recipient_scope), (3, m003_idempotency), (4, m004_transfer_intents),
-              (5, m005_investigation_runs), (6, m006_review_and_knowledge)]
+MIGRATIONS = [(1, m001_realtime_base), (2, m002_recipient_scope), (3, m003_idempotency),
+              (4, m004_transfer_intents), (5, m005_case_verification), (6, m006_investigation_runs),
+              (7, m007_workflow_and_knowledge)]
 
 
 def ensure_schema(store):

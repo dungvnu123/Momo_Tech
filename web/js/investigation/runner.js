@@ -26,7 +26,7 @@ function followRun(id, rid) {
     if (ev.type === "step") {
       $("#log").insertAdjacentHTML("beforeend", `<li><b>${ev.tool ? "Tool · " + esc(ev.tool) : "Giả thuyết"}</b><p>${esc(ev.thought)}</p>${ev.result ? `<p class="muted">→ ${esc(ev.result)}</p>` : ""}</li>`);
       cy?.nodes("[kind='app']").addClass("hl");
-    } else if (ev.type === "case") showCase(ev.case);
+    } else if (ev.type === "case") { showCase(ev.case); loadVerification(id); }
   };
   es.addEventListener("end", (m) => {
     es.close();
@@ -34,7 +34,7 @@ function followRun(id, rid) {
     const d = JSON.parse(m.data);
     runES = null; $("#investigate").disabled = false;
     $("#run-state").textContent = d.status === "completed" ? "" : `Phiên điều tra ${RUN_ST[d.status] || d.status}${d.error_code ? " (" + d.error_code + ")" : ""} — kết luận cũ (nếu có) được giữ nguyên.`;
-    loadRuns(id); loadReview(id);   // phiên mới xong → form xác minh gắn đúng phiên này
+    loadRuns(id); loadWorkflow(id);
   });
   es.onerror = () => { if (!stale() && runES === es) $("#run-state").textContent = "Mất kết nối — đang nối lại, phiên vẫn chạy trên máy chủ…"; };
 }

@@ -8,6 +8,8 @@ from .evidence.validation import validate_case
 from .evidence.cluster_money import cluster_money_flow
 from .evidence.loans import application_at
 from .evidence.senders import account_senders
+from .cases.context import snapshot_reviews
+from .evidence.credit import credit_profile, instant
 
 
 class Arguments(BaseModel):
@@ -23,6 +25,8 @@ class Arguments(BaseModel):
 
 class BackendAgentTools:
     parameter_fields = {
+        "credit_profile": ("app_ids",),
+        "get_case_reviews": ("offset", "limit"),
         "cluster_money_flow": ("cluster_id", "app_ids", "offset", "limit"),
         "get_cluster": ("cluster_id",), "get_application": ("app_id",),
         "tech_profile": ("app_ids",), "money_flow": ("app_ids", "offset", "limit"),
@@ -30,6 +34,8 @@ class BackendAgentTools:
         "timeline": ("app_id",), "get_transfer": ("transfer_id",),
     }
     descriptions = {
+        "credit_profile": "Read timestamped eKYC observations and loan-scoped DPD at alert cutoff, with source IDs and coverage. Missing/live-loan schedules remain unknown. Arrears or failed eKYC alone do not identify an offender.",
+        "get_case_reviews": "Read staff verification of prior Agent results for this alert. Frozen at run start, separate from transaction cutoff; human feedback is not independent transaction proof. Paginate with offset/limit.",
         "cluster_money_flow": "Read cluster-wide money aggregates, per-application summaries, shared recipients and source record IDs at the alert time. No arguments needed for full alert scope; paginate transfer evidence with limit/offset.",
         "get_cluster": "Read the alert snapshot, scoped application IDs and signals. No arguments needed.",
         "get_application": "Read safe application fields; supply app_id from the snapshot.",
@@ -52,9 +58,10 @@ class BackendAgentTools:
             if rows:
                 self.alert["context"]["loan_ids"] = {**self.alert["context"].get("loan_ids", {}), rows[0]["app_id"]: rows[0]["loan_id"]}
         self.ids = [r["app_id"] for r in store.apps(alert["app_ids"])
-                    if r["applied_at"] <= self.cutoff]
+                    if instant(r["applied_at"]) <= instant(self.cutoff)]
         self.tokens = {}
         self.readable_ids = set(self.ids)
+        self.review_snapshot = snapshot_reviews(store, self.alert)
 
     @property
     def definitions(self):
@@ -80,6 +87,12 @@ class BackendAgentTools:
 
     def validate_case(self, case, steps):
         validate_case(self, case, steps)
+        if self.review_snapshot["items"]:
+            latest = self.review_snapshot["items"][0]["record_id"]
+            observed = {r["record_id"] for step in steps if step.result.get("ok")
+                        for r in step.result.get("data", {}).get("staff_reviews", [])}
+            if latest not in observed:
+                raise ValueError("Read get_case_reviews or get_cluster to consider the latest staff feedback before submitting")
 
     def call(self, name, arguments):
         try:
@@ -99,7 +112,17 @@ class BackendAgentTools:
                 raise ValueError("Outside snapshot")
             if args.app_id and args.app_id not in self.readable_ids:
                 raise ValueError("Outside snapshot")
-            if name == "cluster_money_flow":
+            if name == "credit_profile":
+                data = credit_profile(self, ids)
+            elif name == "get_case_reviews":
+                snapshot = self.review_snapshot
+                items = snapshot["items"][args.offset:args.offset + args.limit]
+                end = args.offset + len(items)
+                data = {"staff_reviews": items, "total": snapshot["total"],
+                        "truncated": snapshot["truncated"] or end < len(snapshot["items"]),
+                        "next_offset": end if end < len(snapshot["items"]) else None,
+                        "review_context": {k: v for k, v in snapshot.items() if k != "items"}}
+            elif name == "cluster_money_flow":
                 if len(ids) != len(set(ids)):
                     raise ValueError("Duplicate application scope")
                 data = cluster_money_flow(self, ids, limit=args.limit, offset=args.offset)
@@ -109,6 +132,9 @@ class BackendAgentTools:
                         "alert_kind": self.alert.get("kind"), "alert_id": self.alert["alert_id"],
                         "triggering_transfer_id": self.alert.get("transfer_id"),
                         "as_of": self.cutoff, "truncated": len(self.ids) > 100 or self.alert.get("context",{}).get("scope_truncated",False)}
+                data["staff_reviews"] = self.review_snapshot["items"][:10]
+                data["review_context"] = {k: v for k, v in self.review_snapshot.items() if k != "items"}
+                data["review_context"]["preview_truncated"] = self.review_snapshot["total"] > 10
             elif name == "get_application":
                 row = application_at(self, self.store.apps([args.app_id])[0])
                 fields = ("app_id", "amount", "applied_at", "ip_type", "sim_age_days", "fill_time_sec",

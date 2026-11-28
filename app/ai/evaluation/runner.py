@@ -9,6 +9,9 @@ from .metrics import accuracy, select_reports
 from .shield import evaluate_reports
 from .transfer import evaluate_transfers
 from .triage import evaluate_triage
+from .transfer_metrics import summarize_transfers
+from .transfer_cases import VERSION
+from .manifest import transfer_manifest
 
 
 async def evaluate(service, client, database, data_dir, *, report_limit=12, investigation_limit=4):
@@ -33,6 +36,8 @@ async def evaluate(service, client, database, data_dir, *, report_limit=12, inve
                         "investigation": accuracy(investigations)},
             "reports": report_cases, "entities": er_cases, "triage": triage_cases,
             "transfers": transfer_results, "investigations": investigations,
+            "transfer_scenario_version": VERSION, "transfer_diagnostics": summarize_transfers(transfer_results),
+            "transfer_manifest": transfer_manifest(),
             "entity_persistence": entity_persistence,
             "model_calls": service.runner.model_calls + sum(item["model_turns"] for item in investigations),
             "structured_model_calls": service.runner.model_calls, "cache_hits": service.runner.cache_hits}

@@ -4,6 +4,8 @@ from .schemas import ApplicationAssessment
 
 def observed_records(data):
     records = {}
+    for row in data.get("credit_profiles", []):
+        records[row["record_id"]] = {row["app_id"]}
     for row in data.get("application_summaries", []):
         records[row["record_id"]] = {row["app_id"]}
     for row in data.get("transfers", []) + ([data["transfer"]] if data.get("transfer") else []):
@@ -14,6 +16,9 @@ def observed_records(data):
     for row in data.get("reports", []):
         if row.get("record_id"):
             records[row["record_id"]] = set(row.get("related_app_ids", row.get("reporter_app_ids", [])))
+    for row in data.get("staff_reviews", []):
+        if row.get("record_id"):
+            records[row["record_id"]] = set()
     return records
 
 

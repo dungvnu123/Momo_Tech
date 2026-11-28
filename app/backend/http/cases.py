@@ -1,4 +1,8 @@
-"""API xử lý vụ việc (BE-05), kho chỉ báo + gửi báo tin (BE-06). Quyền kiểm tra ở backend theo vai trò."""
+"""Trạng thái/phân công vụ việc (BE-05), kho chỉ báo + gửi báo tin (BE-06).
+
+Xem: phiên đội rủi ro (middleware). Ghi: phải đăng nhập NHÂN VIÊN (app/backend/staff) — reviewer/admin;
+tài khoản chỉ xem bị từ chối (403). Xác minh kết quả Agent nằm ở http/case_reviews.py (không lặp ở đây).
+"""
 
 import json
 from uuid import uuid4
@@ -9,20 +13,14 @@ from pydantic import BaseModel, Field
 from app.security import vntime_now
 from ..cases import workflow as wf
 from ..knowledge import indicators as kb
+from ..staff.sessions import current_user
 
 
 class WorkflowIn(BaseModel):
     expected_version: int = Field(ge=0)
     status: str | None = None
-    assignee: str | None = Field(default=None, max_length=40)   # "" = bỏ phân công
+    assignee: str | None = Field(default=None, max_length=64)   # "" = bỏ phân công
     reason: str = Field(default="", max_length=500)
-
-
-class ReviewIn(BaseModel):
-    decision: str
-    reason: str = Field(min_length=1, max_length=2000)
-    run_id: str | None = Field(default=None, max_length=64)
-    evidence_ids: list[str] = Field(default_factory=list, max_length=50)
 
 
 class IndicatorReviewIn(BaseModel):
@@ -37,69 +35,57 @@ class ReportIn(BaseModel):
 
 
 def register(app, tools, adapter, META):
-    policy = app.state.web_security
+    def staff(request, admin=False):
+        user = current_user(request, tools, reviewer=True)
+        if admin and user["role"] != "admin":
+            raise HTTPException(403, "Chỉ quản trị")
+        return {"user": user["username"], "role": user["role"]}
 
     def alert_or_404(aid):
         if not tools.q("SELECT 1 FROM alerts WHERE alert_id=?", aid):
             raise HTTPException(404, "Không thấy cảnh báo")
 
     @app.get("/api/cases/{aid}/workflow")
-    def get_workflow(aid: str, request: Request):
-        policy.require(request, "viewer")
+    def get_workflow(aid: str):
         alert_or_404(aid)
         return wf.workflow(tools, aid)
 
     @app.patch("/api/cases/{aid}/workflow")
     def patch_workflow(aid: str, body: WorkflowIn, request: Request):
-        who = policy.require(request, "investigator")
+        who = staff(request)
         alert_or_404(aid)
-        if body.assignee and not tools.q("SELECT 1 FROM staff_users WHERE username=? AND active", body.assignee):
-            raise HTTPException(422, "Không có nhân viên này")
+        if body.assignee and not tools.q("SELECT 1 FROM staff_users WHERE username=? AND active AND role<>'viewer'", body.assignee):
+            raise HTTPException(422, "Chỉ phân công được cho người duyệt / quản trị đang hoạt động")
         return wf.update_workflow(tools, who, aid, body.expected_version, body.status, body.assignee, body.reason)
 
-    @app.get("/api/cases/{aid}/reviews")
-    def get_reviews(aid: str, request: Request):
-        policy.require(request, "viewer")
-        alert_or_404(aid)
-        return wf.reviews(tools, aid)
-
-    @app.post("/api/cases/{aid}/reviews")
-    def post_review(aid: str, body: ReviewIn, request: Request):
-        who = policy.require(request, "reviewer")
-        alert_or_404(aid)
-        return wf.add_review(tools, who, aid, body.decision, body.reason, body.run_id, body.evidence_ids)
-
-    @app.get("/api/staff")
-    def staff(request: Request):
-        policy.require(request, "viewer")
-        return tools.q("SELECT username, display_name, role FROM staff_users WHERE active ORDER BY role, username")
+    @app.get("/api/assignees")
+    def assignees():
+        return tools.q("SELECT username, display_name, role FROM staff_users WHERE active AND role<>'viewer' "
+                       "ORDER BY role, username")
 
     @app.get("/api/audit")
     def audit_log(request: Request, object: str = "", limit: int = 50):
-        policy.require(request, "admin")
+        staff(request, admin=True)
         return tools.q("SELECT actor, role, action, object, detail, at::text AS at FROM audit_events "
                        "WHERE (?='' OR object=?) ORDER BY id DESC LIMIT ?", object, object, max(1, min(limit, 200)))
 
     @app.get("/api/knowledge/indicators")
-    def indicators(request: Request, q: str = "", status: str = "", cursor: str = "", limit: int = 50):
-        policy.require(request, "viewer")
+    def indicators(q: str = "", status: str = "", cursor: str = "", limit: int = 50):
         return kb.search(tools, q.strip(), status, cursor, max(1, min(limit, 200)))
 
     @app.get("/api/knowledge/indicators/{indicator:path}/detail")
-    def indicator_detail(indicator: str, request: Request):
-        policy.require(request, "viewer")
+    def indicator_detail(indicator: str):
         return kb.detail(tools, indicator)
 
     @app.post("/api/knowledge/indicators/{indicator:path}/reviews")
     def indicator_review(indicator: str, body: IndicatorReviewIn, request: Request):
-        who = policy.require(request, "reviewer")
-        return kb.review(tools, who, indicator, body.status, body.reason, body.expected_version)
+        return kb.review(tools, staff(request), indicator, body.status, body.reason, body.expected_version)
 
     @app.post("/api/reports")
     async def submit_report(body: ReportIn, request: Request,
                             idempotency_key: str | None = Header(default=None, max_length=100)):
         """GỬI báo tin (lưu nguồn + phát việc cho AI). Khác /api/shield/analyze = chỉ phân tích thử, không lưu."""
-        who = policy.require(request, "investigator")
+        who = staff(request)
         from app.backend.wallet import persistence as writes
         from app.backend.events import publish
         if body.app_id and not tools.apps([body.app_id]):

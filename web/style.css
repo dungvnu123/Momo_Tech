@@ -205,7 +205,17 @@ table.ttd th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .wf-form, .rv-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
 .rv-form textarea, .rv-form input, .wf-form input { flex: 1 1 220px; }
 .reviews { padding-left: 18px; }
-#whoami:empty { display: none; }
 
 .small { font-size: 12px; }
 #k-list .item, #k-list .row { width: 100%; }
+.verification { border-top: 1px solid #efdce7; margin-top: 20px; padding: 16px 0; }
+.verification label, #staff-login label { display: grid; gap: 6px; margin: 12px 0; }
+.verification textarea { min-height: 90px; width: 100%; }
+.verification select { max-width: 100%; }
+.verification select[multiple] { border-radius: 10px; }
+.verification label.review-share { display: flex; align-items: flex-start; gap: 8px; }
+.verification .review-share input { width: auto; margin-top: 4px; }
+.staff-review { border-left: 3px solid #a50064; padding: 8px 12px; margin: 12px 0; overflow-wrap: anywhere; }
+.verification p, .staff-review small { overflow-wrap: anywhere; }
+#staff-login { max-width: min(460px, 95vw); }
+#staff-login-error, #review-message { color: #9f1239; }

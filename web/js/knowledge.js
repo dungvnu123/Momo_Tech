@@ -24,14 +24,14 @@ $("#k-list").onclick = async (e) => {
       ${d.updated_by ? ` · ${esc(d.updated_by)} ${esc((d.updated_at || "").slice(0, 16))}` : ""}</p>
     <p class="muted">${d.indicator.startsWith("account:") ? "Định danh chuẩn có ngân hàng." : "Tin báo cũ chỉ có dãy số — chưa xác định đúng ngân hàng/người nhận."}
       Nhiều người báo KHÔNG tự thành “đã xác minh”. Bác bỏ / hết hiệu lực → lần tra cứu sau không còn tính các tin báo này.</p>
-    ${can("reviewer") ? `<div class="rv-form"><select id="k-new">${Object.entries(KST).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>
+    <div class="rv-form"><select id="k-new">${Object.entries(KST).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("")}</select>
       <input id="k-reason" placeholder="Lý do (bắt buộc)" maxlength="1000"><button class="btn" id="k-save">Lưu</button></div>
-      <p id="k-err" class="err" hidden></p>` : `<p class="muted">Cần vai trò người duyệt để đổi trạng thái.</p>`}
+    <p class="muted small">Đổi trạng thái cần đăng nhập nhân viên (người duyệt / quản trị).</p><p id="k-err" class="err" hidden></p>
     <h4>Lịch sử</h4>${d.history.length ? `<ul>${d.history.map((h) => `<li>${KST[h.status][0]} — ${esc(h.reason)} <small class="muted">${esc(h.actor)} · ${esc(h.at.slice(0, 16))}</small></li>`).join("")}</ul>` : `<p class="muted">Chưa ai xét.</p>`}`;
   $("#k-save")?.addEventListener("click", async () => {
     try {
-      await api("knowledge/indicators/" + encodeURIComponent(d.indicator) + "/reviews",
-                { status: $("#k-new").value, reason: $("#k-reason").value.trim(), expected_version: d.version });
+      await staffWrite("knowledge/indicators/" + encodeURIComponent(d.indicator) + "/reviews",
+                       { status: $("#k-new").value, reason: $("#k-reason").value.trim(), expected_version: d.version });
       b.click(); knowledge();
     } catch (err) { $("#k-err").hidden = false; $("#k-err").textContent = err.message; }
   });

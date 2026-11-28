@@ -14,13 +14,11 @@ def register(app, simulator):
 
     @app.post("/api/sim/start")
     async def sim_start(body: SimIn, request: Request):
-        app.state.web_security.require(request, "investigator")
         simulator.start(body.interval)
         return simulator.status()
 
     @app.post("/api/sim/stop")
     def sim_stop(request: Request):
-        app.state.web_security.require(request, "investigator")
         simulator.stop()
         return simulator.status()
 

@@ -216,10 +216,10 @@ else:
 
 # Áp migration ngay (không chờ server) + tài khoản nhân viên demo cùng mật khẩu đội rủi ro
 from app.backend.events import ensure_schema
-from app.backend.staff import DEMO_STAFF, seed_demo
+from app.backend.staff.demo import DEMO_STAFF, seed_demo
 ensure_schema(tools)
 if os.environ.get("THIENLA_PASSWORD"):
     seed_demo(tools, os.environ["THIENLA_PASSWORD"])
 conn.commit()
 if os.environ.get("THIENLA_PASSWORD"):
-    print("\nTài khoản đội rủi ro (mật khẩu = THIENLA_PASSWORD): " + ", ".join(f"{u} ({r})" for u, _, r in DEMO_STAFF))
+    print("\nTài khoản nhân viên xác minh (mật khẩu = THIENLA_PASSWORD): " + ", ".join(f"{u} ({r})" for u, _, r in DEMO_STAFF))

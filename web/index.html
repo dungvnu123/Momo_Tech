@@ -26,15 +26,14 @@
     <a href="vi/" target="_blank" rel="noopener">App khách ↗</a>
   </nav>
   <span id="mode" class="mode"></span>
-  <span id="whoami" class="mode"></span>
-  <button id="logout" class="chip" hidden>Đổi tài khoản / Đăng xuất</button>
+  <button id="staff-login-open" class="chip">Nhân viên xác minh</button>
+  <button id="logout" class="chip" hidden>Đăng xuất</button>
 </header>
 
 <dialog id="login" class="login">
   <form method="dialog" id="login-form">
     <h2>Đăng nhập đội rủi ro</h2>
     <p class="muted">Màn hàng đợi, chuyển tiền và hồ sơ chứa dữ liệu khách hàng nên cần đăng nhập. Lá chắn vẫn dùng tự do.</p>
-    <input id="login-user" autocomplete="username" placeholder="Tài khoản (để trống = mật khẩu chung)" maxlength="40">
     <input id="login-pw" type="password" autocomplete="current-password" placeholder="Mật khẩu" required maxlength="200">
     <p id="login-err" class="err" hidden></p>
     <button class="btn" type="submit">Đăng nhập</button>
@@ -71,7 +70,7 @@
         <div id="shield-samples" class="chips"></div>
         <textarea id="shield-text" rows="7" placeholder="Ví dụ: FINVAY THONG BAO: Quy khach duoc GIAM 50% LAI neu tat toan som…"></textarea>
         <button id="shield-go" class="btn">Phân tích thử</button>
-        <p class="muted small">“Phân tích thử” không lưu gì. Muốn đưa vào hệ thống: <b>Gửi báo tin</b> (cần đăng nhập, vai trò điều tra trở lên).</p>
+        <p class="muted small">“Phân tích thử” không lưu gì. Muốn đưa vào hệ thống: <b>Gửi báo tin</b> (cần đăng nhập nhân viên — người duyệt / quản trị).</p>
         <div class="row2"><input id="shield-app" placeholder="Mã hồ sơ liên quan (tuỳ chọn, vd HS000123)" maxlength="20">
           <button id="shield-report" class="btn ghost">Gửi báo tin</button></div>
         <p id="shield-report-out" class="muted"></p>
@@ -183,15 +182,27 @@
           <button id="fit" class="chip" style="margin-left:auto" title="Đưa đồ thị về vừa khung (hoặc bấm đúp vào nền)">⤢ Vừa khung</button>
         </div>
         <div id="dossier" class="dossier" hidden></div>
+        <section id="verification" class="verification" hidden></section>
         <div class="split">
           <ol id="log" class="log"></ol>
           <div id="case" class="case empty"></div>
         </div>
-        <div id="review" class="review"></div>
+        <div id="workflow" class="review"></div>
       </div>
     </div>
   </section>
 </main>
+<dialog id="staff-login">
+  <form id="staff-login-form">
+    <h2>Đăng nhập nhân viên xác minh</h2>
+    <label>Tài khoản <input id="staff-username" autocomplete="username" maxlength="64" required></label>
+    <label>Mật khẩu <input id="staff-password" type="password" autocomplete="current-password" maxlength="200" required></label>
+    <p id="staff-login-error" role="alert"></p>
+    <p id="staff-login-hint" class="muted" hidden></p>
+    <button id="staff-login-submit" class="btn">Đăng nhập</button>
+    <button id="staff-login-close" type="button" class="btn ghost">Đóng</button>
+  </form>
+</dialog>
 
 <script src="flows/static/vendor/cytoscape-3.30.2.min.js"></script>
 <script src="js/investigation/evidence.js"></script>
@@ -203,12 +214,13 @@
 <script src="js/knowledge.js"></script>
 <script src="js/transfers.js"></script>
 <script src="js/investigation/state.js"></script>
+<script src="js/investigation/review.js"></script>
+<script src="js/investigation/workflow.js"></script>
 <script src="js/investigation/queue.js"></script>
 <script src="js/investigation/graph.js"></script>
 <script src="js/investigation/runner.js"></script>
 <script src="js/investigation/case.js"></script>
 <script src="js/investigation/activity.js"></script>
-<script src="js/investigation/review.js"></script>
 <script src="js/simulation.js"></script>
 <script src="js/replay.js"></script>
 <script src="app.js"></script>

@@ -6,6 +6,7 @@ from app.ai.triage.schemas import ClusterSummary
 from app.backend.agent_tools import BackendAgentTools
 from app.backend.evidence.cluster_money import cluster_money_flow
 from app.backend.evidence.loans import applications_at
+from app.backend.evidence.credit import credit_profile
 
 
 def summarize(store, alert, *, truncated=False):
@@ -19,6 +20,7 @@ def summarize(store, alert, *, truncated=False):
         references.update({p for p in (a.get("ref1_phone"), a.get("ref2_phone")) if p})
     times = [datetime.fromisoformat(a["applied_at"]) for a in apps]
     fills = [float(a["fill_time_sec"]) for a in apps if a.get("fill_time_sec") not in (None, "")]
+    credit = credit_profile(tools, tools.ids)
     summary = ClusterSummary(
         cluster_id=alert["cluster_id"],
         app_ids=tools.ids,
@@ -27,7 +29,7 @@ def summarize(store, alert, *, truncated=False):
         new_sim_ratio=sum(int(a.get("sim_age_days") or 99999) < 30 for a in apps) / count,
         vpn_ratio=sum(a.get("ip_type") in {"vpn", "datacenter"} for a in apps) / count,
         emulator_ratio=sum(str(a.get("is_emulator")).lower() == "true" for a in apps) / count,
-        suspicious_ekyc_ratio=None,
+        suspicious_ekyc_ratio=credit["suspicious_ekyc_ratio"],
         median_fill_time_sec=median(fills) if fills else None,
         rapid_outflow_ratio=sum(
             a["total_amount"] >= 0.8 * a["loan_amount"] for a in flow["application_summaries"]
@@ -40,9 +42,10 @@ def summarize(store, alert, *, truncated=False):
         shared_recipient_count=flow["totals"]["shared_recipient_count"],
         reported_recipient_count=sum(bool(r["report_ids"]) for r in flow["recipients"]),
         self_report_count=sum(a["victim_self_report_count"] for a in flow["application_summaries"]),
-        median_dpd=None,
+        median_dpd=credit["median_dpd"],
+        credit_coverage=credit["coverage"],
         note=f"Backend snapshot at alert time; held attempts={flow['totals']['held_transfer_count']}; "
-        f"scope_truncated={truncated}; reports are unverified backend annotations; eKYC/delinquency not fully evaluated.",
+        f"scope_truncated={truncated}; reports unverified; credit coverage={credit['coverage']}; unknown credit data is not zero risk.",
     )
     relevant = bool(
         flow["totals"]["held_transfer_count"]
@@ -54,5 +57,6 @@ def summarize(store, alert, *, truncated=False):
         or summary.max_reference_applications >= 2
         or summary.emulator_ratio
         or (summary.vpn_ratio and summary.new_sim_ratio)
+        or credit["suspicious_ekyc_ratio"]
     )
     return summary, relevant

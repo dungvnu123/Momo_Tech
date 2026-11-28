@@ -1,6 +1,7 @@
 const COLOR = { app: "#a50064", dev: "#7b5ea7", ref: "#2f80c0", rcv: "#d6334f", ip: "#c77700", sim: "#c77700" };
 async function openAlert(id, btn) {
   current = id;
+  loadVerification(id);
   stopInvestigate();   // stream của cảnh báo cũ không được chạy tiếp lên màn này
   document.querySelectorAll("#alert-list .item").forEach((x) => x.classList.toggle("on", x === btn));
   const d = await api("alerts/" + id), a = d.alert;
@@ -29,7 +30,7 @@ async function openAlert(id, btn) {
   $("#dossier").hidden = true;
   cy.on("tap", "node[kind='app']", (e) => openDossier(e.target.id(), a.ts));
   cy.on("dbltap", (e) => { if (e.target === cy) fitGraph(); });
-  loadReview(id);
+  loadWorkflow(id);
   loadRuns(id);   // lịch sử các lần điều tra + nối lại phiên đang chạy (vd vừa tải lại trang)
 }
 function fitGraph() { if (cy) { cy.resize(); cy.fit(undefined, 24); } }

@@ -1,7 +1,7 @@
-"""Người xử lý vụ việc: trạng thái nghiệp vụ (độc lập với verdict AI), review bất biến, audit theo người.
+"""Người xử lý vụ việc: trạng thái nghiệp vụ (độc lập với verdict AI) + phân công, audit theo người.
 
 - Trạng thái + người phụ trách có `version`: cập nhật phải gửi version đang thấy → lệch thì 409, không âm thầm ghi đè nhau.
-- Review chỉ thêm, không sửa/xoá; gắn run điều tra đã xem + mã bằng chứng. Chạy lại AI không đụng tới bảng này.
+- Xác minh kết quả Agent (review bất biến theo phiên bản) ở cases/reviews.py.
 - Đóng vụ việc KHÔNG có nghĩa đã giải tỏa/chuyển tiền — không có hành động tài chính nào ở đây.
 """
 
@@ -10,7 +10,6 @@ import json
 from fastapi import HTTPException
 
 STATUSES = ("open", "in_review", "needs_information", "closed")
-DECISIONS = ("confirmed_risk", "false_positive", "needs_information")
 
 
 def audit(store, who, action, obj, **detail):
@@ -50,24 +49,3 @@ def update_workflow(store, who, alert_id, expected_version, status=None, assigne
                   alert_id, new["version"], new["status"], new["assignee"], reason, who["user"])
         audit(store, who, "workflow.update", alert_id, **new, reason=reason)
     return workflow(store, alert_id)
-
-
-def reviews(store, alert_id):
-    rows = store.q("SELECT review_id, run_id, decision, reason, evidence_ids, actor, role, created_at::text AS created_at "
-                   "FROM case_reviews WHERE alert_id=? ORDER BY review_id DESC", alert_id)
-    return [{**r, "evidence_ids": json.loads(r["evidence_ids"])} for r in rows]
-
-
-def add_review(store, who, alert_id, decision, reason, run_id=None, evidence_ids=()):
-    if decision not in DECISIONS:
-        raise HTTPException(422, "Kết luận không hợp lệ")
-    if not reason.strip():
-        raise HTTPException(422, "Cần ghi lý do")
-    with store.transaction():
-        if run_id and not store.q("SELECT 1 FROM investigation_runs WHERE run_id=? AND alert_id=?", run_id, alert_id):
-            raise HTTPException(422, "Phiên điều tra không thuộc cảnh báo này")
-        review_id = store.q("INSERT INTO case_reviews (alert_id, run_id, decision, reason, evidence_ids, actor, role) "
-                            "VALUES (?,?,?,?,?,?,?) RETURNING review_id", alert_id, run_id, decision, reason.strip(),
-                            json.dumps(list(evidence_ids)), who["user"], who["role"])[0]["review_id"]
-        audit(store, who, "review.add", alert_id, review_id=review_id, decision=decision, run_id=run_id)
-    return reviews(store, alert_id)[0]
