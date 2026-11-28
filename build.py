@@ -21,6 +21,7 @@ from app import db
 from app.backend import mock_ai as ai
 from app.engine import Engine, events
 from app.security import hash_pin, vntime_now
+from app.backend.knowledge.recipients import rebuild_recipient_flags
 from app.backend.store import Tools
 
 ROOT = Path(__file__).resolve().parent
@@ -97,9 +98,6 @@ for t, c in (("apps", "app_id"), ("reports", "report_id"), ("alerts", "alert_id"
 for ix in ("ekyc_sessions(app_id)", "schedule(app_id)", "repayments(app_id)", "transfers(from_wallet)", "transfers(to_id)",
            "transfers(transfer_id)", "apps(phone)", "alerts(day)", "alerts(cid)", "alerts(ts)", "reports(reporter_phone)"):
     cur.execute(f"CREATE INDEX ON {ix}")
-# SIMO giả lập: danh sách tài khoản/ví bị gắn cờ nghi gian lận (bản thật: tra API SIMO của NHNN)
-cur.execute("CREATE TABLE simo_list AS SELECT DISTINCT to_id FROM transfers WHERE simo_flag='True'")
-cur.execute("ALTER TABLE simo_list ADD PRIMARY KEY (to_id)")
 conn.commit()
 print(f"postgres: đã nạp ({time.time() - t0:.1f}s)")
 
@@ -117,14 +115,8 @@ for aid in latest.values():
     cur.execute("UPDATE alerts SET verdict=%s, case_conf=%s WHERE alert_id=%s", (case["verdict"], case["confidence"], aid))
 # Tài khoản nhận của đường dây đã điều tra: nhận tiền (khác tên) từ ≥ 2 hồ sơ trong cùng 1 vụ (thành viên hoặc nạn nhân).
 # Lúc khách chuyển tiền, app tra bảng này → nối quyết định thanh toán với kết quả điều tra đường dây.
-cur.execute("""
-CREATE TABLE ring_accounts AS
-SELECT t.to_id, c.cid, c.verdict, COUNT(DISTINCT a.app_id)::int AS n_senders
-FROM cases c, jsonb_array_elements_text(c.members::jsonb || c.victims::jsonb) m(app_id)
-JOIN apps a ON a.app_id = m.app_id JOIN transfers t ON t.from_wallet = a.phone
-WHERE c.verdict <> 'benign' AND t.to_name <> upper(a.full_name)
-GROUP BY 1, 2, 3 HAVING COUNT(DISTINCT a.app_id) >= 2""")
-cur.execute("CREATE INDEX ON ring_accounts (to_id)")
+# + SIMO giả lập. Cả hai theo (loại, ngân hàng, số) — xem app/backend/knowledge/recipients.py
+rebuild_recipient_flags(tools)
 
 # ── App khách (demo): tài khoản ví, danh bạ, hộp tin, khoản vay/chuyển tiền trực tiếp ─────────
 cur.execute("""
@@ -150,14 +142,14 @@ for r in reports:
         for acc in analysis[r["report_id"]]["indicators"]["accounts"]:
             hits[acc] = hits.get(acc, 0) + 1
 reported_acc = max(hits, key=hits.get)
-simo_acc = cur.execute("SELECT to_id FROM simo_list WHERE to_id NOT IN (SELECT to_id FROM transfers WHERE to_type='momo_wallet') "
-                       "ORDER BY to_id LIMIT 1").fetchone()["to_id"]
+simo = cur.execute("SELECT to_id, to_bank FROM simo_list WHERE to_type='bank' ORDER BY to_id LIMIT 1").fetchone()
+simo_acc, simo_bank = simo["to_id"], simo["to_bank"]   # SIMO khớp theo ngân hàng → tin lừa phải ghi đúng ngân hàng đó
 fresh_acc = "".join(secrets.choice("0123456789") for _ in range(12))
 scams = [
     (reported_acc, "ACB", "NGUYEN THANH TUNG",
      "Ho so cua Quy khach dang bi treo do sai thong tin. De xac minh, vui long vay {amt}d tren ung dung roi chuyen toan bo vao "
      "STK {acc} ngan hang {bank} - {name}. He thong se hoan lai trong 15 phut. Lien he 0889 123 456 neu can ho tro."),
-    (simo_acc, "VPB", "TRAN VAN HAU",
+    (simo_acc, simo_bank, "TRAN VAN HAU",
      "FINVAY THONG BAO: Quy khach duoc ho tro khoan vay uu dai {amt}d. Sau khi nhan tien, chuyen lai {amt}d vao tk {acc} {bank} "
      "chu tk {name} de kich hoat goi lai suat 0%."),
     (fresh_acc, "TCB", "LE MINH QUAN",

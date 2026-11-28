@@ -47,11 +47,11 @@ class TransferScenarios:
                 note=self.rng.choice(["tien phong thang 11", "mua dien thoai", "hoc phi"]),
             )
         elif kind == "coached":
-            pool = self._scam_pool() + [acct] * 5
+            to_id, to_bank = self.rng.choice(self._scam_pool() + [(acct, self.rng.choice(BANKS))] * 5)
             body = dict(
                 to_type="bank",
-                to_id=self.rng.choice(pool),
-                to_bank=self.rng.choice(BANKS),
+                to_id=to_id,
+                to_bank=to_bank,
                 to_name="NGUYEN VAN " + self.rng.choice(["TUNG", "HAU", "QUAN"]),
                 amount=loan,
                 note=self.rng.choice(["xac minh ho so", "phi giai ngan", "chuyen tien", ""]),

@@ -22,3 +22,4 @@ class TransferIn(BaseModel):
     save_contact: bool = False
     confirm: bool = False
     coached: bool = False
+    intent_id: str | None = Field(default=None, max_length=64)   # xác nhận sau cảnh báo phải gắn intent đã chấm

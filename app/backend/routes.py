@@ -8,6 +8,8 @@ from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 from feature_flow import create_app as create_flow_app
 
+from app import db
+
 from .wallet import WalletContext, create_router
 from .simulation import Simulator
 from .simulation.routes import register as register_simulation
@@ -66,9 +68,14 @@ def mount_backend(app, database):
 
     @app.get("/api/overview")
     def overview():
+        configured = adapter.ready()
+        worker = {r["status"]: r["n"] for r in tools.q("SELECT status, COUNT(*) AS n FROM ai_events GROUP BY status")} \
+            if db.has_table(tools.db, "ai_events") else {}
         return {
             **metadata,
-            "ai_mode": "gemini",
+            # chế độ THỰC THI hiện tại: chưa cấu hình Gemini → luật; có key chưa chắc provider đang chạy → xem last_success_at
+            "ai_mode": "gemini" if configured else "rules",
+            "ai": {"configured": configured, "last_success_at": adapter.last_success_at, "worker": worker},
             "cached_cases_mode": metadata.get("ai_mode", "mock"),
         }
 

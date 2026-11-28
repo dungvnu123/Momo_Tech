@@ -5,10 +5,10 @@ function txBody(confirm) {
            to_name: $("#tx-name").value.trim(), amount: Number(digits($("#tx-amt").value)), note: $("#tx-note").value.trim(),
            save_contact: $("#tx-save").checked, confirm };
 }
-async function sendTx(body) {
+async function sendTx(body, btn) {
   try {
-    const r = await api("transfer", body), [t, cls] = DEC[r.decision];
-    PENDING_TX = r.needs_confirm ? { ...body, confirm: true, save_contact: false } : null;
+    const r = await payApi("transfer", body, btn), [t, cls] = DEC[r.decision];
+    PENDING_TX = r.needs_confirm ? { ...body, confirm: true, save_contact: false, intent_id: r.intent_id } : null;
     $("#r-box").innerHTML = `<div class="verdict ${cls}"><h2>${r.needs_confirm ? "Khoan đã!" : t}</h2>
         ${r.message_for_customer ? `<p>${esc(r.message_for_customer)}</p>` : ""}
         ${r.reasons.length ? `<ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -19,8 +19,8 @@ async function sendTx(body) {
           <button class="btn ghost" data-go="home">Huỷ giao dịch</button></div>`
                         : `<button class="btn" data-go="home">Về trang chủ</button>`}`;
     go("result");
-    $("#r-force")?.addEventListener("click", () => sendTx(PENDING_TX));
-    $("#r-coached")?.addEventListener("click", () => sendTx({ ...PENDING_TX, coached: true }));
+    $("#r-force")?.addEventListener("click", (e) => sendTx(PENDING_TX, e.currentTarget));
+    $("#r-coached")?.addEventListener("click", (e) => sendTx({ ...PENDING_TX, coached: true }, e.currentTarget));
   } catch (err) { alert(err.message); }
 }
 $("#tx-look").onclick = async () => {
@@ -31,4 +31,4 @@ $("#tx-look").onclick = async () => {
                             : `<p class="score">Chưa có dữ liệu xấu về người nhận này — vẫn cần chắc chắn bạn biết họ.</p>`;
   } catch (err) { box.textContent = err.message; }
 };
-$("#tx-form").onsubmit = (e) => { e.preventDefault(); sendTx(txBody(false)); };
+$("#tx-form").onsubmit = (e) => { e.preventDefault(); sendTx(txBody(false), e.submitter); };

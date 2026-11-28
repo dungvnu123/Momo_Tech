@@ -1,8 +1,10 @@
 const COLOR = { app: "#a50064", dev: "#7b5ea7", ref: "#2f80c0", rcv: "#d6334f", ip: "#c77700", sim: "#c77700" };
 async function openAlert(id, btn) {
   current = id;
+  stopInvestigate();   // stream của cảnh báo cũ không được chạy tiếp lên màn này
   document.querySelectorAll("#alert-list .item").forEach((x) => x.classList.toggle("on", x === btn));
   const d = await api("alerts/" + id), a = d.alert;
+  if (current !== id) return;   // người dùng đã bấm cảnh báo khác trong lúc chờ → bỏ response cũ
   $("#cl-title").textContent = a.title;
   $("#cl-sub").textContent = `${fmtTs(a.ts)} · ${a.cid || "giao dịch " + a.transfer_id} · ${SEV[a.severity]} · ${d.money_flow} · ${a.reason}`;
   const H = d.history, chip = (h) => `<span class="${h.alert_id === id ? "cur" : ""}" title="${esc(h.title)}">${fmtTs(h.ts)}</span>`;

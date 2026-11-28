@@ -40,8 +40,8 @@ async function net() {
         if (current && !$("#investigate").disabled) {
           const updated = events.some((e) => e.status === "completed" && e.result && JSON.parse(e.result).alert_id === current);
           if (updated) {
-            const detail = await api("alerts/" + current);
-            if (detail.case) showCase(detail.case,true);
+            const id = current, detail = await api("alerts/" + id);
+            if (detail.case && current === id) showCase(detail.case,true);
           }
         }
       }

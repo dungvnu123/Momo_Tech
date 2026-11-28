@@ -59,12 +59,33 @@ def create_app(llm_client: LLMClient | None = None, *, tool_llm_client=None,
         return {"status": "ok", "service": "thien-la-agent"}
 
     database = Path(backend_database or os.environ.get("THIENLA_DB", "thienla.db"))
+
+    @application.get("/ready")
+    def readiness():
+        """Sẵn sàng phục vụ: DB kết nối được, đủ bảng bắt buộc, backend đã gắn. /health chỉ báo tiến trình còn sống."""
+        from fastapi.responses import JSONResponse
+        from app import db
+        if backend_database is False:
+            return {"ready": True}
+        ok = getattr(application.state, "backend_mounted", False) and db.exists(database)
+        if ok:
+            try:
+                conn = db.connect(database, read_only=True)
+                try:
+                    ok = all(db.has_table(conn, t) for t in ("apps", "alerts", "reports", "khach_accounts", "ai_events"))
+                finally:
+                    conn.close()
+            except Exception:
+                ok = False
+        return JSONResponse({"ready": bool(ok)}, status_code=200 if ok else 503)
+
     if backend_database is False:
         return application
     from app import db
     if db.exists(database):   # PostgreSQL: schema của "database" kiểu cũ đã có dữ liệu (build.py)
         from app.backend.routes import mount_backend
         mount_backend(application, database)
+        application.state.backend_mounted = True
     elif backend_database is not None:
         raise FileNotFoundError(database)
 

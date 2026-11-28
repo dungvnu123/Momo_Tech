@@ -1,5 +1,4 @@
 import asyncio
-import json
 import random
 from collections import Counter, deque
 from app import security
@@ -61,18 +60,14 @@ class Simulator(TransferScenarios):
 
     def _scam_pool(self):
         if not self.scam_accounts:
-            rep = [
-                a
-                for r in self.wallet.tools.q("SELECT analysis FROM reports")
-                for a in json.loads(r["analysis"])["indicators"]["accounts"]
-            ]
-            simo = [
-                r["to_id"]
+            # (số, ngân hàng) thật của tài khoản lừa — SIMO/đường dây khớp theo ngân hàng nên không gán ngân hàng ngẫu nhiên
+            self.scam_accounts = [
+                (r["to_id"], r["to_bank"])
                 for r in self.wallet.tools.q(
-                    "SELECT to_id FROM simo_list ORDER BY random() LIMIT 20"
+                    "(SELECT to_id, to_bank FROM simo_list WHERE to_type='bank' ORDER BY random() LIMIT 20) UNION ALL "
+                    "(SELECT to_id, to_bank FROM ring_accounts WHERE to_type='bank' ORDER BY random() LIMIT 20)"
                 )
             ]
-            self.scam_accounts = list(dict.fromkeys(rep))[:20] + simo
         return self.scam_accounts
 
     def new_loan(self):

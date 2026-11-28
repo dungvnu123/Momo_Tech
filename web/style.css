@@ -192,3 +192,4 @@ table.ttd th { color: var(--muted); font-weight: 600; font-size: 13px; }
   .side { position: static; max-height: none; }
   main, .top { padding-left: 16px; padding-right: 16px; }
 }
+.load-error { color: var(--bad, #c0392b); margin: 8px 0; }

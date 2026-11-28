@@ -1,6 +1,6 @@
 import time
 from datetime import datetime
-from fastapi import HTTPException, Request
+from fastapi import Header, HTTPException, Request
 from app import security
 from app.backend import mock_ai as ai
 from . import persistence as writes
@@ -9,7 +9,7 @@ from .notifications import inbox_add, live_alert
 from .loans import current_loan
 from .decisions import ai_transfer
 from .schemas import TransferIn
-from app.backend.knowledge.recipients import related_case_count, recipient_reports
+from app.backend.knowledge.recipients import contact_key, recipient_filter, related_case_count, recipient_reports
 from app.graph.normalize import account as recipient_identity
 
 
@@ -34,6 +34,8 @@ def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
         recipient_identity(body.to_type, body.to_bank, to_id)
         if not 8 <= len(to_id) <= 19:
             raise ValueError("Invalid length")
+        where, args = recipient_filter(body.to_type, body.to_bank, to_id)   # đúng 1 người nhận: loại + ngân hàng + số
+        ckey = contact_key(body.to_type, body.to_bank, to_id)
     except ValueError:
         raise HTTPException(
             422, "Cần đúng số tài khoản/ví, loại người nhận và mã ngân hàng"
@@ -42,7 +44,7 @@ def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
         wallet.tools.run(
             "INSERT INTO khach_contacts VALUES (?,?,?,?) ON CONFLICT (phone, contact_phone) DO NOTHING",
             acc["phone"],
-            to_id,
+            ckey,
             body.to_name,
             now_iso(),
         )
@@ -51,15 +53,15 @@ def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
         wallet.tools, body.to_type, body.to_bank, to_id, now.isoformat(timespec="seconds")
     )
     contact = wallet.tools.q(
-        "SELECT saved_at FROM khach_contacts WHERE phone=? AND contact_phone=?", acc["phone"], to_id
+        "SELECT saved_at FROM khach_contacts WHERE phone=? AND contact_phone=?", acc["phone"], ckey
     )
     prior = wallet.tools.q(
-        "SELECT COUNT(*) AS n FROM khach_transfers WHERE phone=? AND to_id=? AND status='done'",
+        f"SELECT COUNT(*) AS n FROM khach_transfers WHERE phone=? AND {where} AND status='done'",
         acc["phone"],
-        to_id,
+        *args,
     )[0]["n"]
     prior += wallet.tools.q(
-        "SELECT COUNT(*) AS n FROM transfers WHERE from_wallet=? AND to_id=?", acc["phone"], to_id
+        f"SELECT COUNT(*) AS n FROM transfers WHERE from_wallet=? AND {where}", acc["phone"], *args
     )[0]["n"]
     ctx = {
         "amount": body.amount,
@@ -77,7 +79,7 @@ def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
         if contact
         else None,
         "prior_transfers_to_recipient": prior,
-        "simo_flag": bool(wallet.tools.q("SELECT 1 FROM simo_list WHERE to_id=?", to_id)),
+        "simo_flag": bool(wallet.tools.q(f"SELECT 1 FROM simo_list WHERE {where}", *args)),
         "to_wallet_age_days": None,
         "note": body.note,
         "times_reported": exact_reports,
@@ -90,8 +92,8 @@ def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
         ),
         "ring_case": (
             wallet.tools.q(
-                "SELECT cid, verdict, n_senders FROM ring_accounts WHERE to_id=? ORDER BY n_senders DESC LIMIT 1",
-                to_id,
+                f"SELECT cid, verdict, n_senders FROM ring_accounts WHERE {where} ORDER BY n_senders DESC LIMIT 1",
+                *args,
             )
             or [None]
         )[0],
@@ -100,7 +102,7 @@ def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
 
 
 def commit_transfer(
-    wallet, acc: dict, body: TransferIn, ctx: dict, chk: dict, source: str = "app"
+    wallet, acc: dict, body: TransferIn, ctx: dict, chk: dict, source: str = "app", key: str | None = None
 ) -> dict:
     """Ghi giao dịch theo quyết định; tạm giữ thì sinh cảnh báo cho đội rủi ro."""
     if body.coached:
@@ -115,7 +117,8 @@ def commit_transfer(
         }
     chk = {**chk, "risk_score": ai.risk_score(chk["decision"], chk["reasons"])}
     if chk["decision"] == "warn" and (not body.confirm):
-        return {**chk, "needs_confirm": True, "context": ctx}
+        intent = writes.create_intent(wallet.tools, acc, body, ctx["to_id"]) if source == "app" else None
+        return {**chk, "needs_confirm": True, "intent_id": intent, "context": ctx}
 
     def notify(transfer_id):
         inbox_add(
@@ -145,20 +148,28 @@ def commit_transfer(
             transfer_id=transfer_id,
         )
 
-    return writes.transfer(wallet.tools, acc, body, ctx, chk, source, now_iso(), notify)
+    return writes.transfer(wallet.tools, acc, body, ctx, chk, source, now_iso(), notify, key)
 
 
 def register(router, wallet):
     @router.post("/transfer")
-    async def transfer(body: TransferIn, request: Request):
+    async def transfer(body: TransferIn, request: Request,
+                       idempotency_key: str | None = Header(default=None, max_length=100)):
         acc = me(wallet, request)
+        if idempotency_key:   # gửi lặp sau khi đã ghi → trả kết quả cũ ngay (không gọi AI, không vấp số dư đã trừ)
+            old = writes.stored(wallet.tools, acc, "transfer", idempotency_key, writes.request_hash(body.model_dump()))
+            if old:
+                return old
         if body.amount > acc["balance"]:
             raise HTTPException(400, "Số dư không đủ")
+        if body.confirm:   # xác nhận phải đúng nội dung đã được cảnh báo; vẫn chấm lại vì dữ liệu có thể đã đổi
+            writes.check_intent(wallet.tools, acc, body, ai.norm_number(body.to_id))
         t0 = time.perf_counter()
         ctx = build_ctx(wallet, acc, body)
         chk = await ai_transfer(wallet, ctx)
         return commit_transfer(
-            wallet, acc, body, ctx, {**chk, "latency_ms": round((time.perf_counter() - t0) * 1000)}
+            wallet, acc, body, ctx, {**chk, "latency_ms": round((time.perf_counter() - t0) * 1000)},
+            key=idempotency_key,
         )
 
     @router.get("/transfers")

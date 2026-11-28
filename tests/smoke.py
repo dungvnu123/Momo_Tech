@@ -90,7 +90,8 @@ for i, ph in enumerate(["0881986028", "0740645640", "0927945221"]):
                                                 "amount": 3_000_000, "note": "chuyen gap cho me", "save_contact": False, "confirm": False})
         check(f"[{i + 1}] ② người thân nhờ chuyển gấp → cảnh báo, cần xác nhận", r.get("needs_confirm") is True, f"{r.get('decision')}: {r.get('reasons')}")
         st, r = call(op, "api/khach/transfer", {"to_type": "bank", "to_id": acc2, "to_bank": "VIB", "to_name": "NGUYEN VAN BINH", "amount": 3_000_000,
-                                                "note": "chuyen gap cho me", "save_contact": False, "confirm": True, "coached": True})
+                                                "note": "chuyen gap cho me", "save_contact": False, "confirm": True, "coached": True,
+                                                "intent_id": r.get("intent_id")})
         check(f"[{i + 1}] ② trả lời 'có người hướng dẫn' → tạm giữ", r.get("status") == "held", f"điểm {r.get('risk_score')}, {r.get('latency_ms')} ms")
     repo = call(op, f"api/khach/report/{official['msg_id']}", {})[1]
     check(f"[{i + 1}] báo nhầm tin CHÍNH THỨC → vẫn ra an toàn", repo.get("verdict") == "safe", repo.get("verdict"))

@@ -139,3 +139,20 @@ class BackendIntegrationTests(unittest.TestCase):
         self.assertEqual(client.get("/api/overview").status_code, 401)
         self.assertEqual(client.get("/api/overview", headers={"X-API-Key": "test-service-key"}).status_code, 200)
         self.assertEqual(client.get("/health").status_code, 200)
+
+
+class ReadinessTests(unittest.TestCase):
+    def test_ready_reports_missing_backend_and_overview_reports_real_ai_mode(self):
+        from app.main import create_app
+        empty = create_app(backend_database=False, service_api_key="", web_password="")
+        with TestClient(empty) as client:
+            self.assertEqual(client.get("/ready").json(), {"ready": True})   # chạy chỉ phần AI: không cần DB
+        fixture = BackendIntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        with TestClient(create_app(backend_database=fixture.database, service_api_key="", web_password="")) as client:
+            ready = client.get("/ready")
+            self.assertEqual(ready.status_code, 503)   # fixture thiếu bảng khach_accounts/ai_events → chưa sẵn sàng
+            overview = client.get("/api/overview").json()
+            self.assertEqual(overview["ai_mode"], "rules")   # không có key → không được ghi là gemini
+            self.assertFalse(overview["ai"]["configured"])

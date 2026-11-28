@@ -94,3 +94,133 @@ class WalletTests(RealtimeFixture):
                     case["transaction_assessments"][0]["transfer_id"],
                     response.json()["transfer_id"],
                 )
+
+
+class IdempotencyTests(RealtimeFixture):
+    """Gửi lặp vay/chuyển tiền (double click, mạng chập rồi gửi lại, 2 request đồng thời) chỉ ghi 1 nghiệp vụ."""
+
+    def http(self):
+        with patch.dict(os.environ, {"AI_REALTIME_ENABLED": "0"}):
+            application = create_app(tool_llm_client=self.client, backend_database=self.fixture.database,
+                                     graph_database=self.graph, service_api_key="", web_password="")
+        client = self.enterContext(TestClient(application))
+        client.post("/api/khach/login", json={"phone": "0900000001", "pin": "123456"})
+        return client
+
+    def count(self, table):
+        return self.store.q(f"SELECT COUNT(*) AS n FROM {table}")[0]["n"]
+
+    def balance(self):
+        return self.store.q("SELECT balance FROM khach_accounts WHERE phone='0900000001'")[0]["balance"]
+
+    def test_loan_retry_with_same_key_writes_once(self):
+        client, before = self.http(), self.count("khach_loans")
+        first = client.post("/api/khach/loan", json={"amount": 2000000}, headers={"Idempotency-Key": "loan-1"})
+        again = client.post("/api/khach/loan", json={"amount": 2000000}, headers={"Idempotency-Key": "loan-1"})
+        self.assertEqual(first.status_code, 200, first.text)
+        self.assertEqual(again.json()["loan_id"], first.json()["loan_id"])
+        self.assertTrue(again.json()["replayed"])
+        self.assertEqual(self.count("khach_loans"), before + 1)
+        other = client.post("/api/khach/loan", json={"amount": 3000000}, headers={"Idempotency-Key": "loan-1"})
+        self.assertEqual(other.status_code, 409)
+        self.assertEqual(self.count("khach_loans"), before + 1)
+
+    def test_transfer_retry_returns_stored_result_without_second_debit(self):
+        client = self.http()
+        client.post("/api/khach/loan", json={"amount": 2000000})
+        body = {"to_type": "bank", "to_id": "012345678912", "to_bank": "ACB", "to_name": "Someone else",
+                "amount": 500000, "note": "", "coached": True}
+        before = self.count("khach_transfers"), self.count("ai_events")
+        first = client.post("/api/khach/transfer", json=body, headers={"Idempotency-Key": "tx-1"})
+        again = client.post("/api/khach/transfer", json=body, headers={"Idempotency-Key": "tx-1"})
+        self.assertEqual(first.status_code, 200, first.text)
+        self.assertEqual(again.json()["transfer_id"], first.json()["transfer_id"])
+        self.assertEqual((self.count("khach_transfers"), self.count("ai_events")), (before[0] + 1, before[1] + 1))
+        changed = client.post("/api/khach/transfer", json={**body, "amount": 600000}, headers={"Idempotency-Key": "tx-1"})
+        self.assertEqual(changed.status_code, 409)
+
+    def test_concurrent_done_transfers_with_same_key_debit_once(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from app.backend.wallet import persistence as writes
+        from app.backend.wallet.schemas import TransferIn
+        from app.backend.store import Tools
+        self.store.run("UPDATE khach_accounts SET balance=1000000 WHERE phone='0900000001'")
+        acc = {"phone": "0900000001", "app_id": "A"}
+        body = TransferIn(to_type="bank", to_id="012345678912", to_bank="ACB", to_name="Me", amount=400000)
+        ctx = {"to_id": "012345678912"}
+        decision = {"decision": "allow", "reasons": []}
+
+        def send(_):
+            store = Tools(self.fixture.database)   # mỗi luồng 1 kết nối, như 2 request HTTP thật
+            try:
+                return writes.transfer(store, acc, body, ctx, decision, "app", "2026-11-01T09:05:00",
+                                       lambda _: None, key="same")["transfer_id"]
+            finally:
+                store.db.close()
+
+        with ThreadPoolExecutor(2) as pool:
+            ids = list(pool.map(send, range(2)))
+        self.assertEqual(ids[0], ids[1])
+        self.assertEqual(self.balance(), 600000)
+
+
+class RecipientScopeTests(RealtimeFixture):
+    """Cùng dãy số ở 2 ngân hàng là 2 người nhận khác nhau: không gộp SIMO, đường dây, lịch sử quen, danh bạ."""
+
+    http = IdempotencyTests.http
+
+    def test_same_number_other_bank_is_not_the_flagged_recipient(self):
+        number = "012345678912"
+        self.store.run("INSERT INTO simo_list VALUES ('bank','ACB',?)", number)
+        self.store.run("INSERT INTO ring_accounts VALUES ('bank','ACB',?,'C1','fraud_ring',3)", number)
+        self.store.run("INSERT INTO khach_transfers(phone,ts,to_type,to_id,to_bank,to_name,amount,note,decision,reasons,status) "
+                       "VALUES ('0900000001','2026-11-01T08:00:00','bank',?,'ACB','X',100000,'','allow','[]','done')", number)
+        client = self.http()
+        acb = client.get(f"/api/khach/lookup?to_id={number}&to_type=bank&to_bank=acb").json()
+        vcb = client.get(f"/api/khach/lookup?to_id={number}&to_type=bank&to_bank=VCB").json()
+        self.assertEqual(len([x for x in acb["labels"] if "SIMO" in x or "đường dây" in x]), 2)
+        self.assertFalse(any("SIMO" in x or "đường dây" in x for x in vcb["labels"]))
+        from app.backend.wallet.schemas import TransferIn
+        from app.backend.wallet.transfers import build_ctx
+        wallet = client.app.state.wallet
+        acc = {"phone": "0900000001", "app_id": "A", "display_name": "A", "balance": 10_000_000}
+        ctx = {bank: build_ctx(wallet, acc, TransferIn(to_type="bank", to_id=number, to_bank=bank, to_name="X Y", amount=100000))
+               for bank in ("ACB", "VCB")}
+        self.assertTrue(ctx["ACB"]["simo_flag"] and ctx["ACB"]["ring_case"] and ctx["ACB"]["prior_transfers_to_recipient"] == 1)
+        self.assertFalse(ctx["VCB"]["simo_flag"] or ctx["VCB"]["ring_case"] or ctx["VCB"]["prior_transfers_to_recipient"])
+
+
+class TransferIntentTests(RealtimeFixture):
+    """Cảnh báo → xác nhận: chỉ thực thi đúng nội dung đã chấm, đúng 1 lần."""
+
+    http = IdempotencyTests.http
+    WARN = {"decision": "warn", "reasons": ["Chuyển gần hết khoản vay cho người lạ"], "message_for_customer": "Kiểm tra lại",
+            "mode": "luật (test)"}
+    BODY = {"to_type": "bank", "to_id": "012345678912", "to_bank": "ACB", "to_name": "Someone else", "amount": 500000, "note": ""}
+
+    def test_confirm_executes_once_and_only_for_the_warned_content(self):
+        with patch("app.backend.wallet.transfers.ai_transfer", new=AsyncMock(return_value=self.WARN)):
+            client = self.http()
+            client.post("/api/khach/loan", json={"amount": 2000000})
+            warn = client.post("/api/khach/transfer", json=self.BODY).json()
+            self.assertTrue(warn["needs_confirm"])
+            intent = warn["intent_id"]
+            before = self.store.q("SELECT COUNT(*) AS n FROM khach_transfers")[0]["n"]
+            confirm = {**self.BODY, "confirm": True, "intent_id": intent}
+            self.assertEqual(client.post("/api/khach/transfer", json={**confirm, "confirm": True, "intent_id": None}).status_code, 409)
+            self.assertEqual(client.post("/api/khach/transfer", json={**confirm, "amount": 600000}).status_code, 409)
+            done = client.post("/api/khach/transfer", json=confirm, headers={"Idempotency-Key": "c1"})
+            self.assertEqual(done.status_code, 200, done.text)
+            again = client.post("/api/khach/transfer", json=confirm, headers={"Idempotency-Key": "c2"})   # key khác, cùng intent
+            self.assertEqual(again.status_code, 409)
+            self.assertEqual(self.store.q("SELECT COUNT(*) AS n FROM khach_transfers")[0]["n"], before + 1)
+
+    def test_migrations_are_versioned_and_safe_to_rerun(self):
+        from app.backend.events import ensure_schema
+        from app.backend.events.schema import MIGRATIONS
+        self.store.run("INSERT INTO idempotency_requests (phone,operation,key,request_hash) VALUES ('0900000001','loan','k','h')")
+        for _ in range(2):
+            self.assertTrue(ensure_schema(self.store))
+        versions = [r["version"] for r in self.store.q("SELECT version FROM schema_migrations ORDER BY version")]
+        self.assertEqual(versions, [v for v, _ in MIGRATIONS])
+        self.assertEqual(self.store.q("SELECT COUNT(*) AS n FROM idempotency_requests")[0]["n"], 1)

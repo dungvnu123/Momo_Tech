@@ -1,4 +1,4 @@
-from fastapi import Request
+from fastapi import Header, Request
 from . import persistence as writes
 from .runtime import me, now_iso
 from .notifications import inbox_add
@@ -18,10 +18,13 @@ def current_loan(wallet, acc):
 
 def register(router, wallet):
     @router.post("/loan")
-    def take_loan(body: LoanIn, request: Request):
+    def take_loan(body: LoanIn, request: Request,
+                  idempotency_key: str | None = Header(default=None, max_length=100)):
         acc = me(wallet, request)
         ts = now_iso()
-        loan_id = writes.loan(wallet.tools, acc, body.amount, ts)
+        loan_id, replayed = writes.loan(wallet.tools, acc, body.amount, ts, idempotency_key)
+        if replayed:   # gửi lặp cùng key → trả lại khoản vay đã ghi, không báo tin lần hai
+            return {"ok": True, "loan_id": loan_id, "replayed": True}
         inbox_add(
             wallet,
             acc["phone"],

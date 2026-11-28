@@ -1,7 +1,7 @@
 from fastapi import HTTPException, Request
 from app.backend import mock_ai as ai
 from .runtime import me, now_iso
-from app.backend.knowledge.recipients import related_case_count, recipient_reports
+from app.backend.knowledge.recipients import recipient_filter, related_case_count, recipient_reports
 
 
 def times_reported(wallet, ids):
@@ -21,22 +21,26 @@ def register(router, wallet):
         n = times_reported(wallet, [to_id])
         unscoped = n
         related = 0
-        if to_bank or to_type == "momo_wallet":
+        scoped = bool(to_bank or to_type == "momo_wallet")
+        where, args = "to_id=?", [to_id]   # chưa có ngân hàng → chỉ khớp được theo dãy số, ghi rõ ở nhãn
+        if scoped:
             try:
                 related = related_case_count(wallet.tools, to_type, to_bank, to_id)
                 n, unscoped = recipient_reports(wallet.tools, to_type, to_bank, to_id, now_iso())
+                where, args = recipient_filter(to_type, to_bank, to_id)
             except ValueError:
                 raise HTTPException(422, "Cần đúng loại người nhận và mã ngân hàng") from None
+        hint = "" if scoped else " (cùng dãy số — chưa chọn ngân hàng nên chưa chắc đúng người nhận)"
         labels = [
             text
             for on, text in (
                 (
-                    wallet.tools.q("SELECT 1 FROM ring_accounts WHERE to_id=?", to_id),
-                    "Liên quan tới đường dây gian lận đang được điều tra",
+                    wallet.tools.q(f"SELECT 1 FROM ring_accounts WHERE {where}", *args),
+                    "Liên quan tới đường dây gian lận đang được điều tra" + hint,
                 ),
                 (
-                    wallet.tools.q("SELECT 1 FROM simo_list WHERE to_id=?", to_id),
-                    "Nằm trong danh sách nghi gian lận của hệ thống SIMO (NHNN)",
+                    wallet.tools.q(f"SELECT 1 FROM simo_list WHERE {where}", *args),
+                    "Nằm trong danh sách nghi gian lận của hệ thống SIMO (NHNN)" + hint,
                 ),
                 (n, f"Có {n} tin báo liên quan người nhận"),
             )

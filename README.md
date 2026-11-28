@@ -33,6 +33,8 @@ uv run uvicorn app.main:app --host 127.0.0.1 --port 4420
 ```
 
 `build.py` **xoá sạch schema `public` rồi dựng lại** — cũng là cách đặt lại dữ liệu demo về ban đầu.
+Nâng cấp DB đang có dữ liệu thì **không** chạy build: server tự áp migration có phiên bản khi khởi động
+(bảng `schema_migrations`), hoặc chạy tay `uv run python -m app.backend.events.schema`. Kiểm tra sẵn sàng: `GET /ready`.
 
 | Địa chỉ | Dành cho |
 |---|---|
