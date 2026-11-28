@@ -8,6 +8,7 @@ Chủ đề dự thi: **Chống lừa đảo** (chính) · An ninh mạng · Tr�
 
 ## Tài liệu
 - [docs/project_structure.md](docs/project_structure.md) — cấu trúc theo chức năng và middleware.
+- [docs/ke_hoach_trien_khai_backend_frontend.md](docs/ke_hoach_trien_khai_backend_frontend.md) — đầu việc backend/frontend còn lại, thứ tự triển khai và tiêu chí nghiệm thu.
 - [docs/system_design.md](docs/system_design.md) — thiết kế hệ thống, đánh giá, đối chiếu thủ đoạn thực tế 2026 (có nguồn).
 - [docs/Thien_La_gioi_thieu.docx](docs/Thien_La_gioi_thieu.docx) — bản giới thiệu đề tài.
 - [docs/huong_dan_su_dung.md](docs/huong_dan_su_dung.md) — **hướng dẫn sử dụng** đầy đủ (app khách, màn đội rủi ro, vận hành, xử lý sự cố).
