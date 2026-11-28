@@ -23,6 +23,7 @@ for key in (
     "DEMO_AUTOFILL",
     "SIM_AUTOSTART",
     "THIENLA_BEHIND_PROXY",
+    "STAFF_TEST_ENABLED",
 ):
     os.environ[key] = ""
 os.environ["AI_REALTIME_ENABLED"] = "0"

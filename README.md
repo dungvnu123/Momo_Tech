@@ -74,11 +74,11 @@ Luồng AI cho sự kiện mới từ app khách, cập nhật graph và tự đ
 `AI_REALTIME_ENABLED=0` để xử lý từng sự kiện qua API.
 
 ```bash
-uv run python -m unittest discover -s tests          # 224 test, chạy trên database <tên>_test riêng, tự dọn
+uv run python -m unittest discover -s tests          # 228 test, chạy trên database <tên>_test riêng, tự dọn
 uv run python -X utf8 build.py && python tests/smoke.py .env   # server đang chạy ở :4420 — 62 phép thử API đầu-cuối
 ```
 
-Test đơn vị cần để trống `THIENLA_PASSWORD`, `DEMO_AUTOFILL`, `APP_API_KEY`, `LLM_API_KEY` (đặt rỗng khi chạy).
+Test đơn vị cần để trống `THIENLA_PASSWORD`, `DEMO_AUTOFILL`, `APP_API_KEY`, `LLM_API_KEY`, `STAFF_TEST_ENABLED` (đặt rỗng khi chạy).
 
 ## Luồng trình chiếu
 
@@ -96,6 +96,10 @@ Toàn bộ là dữ liệu giả (thương hiệu “FinVay” hư cấu). Thư 
 ## Trạng thái
 
 Đăng nhập đội rủi ro: đặt `THIENLA_PASSWORD` và `THIENLA_SECRET` trong `.env`.
+Tài khoản nhân viên test trên server: đặt `STAFF_TEST_ENABLED=1`,
+`STAFF_TEST_USERNAME`, `STAFF_TEST_PASSWORD` trong `.env`, rồi chạy
+`docker compose --profile app up -d --build app`. Tài khoản reviewer được tạo khi
+app khởi động; xem [hướng dẫn xác minh](docs/xac_minh_ket_qua_agent.md).
 Để trống mật khẩu thì chạy local không cần đăng nhập. Khi đặt mật khẩu, API
 hồ sơ/điều tra yêu cầu phiên cookie hoặc khóa service hợp lệ; Swagger/OpenAPI
 được tắt. Lá chắn và thống kê tổng hợp vẫn công khai, có giới hạn lượt gọi.

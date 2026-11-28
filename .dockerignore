@@ -3,6 +3,9 @@ data
 data_seed*
 *.db
 .env
+.env.*
+.tools
+.uv-cache
 .git
 __pycache__
 docs/*.docx

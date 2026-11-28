@@ -34,6 +34,41 @@ Mật khẩu cần 12–200 ký tự. Vai trò `viewer` chỉ xem lịch sử; `
 Nếu uv chưa có trong PATH, thay `uv` bằng `.\.tools\bin\uv.exe`.
 Tài khoản được cấp qua CLI local; chưa thêm màn đăng ký tài khoản công khai.
 
+### Tài khoản kiểm thử khi chạy Docker
+
+Để thử giao diện trên server có dữ liệu hiện tại, thêm hoặc sửa ba biến trong
+`.env` của server (thay mật khẩu mẫu bằng mật khẩu bạn chọn):
+
+```dotenv
+STAFF_TEST_ENABLED=1
+STAFF_TEST_USERNAME=reviewer_test
+STAFF_TEST_PASSWORD=mat-khau-test-it-nhat-12-ky-tu
+```
+
+Sau đó chạy tại thư mục dự án:
+
+```bash
+git pull --ff-only origin main
+docker compose --profile app up -d --build app
+docker compose --profile app logs --tail=50 app
+```
+
+Container tự chạy migration hiện tại rồi tạo tài khoản `reviewer_test` với quyền
+`reviewer`. Mở trang chủ, bấm **Nhân viên xác minh** và dùng thông tin trên để
+đăng nhập; phiên nhân viên cũng cho phép xem phần đội rủi ro. Không cần đổi
+`THIENLA_PASSWORD` đang dùng trên server. Không chạy lại `build.py`.
+
+Mặc định tính năng này tắt. Mật khẩu chỉ lấy từ môi trường và được băm khi lưu;
+API và giao diện không trả mật khẩu test. `.env` không nằm trong Git hoặc Docker
+image. Phải cấu hình `.env` riêng trên server; pull code không sao chép `.env`
+trên máy phát triển.
+
+Khởi động lại với cùng cấu hình giữ nguyên tài khoản, hash mật khẩu và phiên đăng
+nhập. Nếu username đã được dùng với mật khẩu khác, bị vô hiệu hóa hoặc có quyền
+khác reviewer, app báo lỗi cấu hình thay vì sửa tài khoản đó. Dùng username test
+mới nếu cần tạo thông tin đăng nhập khác. Đặt `STAFF_TEST_ENABLED=0` chỉ dừng việc
+khởi tạo, không tự xóa hoặc vô hiệu hóa tài khoản đã có.
+
 Trên giao diện:
 
 1. Bấm **Nhân viên xác minh** trên đầu trang, đăng nhập bằng tài khoản vừa tạo.

@@ -27,6 +27,10 @@ def mount_backend(app, database):
     from app.ai.realtime import RealtimeService
 
     enabled = ensure_schema(tools)
+    if enabled:
+        from .staff.bootstrap import bootstrap_test_reviewer
+
+        bootstrap_test_reviewer(tools)
     from .cases.runs import mark_interrupted
     mark_interrupted(tools)   # run đang dở của tiến trình trước không còn ai chạy tiếp
     realtime = (
