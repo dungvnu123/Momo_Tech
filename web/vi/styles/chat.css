@@ -57,6 +57,10 @@
   min-width: 0;
 }
 
+.chat-header .project-logo {
+  --logo-size: 32px;
+}
+
 .chat-header b {
   display: block;
   font-size: 15px;
@@ -106,14 +110,8 @@
   padding: 14px 2px 20px;
 }
 
-.chat-welcome>.icon {
-  padding: 10px;
-  width: 44px;
-  height: 44px;
-  color: var(--pink);
-  border: 1px solid var(--pink-line);
-  background: #fff;
-  border-radius: 13px;
+.chat-welcome>.project-logo {
+  --logo-size: 56px;
 }
 
 .chat-welcome h2 {
@@ -198,10 +196,8 @@
   margin-bottom: 15px;
 }
 
-.chat-assistant-label .icon {
-  width: 16px;
-  height: 16px;
-  color: var(--pink);
+.chat-assistant-label .project-logo {
+  --logo-size: 20px;
 }
 
 .chat-verdict {

@@ -38,7 +38,7 @@ function renderChat() {
   $('#chat-welcome').hidden = !!CHAT.turns.length;
   $('#chat-messages').innerHTML = CHAT.turns.map(turn => `<article class="chat-turn" data-request="${esc(turn.request_id)}">
     <div class="chat-user"><span>Bạn</span><p class="chat-prose">${esc(turn.message || '[Ảnh tin nhắn]')}</p>${turn.image_text ? `<details><summary>Nội dung đọc từ ảnh · cần đối chiếu lại</summary><p class="chat-prose">${esc(turn.image_text)}</p></details>` : ''}</div>
-    ${turn.response ? `<div class="chat-assistant"><div class="chat-assistant-label"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#shield"/></svg>THIÊN LA · TRỢ LÝ AI</div>${chatAnswer(turn.response)}<div class="chat-search-suggestions"></div></div>` : turn.status === 'failed' ? '<p class="chat-turn-error">Lượt hỏi chưa hoàn tất. Gửi lại nội dung để thử tiếp.</p>' : ''}</article>`).join('');
+    ${turn.response ? `<div class="chat-assistant"><div class="chat-assistant-label"><img class="project-logo" src="../assets/brand/thien-la-logo-cf4276e4a5.png" width="20" height="20" alt="" decoding="async">THIÊN LA · TRỢ LÝ AI</div>${chatAnswer(turn.response)}<div class="chat-search-suggestions"></div></div>` : turn.status === 'failed' ? '<p class="chat-turn-error">Lượt hỏi chưa hoàn tất. Gửi lại nội dung để thử tiếp.</p>' : ''}</article>`).join('');
   CHAT.turns.forEach(turn => {
     const holder = document.querySelector(`[data-request="${CSS.escape(turn.request_id)}"] .chat-search-suggestions`);
     if (!holder) return;

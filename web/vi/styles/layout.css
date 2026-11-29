@@ -68,6 +68,16 @@ a {
   text-decoration: none;
 }
 
+.wallet-project-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wallet-project-brand .project-logo {
+  --logo-size: 24px;
+}
+
 .wallet-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 420px;
@@ -95,15 +105,8 @@ a {
   letter-spacing: -.05em;
 }
 
-.wallet-wordmark>span:first-child {
-  width: 35px;
-  height: 35px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: var(--pink);
-  color: white;
-  font-size: 20px;
+.wallet-wordmark .project-logo {
+  --logo-size: 40px;
 }
 
 .wallet-wordmark .wallet-wordmark-dot {
@@ -208,16 +211,9 @@ a {
   margin: 22px 0 28px;
 }
 
-.brand-big span {
-  width: 54px;
-  height: 54px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 17px;
-  background: var(--pink);
-  color: white;
-  font-size: 26px;
-  font-weight: 600;
+.brand-big .project-logo {
+  --logo-size: 72px;
+  margin-inline: auto;
 }
 
 .brand-big b {

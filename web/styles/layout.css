@@ -40,20 +40,7 @@
 }
 
 .logo {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: var(--pink);
-}
-
-.logo svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: white;
-  stroke-width: 1.5;
+  --logo-size: 44px;
 }
 
 .sidebar-label {

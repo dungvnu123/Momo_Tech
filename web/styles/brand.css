@@ -1,0 +1,7 @@
+.project-logo {
+  display: block;
+  width: var(--logo-size, 40px);
+  height: var(--logo-size, 40px);
+  flex: none;
+  object-fit: contain;
+}
