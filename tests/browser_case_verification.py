@@ -228,10 +228,16 @@ def run():
                     "thought": "Read original transfer",
                     "result": json.dumps(case["tool_steps"][0]["result"]),
                 }
-                stream_body = (
+                step_count = 80
+                stream_body = "".join(
                     "data: "
-                    + json.dumps(step_event)
-                    + "\n\ndata: "
+                    + json.dumps(
+                        {**step_event, "thought": f"Read original transfer {index + 1}"}
+                    )
+                    + "\n\n"
+                    for index in range(step_count)
+                ) + (
+                    "data: "
                     + json.dumps({"type": "case", "case": latest})
                     + '\n\nevent: end\ndata: {"status":"completed"}\n\n'
                 )
@@ -242,12 +248,53 @@ def run():
                 page.locator("#investigate").click()
                 expect(page.locator("#case-panel-assessment")).to_be_visible()
                 page.locator("#case-tab-log").click()
-                tool_result = page.locator("#log .tool-data")
+                log = page.locator("#log")
+                expect(log.locator(":scope > li")).to_have_count(step_count)
+                tool_result = log.locator(".tool-data").first
                 tool_result.locator("summary").click()
                 expect(tool_result).to_contain_text("5.000.000 ₫")
                 expect(tool_result).to_contain_text("Mã giao dịch")
                 expect(tool_result.locator("pre, img")).to_have_count(0)
                 expect(tool_result).not_to_contain_text('"ok"')
+                log.scroll_into_view_if_needed()
+                log_metrics = log.evaluate(
+                    """log => ({
+                        height: log.clientHeight,
+                        contentHeight: log.scrollHeight,
+                        overflow: getComputedStyle(log).overflowY,
+                        bottom: log.getBoundingClientRect().bottom,
+                        stageBottom: document.querySelector('#case-stage').getBoundingClientRect().bottom,
+                        toolsTop: document.querySelector('.operations-tools').getBoundingClientRect().top,
+                        footerTop: document.querySelector('.workspace-footer').getBoundingClientRect().top
+                    })"""
+                )
+                assert log_metrics["height"] <= 561, log_metrics
+                assert log_metrics["contentHeight"] > log_metrics["height"] * 5, log_metrics
+                assert log_metrics["overflow"] in ("auto", "scroll"), log_metrics
+                assert log_metrics["bottom"] <= log_metrics["stageBottom"], log_metrics
+                assert log_metrics["bottom"] <= log_metrics["toolsTop"], log_metrics
+                assert log_metrics["bottom"] <= log_metrics["footerTop"], log_metrics
+                log_box = log.bounding_box()
+                page.mouse.move(log_box["x"] + 5, log_box["y"] + log_box["height"] / 2)
+                window_y = page.evaluate("window.scrollY")
+                page.mouse.wheel(0, 50000)
+                page.wait_for_function(
+                    """() => {
+                        const log = document.querySelector('#log');
+                        return log.scrollTop >= log.scrollHeight - log.clientHeight - 1;
+                    }"""
+                )
+                expect(log.locator(":scope > li").last).to_contain_text(
+                    f"Read original transfer {step_count}"
+                )
+                expect(log.locator(":scope > li").last).to_be_in_viewport(ratio=1)
+                page.mouse.wheel(0, 1200)
+                page.evaluate(
+                    "() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
+                )
+                assert abs(page.evaluate("window.scrollY") - window_y) <= 1, (
+                    "Scrolling the investigation log moved the whole page"
+                )
                 expect(page.locator("#case")).to_contain_text("Đánh giá nhiều lượt: 0/1")
                 page.locator("#case-tab-verification").click()
                 page.locator("#review-version").select_option(case["version_id"])
@@ -365,6 +412,8 @@ def run():
                                 "empty Agent result queue",
                                 "readable source records without raw JSON",
                                 "readable streamed tool results",
+                                "long streamed investigation log scrolls inside its panel",
+                                "log scrolling does not move the page or overlap its footer",
                                 "risk-to-staff login with cancellation",
                                 "mobile navigation and global search",
                                 "shared Vietnamese formatting",
