@@ -8,7 +8,7 @@ Thiên La có **3 cửa vào**:
 | Địa chỉ | Dành cho | Đăng nhập |
 |---|---|---|
 | `/` | Đội rủi ro của ngân hàng cho vay và nền tảng ví | Mật khẩu `THIENLA_PASSWORD` (chế độ demo tự đăng nhập) |
-| `/vi/` | Khách vay — app ví mô phỏng | SĐT + PIN 6 số (chế độ demo: bấm tên khách là vào) |
+| `/vi/` | Khách vay — app ví mô phỏng | Nhập SĐT + PIN 6 số được cấp riêng |
 | `/flows/` | Ai cũng xem được — luồng trình chiếu kiến trúc, ca thật, bộ máy realtime | Không |
 
 Toàn bộ dữ liệu là **mô phỏng** (200.000 hồ sơ, thương hiệu "FinVay" hư cấu). Không có dữ liệu khách hàng thật.
@@ -18,7 +18,7 @@ Toàn bộ dữ liệu là **mô phỏng** (200.000 hồ sơ, thương hiệu "F
 ## 1. App ví của khách (`/vi/`)
 
 ### Đăng nhập
-Trang đăng nhập liệt kê 3 khách demo cùng tình huống của từng người. Chế độ demo: bấm vào một khách là đăng nhập luôn. Chế độ thường: nhập SĐT + PIN.
+Trang đăng nhập chỉ có trường SĐT và PIN; không công khai tên, số điện thoại hoặc tình huống của khách. Tài khoản dùng thử được quản trị cấp riêng.
 
 ### Trang chủ
 Số dư ví · khoản vay hiện tại (hoặc vừa nhận) · kỳ trả tới · danh bạ. 4 nút: **Chuyển tiền**, **Vay nhanh**, **Hộp tin** (có số tin chưa đọc), **Lịch sử**.
@@ -94,7 +94,7 @@ uv run uvicorn app.main:app --port 4420          # hoặc: docker compose --prof
 | `THIENLA_PASSWORD` | Mật khẩu màn đội rủi ro. Bỏ trống = không cần đăng nhập (chỉ dùng trên máy mình) |
 | `THIENLA_SECRET` | Khoá ký phiên (`openssl rand -hex 32`). Bỏ trống = sinh ngẫu nhiên mỗi lần khởi động |
 | `DEMO_PIN` | PIN chung của 3 khách demo |
-| `DEMO_AUTOFILL=1` | Chế độ trình diễn: tự đăng nhập, **trả mật khẩu/PIN cho trình duyệt** — chỉ bật khi demo |
+| `DEMO_AUTOFILL=1` | Chế độ trình diễn cho đội rủi ro: tự đăng nhập và trả mật khẩu demo; app ví vẫn nhập SĐT + PIN riêng |
 | `SIM_AUTOSTART=1`, `SIM_INTERVAL` | Bật mô phỏng hoạt động ngay khi server chạy, nhịp (giây) |
 | `THIENLA_BEHIND_PROXY=1` | Chạy sau Caddy/Nginx: lấy IP thật, cookie Secure |
 

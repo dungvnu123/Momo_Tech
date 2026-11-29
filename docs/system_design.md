@@ -170,7 +170,7 @@ tra nguồn rồi ghi graph. Không tự thu mọi nội dung người dùng ch�
 | GET | `/api/alerts/{id}` · `/api/alerts/{id}/investigate` (SSE) | **Có** | Đồ thị con + diễn biến cụm; điều tra với `as_of` = lúc cảnh báo |
 | GET | `/api/apps/{id}?as_of=` | **Có** | Dòng thời gian hồ sơ + quá hạn tại `as_of` (đã tối thiểu hoá PII) |
 | GET | `/api/live?start=&day_seconds=` (SSE) | **Có** | Phát lại realtime |
-| POST | `/api/khach/login`, `/api/khach/logout` · GET `/api/khach/demo` | — | Phiên khách riêng (cookie `tl_khach`); `demo` chỉ trả SĐT demo, không bao giờ trả PIN |
+| POST | `/api/khach/login`, `/api/khach/logout` | — | Phiên khách riêng (cookie `tl_khach`); không có API công khai liệt kê tài khoản ví |
 | GET | `/api/khach/me`, `/api/khach/inbox`, `/api/khach/transfers` | **Khách** | Chỉ dữ liệu của chính khách đang đăng nhập |
 | POST | `/api/khach/inbox/{id}/read`, `/api/khach/report/{id}` | **Khách** | Báo lừa: chỉ báo được tin trong hộp tin của mình → phân tích + ghi tin báo + cảnh báo `LV…` |
 | GET | `/api/sim` · POST `/api/sim/start {interval}`, `/api/sim/stop` | **Có** | Bộ mô phỏng hoạt động: trạng thái, bộ đếm, 15 sự kiện gần nhất; tự dừng sau 2.000 sự kiện |
@@ -238,7 +238,7 @@ Luật cũ trượt vì 2 lỗ kinh điển: **chia nhỏ tiền** (A chuyển 2
 
 | Lớp | Biện pháp | Đã kiểm tra |
 |---|---|---|
-| **Chế độ demo** | `DEMO_AUTOFILL=1` trả mật khẩu đội rủi ro + PIN khách demo cho trình duyệt để tự đăng nhập — **chỉ bật khi trình diễn**; bỏ cờ là về đăng nhập thường | Tắt cờ: `/api/me` và `/api/khach/demo` không còn trả mật khẩu/PIN |
+| **Chế độ demo** | `DEMO_AUTOFILL=1` chỉ áp dụng đăng nhập trình diễn đội rủi ro; app ví nhập SĐT + PIN riêng và không công khai tên/SĐT/PIN khách | `/api/khach/demo` đã loại bỏ, trả 404 kể cả khi bật demo |
 | **Xác thực khách** | SĐT + PIN 6 số; PIN băm **scrypt** + muối riêng từng tài khoản; phiên khách cookie riêng `tl_khach` (HMAC, HttpOnly, SameSite=Strict, 2 giờ); **cùng 1 thông báo** cho sai SĐT và sai PIN (không dò được SĐT nào có tài khoản); đăng nhập 5 lần/phút; mọi truy vấn lọc theo SĐT của phiên → khách không đọc được dữ liệu người khác | PIN sai → 401; cookie khách giả → 401; khách gọi API đội rủi ro → 401 |
 | **Xác thực đội rủi ro** | Mật khẩu qua biến môi trường `THIENLA_PASSWORD`; phiên = cookie ký **HMAC-SHA256** (`THIENLA_SECRET`), **HttpOnly, SameSite=Strict, Secure** khi chạy HTTPS, hết hạn 8 giờ; so sánh hằng thời gian | Chưa đăng nhập → 401; cookie giả → bị từ chối |
 | **Phân quyền** | Cần đăng nhập: hàng đợi, đồ thị, hồ sơ, chuyển tiền, phát realtime, **bật/tắt mô phỏng**. Công khai: Lá chắn, tổng quan, chỉ số tổng hợp | ✔ |

@@ -30,7 +30,7 @@
   <section id="taikhoan">
     <h2>1. Tài khoản dùng thử</h2>
     <div id="acc" class="acc">Đang tải…</div>
-    <p class="muted">Danh sách trên chỉ hiện khi máy chủ bật chế độ demo (<code>DEMO_AUTOFILL=1</code>). Khi chạy thật, mật khẩu không bao giờ hiển thị ở đây.</p>
+    <p class="muted">Thông tin trình diễn của nhân viên chỉ hiện khi bật <code>DEMO_AUTOFILL=1</code>. App ví không công khai tên, SĐT hoặc PIN khách; liên hệ quản trị để được cấp tài khoản.</p>
   </section>
 
   <section id="vaitro">
@@ -107,7 +107,7 @@
   <section id="vi">
     <h2>10. App ví khách (<a href="vi/">/vi/</a>)</h2>
     <ol>
-      <li>Đăng nhập: bấm 1 khách demo (tự điền) hoặc gõ SĐT + PIN.</li>
+      <li>Đăng nhập: nhập SĐT và PIN được cấp riêng. Giao diện không liệt kê tài khoản khách.</li>
       <li><b>Hộp tin</b>: tin chính thức FinVay và tin lạ; mở tin → <b>Báo lừa đảo</b> (AI phân tích, tin chính thức đã xác thực không bị báo nhầm). Báo 2 lần cùng tin vẫn chỉ 1 báo tin.</li>
       <li><b>Vay nhanh</b> → tiền về ví. <b>Chuyển tiền</b>: chọn ngân hàng/ví, <b>Kiểm tra người nhận</b> trước (nhãn: đường dây đang điều tra, SIMO, số tin báo, đã xác minh), rồi chuyển.</li>
       <li>Kết quả: <b>Chuyển thành công</b> / <b>Khoan đã!</b> (cảnh báo — trả lời "có ai đang hướng dẫn bạn chuyển không?": <i>Có</i> → tạm giữ; <i>Không, tôi tự chuyển</i> → thực hiện) / <b>Tạm giữ</b> (tiền chưa rời ví, đội rủi ro nhận cảnh báo <code>LV…</code>). Kèm điểm rủi ro 0–100, thời gian xử lý, chế độ (Gemini / luật / đường nhanh).</li>
@@ -148,16 +148,12 @@
 <script>
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ROLE = { viewer: "người xem", investigator: "điều tra viên", reviewer: "người duyệt", admin: "quản trị" };
-  Promise.all([fetch("api/me").then((r) => r.json()).catch(() => ({})), fetch("api/khach/demo").then((r) => r.json()).catch(() => [])]).then(([m, k]) => {
+  fetch("api/me").then((r) => r.json()).catch(() => ({})).then((m) => {
     let html = "";
     if (m.demo_accounts) {
       html += `<b>Màn đội rủi ro</b> (<a href="./">trang chính</a>) — mật khẩu chung: <code>${esc(m.demo_password)}</code> (chế độ demo tự đăng nhập)<br>`
         + `<b>Nhân viên xác minh</b> (nút góc trên) — cùng mật khẩu:<ul>`
         + m.demo_accounts.map((a) => `<li><code>${esc(a.user)}</code> — ${ROLE[a.role]}</li>`).join("") + "</ul>";
-    }
-    if (k.length && k[0].pin) {
-      html += `<b>App ví khách</b> (<a href="vi/">/vi/</a>) — PIN: <code>${esc(k[0].pin)}</code><ul>`
-        + k.map((x) => `<li><code>${esc(x.phone)}</code> · ${esc(x.name)}${x.scenario ? ` — <small>${esc(x.scenario)}</small>` : ""}</li>`).join("") + "</ul>";
     }
     document.getElementById("acc").innerHTML = html || "Máy chủ không ở chế độ demo — hỏi quản trị để được cấp tài khoản.";
   });

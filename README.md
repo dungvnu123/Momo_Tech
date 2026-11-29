@@ -44,7 +44,7 @@ Nâng cấp DB đang có dữ liệu thì **không** chạy build: server tự �
 |---|---|
 | http://localhost:4420 | **Đội rủi ro**: Tổng quan, Lá chắn tin báo, Giám sát giao dịch, Điều tra & xác minh, Kho chỉ báo. Đăng nhập bằng tài khoản nhân viên hoặc mật khẩu truy cập `THIENLA_PASSWORD` |
 | http://localhost:4420/vi/ | **App ví của khách** (demo): đăng nhập SĐT + PIN (`DEMO_PIN`), xem ví/khoản vay, hộp tin, báo lừa đảo, vay nhanh, tra cứu người nhận, chuyển tiền |
-| http://localhost:4420/huong-dan.html | **Hướng dẫn đầy đủ chức năng** + tài khoản dùng thử (chỉ hiện khi `DEMO_AUTOFILL=1`) |
+| http://localhost:4420/huong-dan.html | **Hướng dẫn đầy đủ chức năng** + thông tin trình diễn nhân viên khi `DEMO_AUTOFILL=1`; không công khai tài khoản ví |
 | http://localhost:4420/flows/ | Luồng trình chiếu (Feature Flow) |
 | http://localhost:4420/docs | Swagger (tắt khi đặt mật khẩu) |
 
@@ -58,7 +58,7 @@ bấm **Điều tra** để chạy Gemini và thay kết luận mẫu. Chi tiế
 Cảnh báo kèm câu hỏi "có ai đang hướng dẫn bạn chuyển không?" — trả lời *có* → tạm giữ. Người nhận quen / khoản nhỏ không
 tín hiệu → đường nhanh, không gọi AI.
 
-**Chế độ trình diễn:** đặt `DEMO_AUTOFILL=1` → màn đội rủi ro tự đăng nhập, app khách bấm 1 SĐT demo là vào luôn.
+**Chế độ trình diễn:** đặt `DEMO_AUTOFILL=1` → màn đội rủi ro tự đăng nhập. App khách luôn nhập SĐT và PIN được cấp riêng; không có danh sách tài khoản công khai.
 Chế độ này **trả mật khẩu cho trình duyệt** — chỉ bật khi demo.
 
 **Mô phỏng hoạt động:** tab Điều tra & xác minh → mở **Phòng mô phỏng** → **▶ Bật mô phỏng** (hoặc `SIM_AUTOSTART=1`): tự sinh khoản vay + chuyển tiền

@@ -1,4 +1,3 @@
-import os
 from fastapi import HTTPException, Request, Response
 from app import security
 from .schemas import LoginIn
@@ -21,23 +20,6 @@ def register(router, wallet):
             secure=request.url.scheme == "https",
         )
         return {"ok": True}
-
-    @router.get("/demo")
-    def demo_accounts():
-        """SĐT các tài khoản demo để bấm chọn. PIN chỉ trả ra khi bật DEMO_AUTOFILL (chế độ trình diễn)."""
-        rows = wallet.tools.q(
-            "SELECT phone, display_name, scenario FROM khach_accounts ORDER BY balance"
-        )
-        pin = os.environ.get("DEMO_PIN", "") if security.DEMO_AUTOFILL else ""
-        return [
-            {
-                "phone": r["phone"],
-                "name": r["display_name"],
-                "scenario": r["scenario"],
-                **({"pin": pin} if pin else {}),
-            }
-            for r in rows
-        ]
 
     @router.post("/logout")
     def logout(response: Response):

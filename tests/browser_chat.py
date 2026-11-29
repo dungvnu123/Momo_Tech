@@ -84,6 +84,7 @@ def run():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{port}/vi/")
+                expect(page.locator("#demo-phones, .persona")).to_have_count(0)
                 page.locator("#l-phone").fill("0900000001")
                 page.locator("#l-pin").fill("123456")
                 page.locator("#login-form button[type=submit]").click()
