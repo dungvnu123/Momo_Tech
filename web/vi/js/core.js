@@ -62,12 +62,14 @@ async function api(path, body, key) {
 }
 
 function go(screen) {
+  if (screen === "login" && typeof resetChat === "function") resetChat();
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + screen));
   ({
     home,
     inbox,
     history,
-    loan: loanScreen
+    loan: loanScreen,
+    chat: chatScreen
   })[screen]?.();
 }
 document.addEventListener("click", (e) => {
