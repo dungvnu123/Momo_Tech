@@ -149,16 +149,51 @@ def run():
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.add_init_script("localStorage.setItem('tab','shield')")
                 page.goto(f"http://127.0.0.1:{port}/")
+                page.route("**/api/metrics", lambda route: route.fulfill(status=503, json={}))
+                page.locator("#tab-overview").click()
+                expect(page.locator("#overview .tab-load-error")).to_be_visible()
+                page.unroute("**/api/metrics")
+                page.route("**/api/metrics", lambda route: route.fulfill(json={}))
+                page.locator("#overview .tab-load-error button").click()
+                expect(page.locator("#funnel .step")).to_have_count(5)
+                page.locator("#overview-refresh").click()
+                expect(page.locator("#overview-refresh")).to_be_enabled()
+                expect(page.locator("#overview-status-error")).not_to_be_visible()
+                page.locator("#tab-shield").click()
                 page.locator("#staff-login-open").click()
                 page.locator("#staff-username").fill("reviewer")
                 page.locator("#staff-password").fill(password)
                 page.locator("#staff-login-submit").click()
                 expect(page.locator("#staff-login")).not_to_be_visible()
-                expect(page.locator("#net")).to_have_class("tab on")
+                expect(page.locator("#net")).to_be_visible()
                 expect(page.locator("#staff-welcome")).to_contain_text("Test Reviewer")
                 expect(page.locator("#staff-login-open")).to_contain_text("Test Reviewer")
                 expect(page.locator("#staff-result-list [data-review-alert]")).to_have_count(1)
                 expect(page.locator("#review-version")).to_be_visible(timeout=15000)
+                expect(page.locator("#case-tab-verification")).to_have_attribute(
+                    "aria-selected", "true"
+                )
+                page.locator("#case-tab-relations").click()
+                expect(page.locator("#graph")).to_be_visible()
+                page.locator("#case-tab-relations").press("ArrowRight")
+                expect(page.locator("#case-panel-assessment")).to_be_visible()
+                expect(page.locator("#case-panel-relations")).not_to_be_visible()
+                page.locator("#case-tab-assessment").press("ArrowRight")
+                expect(page.locator("#review-version")).to_be_visible()
+                pending_queue = []
+                queue_pattern = "**/api/cases/review-queue**"
+                page.route(queue_pattern, lambda route: pending_queue.append(route))
+                with page.expect_request(queue_pattern):
+                    page.evaluate("() => { void loadStaffWorkspace({openFirst:true}); }")
+                page.locator("#alert-list .item").first.click()
+                expect(page.locator("#case-panel-relations")).to_be_visible()
+                expect(page.locator("#review-preview")).to_contain_text("Latest Agent result")
+                assert len(pending_queue) == 1
+                pending_queue.pop().continue_()
+                expect(page.locator("#staff-result-list [data-review-alert]")).to_have_count(1)
+                expect(page.locator("#case-panel-relations")).to_be_visible()
+                page.unroute(queue_pattern)
+                page.locator("#case-tab-verification").click()
                 expect(page.locator("#review-preview")).to_contain_text("Latest Agent result")
                 evidence = page.locator("#review-preview .case-evidence").first
                 evidence.locator("summary").click()
@@ -196,6 +231,8 @@ def run():
                 stream_body = (
                     "data: "
                     + json.dumps(step_event)
+                    + "\n\ndata: "
+                    + json.dumps({"type": "case", "case": latest})
                     + '\n\nevent: end\ndata: {"status":"completed"}\n\n'
                 )
                 page.route(
@@ -203,6 +240,8 @@ def run():
                     lambda route: route.fulfill(content_type="text/event-stream", body=stream_body),
                 )
                 page.locator("#investigate").click()
+                expect(page.locator("#case-panel-assessment")).to_be_visible()
+                page.locator("#case-tab-log").click()
                 tool_result = page.locator("#log .tool-data")
                 tool_result.locator("summary").click()
                 expect(tool_result).to_contain_text("5.000.000 ₫")
@@ -210,6 +249,7 @@ def run():
                 expect(tool_result.locator("pre, img")).to_have_count(0)
                 expect(tool_result).not_to_contain_text('"ok"')
                 expect(page.locator("#case")).to_contain_text("Đánh giá nhiều lượt: 0/1")
+                page.locator("#case-tab-verification").click()
                 page.locator("#review-version").select_option(case["version_id"])
                 expect(page.locator("#review-preview")).to_contain_text("First result <img")
                 expect(page.locator("#review-preview img")).to_have_count(0)
@@ -289,7 +329,16 @@ def run():
                 mobile.locator("#global-search").press("Enter")
                 expect(mobile.locator("#f-q")).to_have_value("A")
                 expect(mobile.locator("#alert-list .item")).to_have_count(1)
-                assert not mobile.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
+                for width in (320, 390, 768, 1024):
+                    mobile.set_viewport_size({"width": width, "height": 950})
+                    mobile.evaluate(
+                        "() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"
+                    )
+                    for panel in ("relations", "assessment", "verification", "log"):
+                        mobile.evaluate("name => selectCasePanel(name)", panel)
+                        assert not mobile.evaluate(
+                            "document.documentElement.scrollWidth > innerWidth + 1"
+                        ), (width, panel)
                 formatting = mobile.evaluate(
                     "({money:formatMoney(5000000),missing:formatMoney(null),zero:formatCount(0),time:formatDateTime('2026-11-01T02:00:00Z')})"
                 )
@@ -319,6 +368,11 @@ def run():
                                 "risk-to-staff login with cancellation",
                                 "mobile navigation and global search",
                                 "shared Vietnamese formatting",
+                                "case tabs and keyboard navigation",
+                                "new Agent result opens assessment",
+                                "late workspace response preserves chosen alert",
+                                "all case panels fit phone and tablet screens",
+                                "overview initial error and retry",
                             ],
                         }
                     )

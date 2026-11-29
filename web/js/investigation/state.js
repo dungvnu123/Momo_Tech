@@ -34,3 +34,5 @@ const F = {
 };
 const fmtTs = (ts) => formatDateTime(ts, true);
 let cy, current, liveES;
+let alertSelectionVersion = 0;
+let alertInteractionVersion = 0;

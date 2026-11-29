@@ -21,10 +21,10 @@ function show(tab) {
     })[tab]()).then(() => true).catch((err) => {
       loaded[tab] = false;
       const box = document.getElementById(tab);
-      box.querySelector(".load-error")?.remove();
-      box.insertAdjacentHTML("afterbegin", `<p class="load-error">Không tải được: ${esc(err.message)} <button class="btn ghost">Thử lại</button></p>`);
-      box.querySelector(".load-error button").onclick = () => {
-        box.querySelector(".load-error").remove();
+      box.querySelector(".tab-load-error")?.remove();
+      box.insertAdjacentHTML("afterbegin", `<p class="load-error tab-load-error">Không tải được: ${esc(err.message)} <button class="btn ghost">Thử lại</button></p>`);
+      box.querySelector(".tab-load-error button").onclick = () => {
+        box.querySelector(".tab-load-error").remove();
         show(tab);
       };
       return false;

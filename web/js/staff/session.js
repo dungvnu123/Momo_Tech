@@ -26,14 +26,18 @@ function showStaffIdentity(user) {
 }
 
 async function openStaffWorkspace(alertId = null) {
+  const interactionVersion = alertInteractionVersion;
   const session = await staffApi("staff/me");
   if (!session.user) throw new Error("Phiên nhân viên không còn hiệu lực. Hãy đăng nhập lại bằng cùng địa chỉ website.");
   showStaffIdentity(session.user);
   await show("net");
   await loadStaffWorkspace({
-    openFirst: !alertId
+    openFirst: !alertId && interactionVersion === alertInteractionVersion
   });
-  if (alertId) await loadVerification(alertId);
+  if (alertId && interactionVersion === alertInteractionVersion) {
+    await loadVerification(alertId);
+    selectCasePanel("verification");
+  }
   $("#staff-workspace").scrollIntoView({
     behavior: "smooth",
     block: "start"
