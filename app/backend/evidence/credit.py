@@ -1,5 +1,3 @@
-"""Application-level eKYC and loan-scoped arrears, reconstructed at the alert cutoff."""
-
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
