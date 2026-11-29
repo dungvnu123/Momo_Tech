@@ -42,6 +42,7 @@ LIMITS = [
     ("/api/khach/transfer", 20, 60),
     ("/api/khach/report", 20, 60),
     ("/api/khach/lookup", 20, 60),
+    ("/api/khach/chat", 60, 60),
     ("/api/shield/analyze", 30, 60),
     ("/api/ai/shield/analyze", 30, 60),
     ("/api/live", 6, 60),

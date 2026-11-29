@@ -120,9 +120,14 @@ def m007_workflow_and_knowledge(store):
     )""")
 
 
+def m008_customer_chat(store):
+    from app.backend.chat.schema import migrate_chat
+    migrate_chat(store)
+
+
 MIGRATIONS = [(1, m001_realtime_base), (2, m002_recipient_scope), (3, m003_idempotency),
               (4, m004_transfer_intents), (5, m005_case_verification), (6, m006_investigation_runs),
-              (7, m007_workflow_and_knowledge)]
+              (7, m007_workflow_and_knowledge), (8, m008_customer_chat)]
 
 
 def ensure_schema(store):

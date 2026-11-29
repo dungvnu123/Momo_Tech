@@ -69,7 +69,7 @@ def mount_backend(app, database):
     for feature in (shield, transfer, alerts, live, metrics, staff, case_reviews, cases):
         feature.register(app, tools, adapter, metadata)
 
-    app.include_router(create_router(wallet))
+    app.include_router(create_router(wallet, application=app))
     register_simulation(app, simulator)
 
     @app.get("/api/overview")
