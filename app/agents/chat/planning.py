@@ -27,6 +27,7 @@ async def prepare_evidence(client, messages, tools, *, max_calls=6):
     except (ValidationError, ValueError):
         plan = ChatPlan(intent="analyze_message", excerpt=current[:2000])
     results, calls = [], 1
+    tools.intent = plan.intent
     tools.web_requested = plan.intent == "verify_public_info"
     checking = plan.intent in {"analyze_message", "verify_public_info"} or tools.has_image
     if checking and calls + 1 < max_calls:

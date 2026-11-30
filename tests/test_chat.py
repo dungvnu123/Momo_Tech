@@ -108,6 +108,8 @@ class ChatPlanningTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_greeting_does_not_run_risk_analysis_or_add_irrelevant_web_warning(self):
         client, ai, tools, messages = self.tools("greeting")
+        tools.user_messages = ["Xin chào, bạn có thể giúp gì cho tôi?"]
+        messages[-1].content = tools.user_messages[0]
         await prepare_evidence(client, messages, tools)
         ai.analyze_report.assert_not_called()
         client.search_public_web.assert_not_called()
@@ -115,6 +117,8 @@ class ChatPlanningTests(unittest.IsolatedAsyncioTestCase):
             ChatAnswer(status="not_enough_information", message="Tôi có thể giúp gì cho bạn?")
         )
         self.assertEqual(response["limitations"], [])
+        self.assertEqual(response["intent"], "greeting")
+        self.assertEqual(response["sources"], [])
 
     async def test_preparation_reserves_budget_for_the_final_answer(self):
         client, ai, tools, messages = self.tools("verify_public_info")
