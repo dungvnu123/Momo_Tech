@@ -84,7 +84,9 @@ def run():
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
                 page.goto(f"http://127.0.0.1:{port}/vi/")
-                expect(page.locator("#demo-phones, .persona")).to_have_count(0)
+                expect(page.locator("#demo-phones")).to_be_hidden()
+                expect(page.locator(".persona")).to_have_count(0)
+                assert page.request.get(f"http://127.0.0.1:{port}/api/khach/demo").status == 404
                 page.locator("#l-phone").fill("0900000001")
                 page.locator("#l-pin").fill("123456")
                 page.locator("#login-form button[type=submit]").click()
