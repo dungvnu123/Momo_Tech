@@ -1,0 +1,312 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="title desc">
+<title id="title">Thiên La — Kiến trúc hệ thống hiện tại</title>
+<desc id="desc">Kiến trúc một ứng dụng FastAPI, giao diện ví và đội rủi ro, các module AI, DeepSeek API và PostgreSQL. Nhân viên xác minh kết quả AI.</desc>
+<defs>
+<linearGradient id="orange" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0e5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf1ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3ce"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="purple" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0e6ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f5e7"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<marker id="arrowhead" markerWidth="9" markerHeight="9" refX="7.4" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 9 4.5 0 9Z" fill="#263444"/></marker>
+
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="transfer" viewBox="0 0 24 24"><path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4"/></symbol>
+  <symbol id="network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10.5 7.5-4 8m7-8 4 8M8 18h8"/></symbol>
+  <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L11 13M10 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+  <symbol id="file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8Zm0 0v6h5M8 13h8m-8 4h6"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="logout" viewBox="0 0 24 24"><path d="M9 4H4v16h5m5-12 4 4-4 4m-6-4h13"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+  <symbol id="sparkles" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM20 2v4m-2-2h4"/></symbol>
+  <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 4v6h-6M4 20v-6h6M20 10A8 8 0 0 0 6 5m-2 9a8 8 0 0 0 14 5"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 12h12m4 0h2M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-3 2 2-6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M7 10h10M7 14h6"/></symbol>
+
+</defs><g font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="1920" height="1080" rx="0" fill="#fbfcff" stroke="none"/>
+<text x="960" y="44" font-size="34" font-weight="850" fill="#101828" text-anchor="middle" data-max-width="1790">THIÊN LA — KIẾN TRÚC HỆ THỐNG HIỆN TẠI</text>
+<text x="960" y="76" font-size="18" font-weight="500" fill="#475467" text-anchor="middle" data-max-width="1700">Luật tìm đầu mối • Graph nối bằng chứng • AI phân tích • Nhân viên xác minh</text>
+<rect x="396" y="91" width="1138" height="21" rx="7" fill="#eaf0fa" stroke="none"/>
+<text x="965" y="106" font-size="12.8" font-weight="700" fill="#39547b" text-anchor="middle" data-max-width="1090">KHỐI 02–03 LÀ CÁC MODULE TRONG CÙNG MỘT ỨNG DỤNG FASTAPI :4420</text>
+<text x="1742" y="105" font-size="12.3" font-weight="500" fill="#667085" text-anchor="middle" data-max-width="290">Theo code hiện có • 30/11/2026</text>
+<rect x="28" y="120" width="310" height="650" rx="20" fill="url(#orange)" stroke="#e66a25" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="45" y="153" font-size="21" font-weight="800" fill="#122037" text-anchor="start" data-max-width="276">01 / NGƯỜI DÙNG &amp; WEB</text>
+<path d="M44 166 H322" stroke="#e66a25" stroke-opacity=".18"/>
+<rect x="396" y="120" width="480" height="650" rx="20" fill="url(#blue)" stroke="#3266d5" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="413" y="153" font-size="21" font-weight="800" fill="#122037" text-anchor="start" data-max-width="446">02 / BACKEND • PYTHON 3.12</text>
+<path d="M412 166 H860" stroke="#3266d5" stroke-opacity=".18"/>
+<rect x="934" y="120" width="600" height="650" rx="20" fill="url(#amber)" stroke="#c38a15" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="951" y="153" font-size="21" font-weight="800" fill="#122037" text-anchor="start" data-max-width="566">03 / AI &amp; ĐIỀU TRA</text>
+<path d="M950 166 H1518" stroke="#c38a15" stroke-opacity=".18"/>
+<rect x="1592" y="120" width="300" height="650" rx="20" fill="url(#purple)" stroke="#8250d6" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1609" y="153" font-size="21" font-weight="800" fill="#122037" text-anchor="start" data-max-width="266">04 / TÍCH HỢP</text>
+<path d="M1608 166 H1876" stroke="#8250d6" stroke-opacity=".18"/>
+<g data-card="Khách hàng" data-x="44" data-y="180" data-width="278" data-height="106">
+<rect x="44" y="180" width="278" height="106" rx="13" fill="#ffffff" stroke="#e66a25" stroke-width="1.35"/>
+<rect x="56" y="193" width="34" height="34" rx="10" fill="#fff0e5" stroke="none"/>
+<use href="#user" x="61" y="198" width="24" height="24" fill="none" stroke="#e66a25" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="215" font-size="22" font-weight="750" fill="#132037" text-anchor="start" data-max-width="210">Khách hàng</text>
+<text x="61" y="241" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Ví FinVay • gửi tin / ảnh</text>
+<text x="61" y="262" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Nhận cảnh báo khi chuyển tiền</text>
+</g>
+<g data-card="Đội rủi ro" data-x="44" data-y="300" data-width="278" data-height="106">
+<rect x="44" y="300" width="278" height="106" rx="13" fill="#ffffff" stroke="#e66a25" stroke-width="1.35"/>
+<rect x="56" y="313" width="34" height="34" rx="10" fill="#fff0e5" stroke="none"/>
+<use href="#search" x="61" y="318" width="24" height="24" fill="none" stroke="#e66a25" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="335" font-size="22" font-weight="750" fill="#132037" text-anchor="start" data-max-width="210">Đội rủi ro</text>
+<text x="61" y="361" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Hàng đợi • graph • dòng thời gian</text>
+<text x="61" y="382" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Điều tra &amp; xác minh kết quả</text>
+</g>
+<g data-card="Quản trị" data-x="44" data-y="420" data-width="278" data-height="96">
+<rect x="44" y="420" width="278" height="96" rx="13" fill="#ffffff" stroke="#e66a25" stroke-width="1.35"/>
+<rect x="56" y="433" width="34" height="34" rx="10" fill="#fff0e5" stroke="none"/>
+<use href="#shield" x="61" y="438" width="24" height="24" fill="none" stroke="#e66a25" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="455" font-size="22" font-weight="750" fill="#132037" text-anchor="start" data-max-width="210">Quản trị</text>
+<text x="61" y="481" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Tài khoản • phân quyền</text>
+<text x="61" y="502" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Theo dõi hoạt động hệ thống</text>
+</g>
+<g data-card="Web UI" data-x="44" data-y="530" data-width="278" data-height="132">
+<rect x="44" y="530" width="278" height="132" rx="13" fill="#ffffff" stroke="#e66a25" stroke-width="1.35"/>
+<rect x="56" y="543" width="34" height="34" rx="10" fill="#fff0e5" stroke="none"/>
+<use href="#grid" x="61" y="548" width="24" height="24" fill="none" stroke="#e66a25" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="565" font-size="23" font-weight="750" fill="#132037" text-anchor="start" data-max-width="210">Web UI</text>
+<text x="61" y="591" font-size="16" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">HTML • CSS • JavaScript</text>
+<text x="61" y="612" font-size="16" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Cytoscape.js: hiển thị graph</text>
+<text x="61" y="633" font-size="16" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Feature Flow: trình chiếu</text>
+</g>
+<rect x="44" y="677" width="278" height="75" rx="12" fill="#fff9f4" stroke="#efc9af" stroke-width="1"/>
+<text x="60" y="702" font-size="15" font-weight="650" fill="#7a4021" text-anchor="start" data-max-width="246">Khách: /vi/  •  Đội rủi ro: /</text>
+<text x="60" y="726" font-size="14.8" font-weight="450" fill="#785742" text-anchor="start" data-max-width="246">Phiên riêng • dữ liệu theo quyền</text>
+<text x="60" y="745" font-size="12.3" font-weight="450" fill="#785742" text-anchor="start" data-max-width="246">viewer / investigator / reviewer / admin</text>
+<g data-card="FastAPI + Uvicorn · :4420" data-x="412" data-y="180" data-width="448" data-height="68">
+<rect x="412" y="180" width="448" height="68" rx="13" fill="#ffffff" stroke="#3266d5" stroke-width="1.35"/>
+<rect x="424" y="193" width="34" height="34" rx="10" fill="#eaf1ff" stroke="none"/>
+<use href="#network" x="429" y="198" width="24" height="24" fill="none" stroke="#3266d5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="468" y="215" font-size="23" font-weight="750" fill="#132037" text-anchor="start" data-max-width="380">FastAPI + Uvicorn · :4420</text>
+<text x="429" y="241" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="414">REST API • SSE • static web</text>
+</g>
+<g data-card="Xác thực &amp; quyền" data-x="412" data-y="262" data-width="216" data-height="122">
+<rect x="412" y="262" width="216" height="122" rx="13" fill="#ffffff" stroke="#3266d5" stroke-width="1.35"/>
+<rect x="424" y="275" width="34" height="34" rx="10" fill="#eaf1ff" stroke="none"/>
+<use href="#lock" x="429" y="280" width="24" height="24" fill="none" stroke="#3266d5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="468" y="297" font-size="17.45" font-weight="750" fill="#132037" text-anchor="start" data-max-width="148">Xác thực &amp; quyền</text>
+<text x="429" y="323" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Khách: SĐT + PIN</text>
+<text x="429" y="344" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Nhân viên: role + phiên</text>
+<text x="429" y="365" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">HMAC cookie • scrypt</text>
+</g>
+<g data-card="Ví FinVay" data-x="644" data-y="262" data-width="216" data-height="122">
+<rect x="644" y="262" width="216" height="122" rx="13" fill="#ffffff" stroke="#3266d5" stroke-width="1.35"/>
+<rect x="656" y="275" width="34" height="34" rx="10" fill="#eaf1ff" stroke="none"/>
+<use href="#transfer" x="661" y="280" width="24" height="24" fill="none" stroke="#3266d5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700" y="297" font-size="20" font-weight="750" fill="#132037" text-anchor="start" data-max-width="148">Ví FinVay</text>
+<text x="661" y="323" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Khoản vay • hộp tin</text>
+<text x="661" y="344" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Người nhận • chuyển tiền</text>
+<text x="661" y="365" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Lịch sử giao dịch</text>
+</g>
+<g data-card="Luật &amp; cảnh báo" data-x="412" data-y="398" data-width="216" data-height="122">
+<rect x="412" y="398" width="216" height="122" rx="13" fill="#ffffff" stroke="#3266d5" stroke-width="1.35"/>
+<rect x="424" y="411" width="34" height="34" rx="10" fill="#eaf1ff" stroke="none"/>
+<use href="#activity" x="429" y="416" width="24" height="24" fill="none" stroke="#3266d5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="468" y="433" font-size="19" font-weight="750" fill="#132037" text-anchor="start" data-max-width="148">Luật &amp; cảnh báo</text>
+<text x="429" y="459" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Engine theo sự kiện</text>
+<text x="429" y="480" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Thiết bị • dòng tiền</text>
+<text x="429" y="501" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Ưu tiên hàng đợi điều tra</text>
+</g>
+<g data-card="Vụ việc &amp; chỉ báo" data-x="644" data-y="398" data-width="216" data-height="122">
+<rect x="644" y="398" width="216" height="122" rx="13" fill="#ffffff" stroke="#3266d5" stroke-width="1.35"/>
+<rect x="656" y="411" width="34" height="34" rx="10" fill="#eaf1ff" stroke="none"/>
+<use href="#file" x="661" y="416" width="24" height="24" fill="none" stroke="#3266d5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="700" y="433" font-size="17.95" font-weight="750" fill="#132037" text-anchor="start" data-max-width="148">Vụ việc &amp; chỉ báo</text>
+<text x="661" y="459" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Case • phiên bản • review</text>
+<text x="661" y="480" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Tin báo • trạng thái chỉ báo</text>
+<text x="661" y="501" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">SIMO mô phỏng trong DB</text>
+</g>
+<g data-card="Sự kiện &amp; tác vụ nền" data-x="412" data-y="534" data-width="448" data-height="92">
+<rect x="412" y="534" width="448" height="92" rx="13" fill="#ffffff" stroke="#3266d5" stroke-width="1.35"/>
+<rect x="424" y="547" width="34" height="34" rx="10" fill="#eaf1ff" stroke="none"/>
+<use href="#clock" x="429" y="552" width="24" height="24" fill="none" stroke="#3266d5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="468" y="569" font-size="22" font-weight="750" fill="#132037" text-anchor="start" data-max-width="380">Sự kiện &amp; tác vụ nền</text>
+<text x="429" y="595" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="414">Outbox PostgreSQL → RealtimeService (asyncio)</text>
+<text x="429" y="616" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="414">Cập nhật graph • sàng lọc • gọi điều tra</text>
+</g>
+<g data-card="Store / Repository • psycopg 3" data-x="412" data-y="640" data-width="448" data-height="70">
+<rect x="412" y="640" width="448" height="70" rx="13" fill="#ffffff" stroke="#3266d5" stroke-width="1.35"/>
+<rect x="424" y="653" width="34" height="34" rx="10" fill="#eaf1ff" stroke="none"/>
+<use href="#database" x="429" y="658" width="24" height="24" fill="none" stroke="#3266d5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="468" y="675" font-size="20.5" font-weight="750" fill="#132037" text-anchor="start" data-max-width="380">Store / Repository • psycopg 3</text>
+<text x="429" y="701" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="414">SQL có tham số • transaction • migration</text>
+</g>
+<rect x="412" y="719" width="448" height="33" rx="10" fill="#edf3ff" stroke="#b3c9ee" stroke-width="1"/>
+<text x="636" y="741" font-size="15.5" font-weight="600" fill="#365785" text-anchor="middle" data-max-width="414">Nghiệp vụ ghi dữ liệu • lưu lịch sử xác minh</text>
+<rect x="950" y="180" width="568" height="54" rx="13" fill="#ffffff" stroke="#c38a15" stroke-width="1.35"/>
+<rect x="962" y="193" width="34" height="34" rx="10" fill="#fff3ce" stroke="none"/>
+<use href="#network" x="967" y="198" width="24" height="24" fill="none" stroke="#c38a15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1006" y="202" font-size="21" font-weight="750" fill="#132037" text-anchor="start" data-max-width="500">BaseAgent &amp; các luồng xử lý AI</text>
+<text x="1006" y="224" font-size="14.5" font-weight="450" fill="#725721" text-anchor="start" data-max-width="493">LangGraph cho điều tra • client LLM dùng chung</text>
+<g data-card="ChatAgent" data-x="950" data-y="248" data-width="276" data-height="120">
+<rect x="950" y="248" width="276" height="120" rx="13" fill="#ffffff" stroke="#c38a15" stroke-width="1.35"/>
+<rect x="962" y="261" width="34" height="34" rx="10" fill="#fff3ce" stroke="none"/>
+<use href="#chat" x="967" y="266" width="24" height="24" fill="none" stroke="#c38a15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1006" y="283" font-size="23" font-weight="750" fill="#132037" text-anchor="start" data-max-width="208">ChatAgent</text>
+<text x="967" y="309" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Hội thoại • đọc ảnh tin nhắn</text>
+<text x="967" y="330" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Tra chỉ báo • tìm nguồn công khai</text>
+<text x="967" y="351" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Vòng gọi tool có giới hạn</text>
+</g>
+<g data-card="InvestigationAgent" data-x="1242" data-y="248" data-width="276" data-height="120">
+<rect x="1242" y="248" width="276" height="120" rx="13" fill="#ffffff" stroke="#c38a15" stroke-width="1.35"/>
+<rect x="1254" y="261" width="34" height="34" rx="10" fill="#fff3ce" stroke="none"/>
+<use href="#search" x="1259" y="266" width="24" height="24" fill="none" stroke="#c38a15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1298" y="283" font-size="20.5" font-weight="750" fill="#132037" text-anchor="start" data-max-width="208">InvestigationAgent</text>
+<text x="1259" y="309" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Luật → đầu mối → truy graph</text>
+<text x="1259" y="330" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">LangGraph • ≤12 tool mỗi lượt</text>
+<text x="1259" y="351" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Từng hồ sơ • ≤3 lượt đánh giá</text>
+</g>
+<g data-card="AIService" data-x="950" data-y="382" data-width="276" data-height="100">
+<rect x="950" y="382" width="276" height="100" rx="13" fill="#ffffff" stroke="#c38a15" stroke-width="1.35"/>
+<rect x="962" y="395" width="34" height="34" rx="10" fill="#fff3ce" stroke="none"/>
+<use href="#shield" x="967" y="400" width="24" height="24" fill="none" stroke="#c38a15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1006" y="417" font-size="23" font-weight="750" fill="#132037" text-anchor="start" data-max-width="208">AIService</text>
+<text x="967" y="443" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Lá chắn • đánh giá giao dịch</text>
+<text x="967" y="464" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Sàng lọc cụm • đối chiếu thực thể</text>
+</g>
+<g data-card="PipelineService" data-x="1242" data-y="382" data-width="276" data-height="100">
+<rect x="1242" y="382" width="276" height="100" rx="13" fill="#ffffff" stroke="#c38a15" stroke-width="1.35"/>
+<rect x="1254" y="395" width="34" height="34" rx="10" fill="#fff3ce" stroke="none"/>
+<use href="#activity" x="1259" y="400" width="24" height="24" fill="none" stroke="#c38a15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1298" y="417" font-size="22" font-weight="750" fill="#132037" text-anchor="start" data-max-width="208">PipelineService</text>
+<text x="1259" y="443" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Snapshot → graph → phân tích</text>
+<text x="1259" y="464" font-size="14.9" font-weight="450" fill="#334155" text-anchor="start" data-max-width="242">Xử lý theo lô có giới hạn</text>
+</g>
+<g data-card="Tool bằng chứng &amp; kiểm chứng" data-x="950" data-y="496" data-width="568" data-height="103">
+<rect x="950" y="496" width="568" height="103" rx="13" fill="#ffffff" stroke="#c38a15" stroke-width="1.35"/>
+<rect x="962" y="509" width="34" height="34" rx="10" fill="#fff3ce" stroke="none"/>
+<use href="#file" x="967" y="514" width="24" height="24" fill="none" stroke="#c38a15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1006" y="531" font-size="22" font-weight="750" fill="#132037" text-anchor="start" data-max-width="500">Tool bằng chứng &amp; kiểm chứng</text>
+<text x="967" y="557" font-size="15.3" font-weight="450" fill="#334155" text-anchor="start" data-max-width="534">Hồ sơ • quan hệ • dòng tiền • tin báo • nguồn</text>
+<text x="967" y="578" font-size="15.3" font-weight="450" fill="#334155" text-anchor="start" data-max-width="534">record_id • cutoff • scope • bộ nhớ khử trùng lặp</text>
+</g>
+<g data-card="AgentManager → DefaultAgent" data-x="950" data-y="613" data-width="568" data-height="72">
+<rect x="950" y="613" width="568" height="72" rx="13" fill="#ffffff" stroke="#c38a15" stroke-width="1.35"/>
+<rect x="962" y="626" width="34" height="34" rx="10" fill="#fff3ce" stroke="none"/>
+<use href="#sparkles" x="967" y="631" width="24" height="24" fill="none" stroke="#c38a15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1006" y="648" font-size="21" font-weight="750" fill="#132037" text-anchor="start" data-max-width="500">AgentManager → DefaultAgent</text>
+<text x="967" y="674" font-size="14.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="534">API trợ lý chung; ChatAgent và InvestigationAgent khởi tạo riêng</text>
+</g>
+<rect x="950" y="699" width="568" height="53" rx="12" fill="#fff7df" stroke="#dbb44e" stroke-width="1.3"/>
+<use href="#shield" x="966" y="709" width="32" height="32" fill="none" stroke="#c38a15" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1009" y="720" font-size="18.7" font-weight="750" fill="#705016" text-anchor="start" data-max-width="493">Đề xuất AI chưa được xác minh</text>
+<text x="1009" y="742" font-size="14.5" font-weight="500" fill="#705016" text-anchor="start" data-max-width="493">Nhân viên duyệt • review theo phiên bản • bảo vệ nạn nhân</text>
+<g data-card="DeepSeek API" data-x="1608" data-y="180" data-width="268" data-height="116">
+<rect x="1608" y="180" width="268" height="116" rx="13" fill="#ffffff" stroke="#8250d6" stroke-width="1.35"/>
+<rect x="1620" y="193" width="34" height="34" rx="10" fill="#f0e6ff" stroke="none"/>
+<use href="#sparkles" x="1625" y="198" width="24" height="24" fill="none" stroke="#8250d6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1664" y="215" font-size="23" font-weight="750" fill="#132037" text-anchor="start" data-max-width="200">DeepSeek API</text>
+<text x="1625" y="241" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">Mặc định: deepseek-flash</text>
+<text x="1625" y="262" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">HTTPS / httpx • tool calling</text>
+<text x="1625" y="283" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">Tool có schema • kiểm tra đầu ra</text>
+</g>
+<g data-card="Ảnh &amp; nguồn web" data-x="1608" data-y="312" data-width="268" data-height="111">
+<rect x="1608" y="312" width="268" height="111" rx="13" fill="#ffffff" stroke="#8250d6" stroke-width="1.35"/>
+<rect x="1620" y="325" width="34" height="34" rx="10" fill="#f0e6ff" stroke="none"/>
+<use href="#search" x="1625" y="330" width="24" height="24" fill="none" stroke="#8250d6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1664" y="347" font-size="21" font-weight="750" fill="#132037" text-anchor="start" data-max-width="200">Ảnh &amp; nguồn web</text>
+<text x="1625" y="373" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">Theo model &amp; cấu hình chat</text>
+<text x="1625" y="394" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">Đọc chữ từ ảnh tin nhắn</text>
+<text x="1625" y="415" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">Tra cứu web có trích dẫn</text>
+</g>
+<g data-card="Dữ liệu đầu vào" data-x="1608" data-y="439" data-width="268" data-height="132">
+<rect x="1608" y="439" width="268" height="132" rx="13" fill="#ffffff" stroke="#8250d6" stroke-width="1.35"/>
+<rect x="1620" y="452" width="34" height="34" rx="10" fill="#f0e6ff" stroke="none"/>
+<use href="#file" x="1625" y="457" width="24" height="24" fill="none" stroke="#8250d6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1664" y="474" font-size="21" font-weight="750" fill="#132037" text-anchor="start" data-max-width="200">Dữ liệu đầu vào</text>
+<text x="1625" y="500" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">CSV mô phỏng &amp; app ví</text>
+<text x="1625" y="521" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">Hồ sơ • eKYC • giao dịch</text>
+<text x="1625" y="542" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">Tin báo • lịch trả • trả nợ</text>
+<text x="1625" y="563" font-size="15.2" font-weight="450" fill="#334155" text-anchor="start" data-max-width="234">Luồng sự kiện có timestamp</text>
+</g>
+<rect x="1608" y="587" width="268" height="103" rx="12" fill="#f6f0ff" stroke="#b18de7" stroke-width="1.3" stroke-dasharray="4 3"/>
+<use href="#shield" x="1623" y="602" width="24" height="24" fill="none" stroke="#8250d6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1658" y="622" font-size="19" font-weight="750" fill="#67409f" text-anchor="start" data-max-width="202">Phạm vi hiện tại</text>
+<text x="1624" y="649" font-size="14.8" font-weight="450" fill="#67409f" text-anchor="start" data-max-width="236">SIMO là danh sách mô phỏng.</text>
+<text x="1624" y="672" font-size="14.8" font-weight="450" fill="#67409f" text-anchor="start" data-max-width="236">Chưa nối ví / ngân hàng thật.</text>
+<text x="1742" y="726" font-size="14.2" font-weight="600" fill="#67409f" text-anchor="middle" data-max-width="264">Chỉ DeepSeek là API model ngoài app</text>
+<text x="1742" y="748" font-size="13.4" font-weight="450" fill="#80669f" text-anchor="middle" data-max-width="264">Model dùng theo cấu hình môi trường</text>
+<path d="M338 226 H396" fill="none" stroke="#263444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+<rect x="322.0" y="194" width="90" height="25" rx="9" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="367" y="211.5" font-size="13.5" font-weight="650" fill="#273449" text-anchor="middle" data-max-width="76">REST API</text>
+<path d="M876 220 H934" fill="none" stroke="#263444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+<rect x="866.0" y="189" width="78" height="25" rx="9" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="905" y="206.5" font-size="13.5" font-weight="650" fill="#273449" text-anchor="middle" data-max-width="64">Python</text>
+<text x="905" y="256" font-size="11.8" font-weight="600" fill="#667085" text-anchor="middle" data-max-width="56">nội bộ</text>
+<path d="M934 687 H876" fill="none" stroke="#263444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+<rect x="864.0" y="654" width="82" height="25" rx="9" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="905" y="671.5" font-size="13.5" font-weight="650" fill="#273449" text-anchor="middle" data-max-width="68">Đề xuất</text>
+<path d="M1534 223 H1592" fill="none" stroke="#263444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+<rect x="1525.0" y="191" width="76" height="25" rx="9" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="1563" y="208.5" font-size="13.5" font-weight="650" fill="#273449" text-anchor="middle" data-max-width="62">HTTPS</text>
+<rect x="28" y="801" width="1864" height="196" rx="19" fill="url(#green)" stroke="#438e49" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="48" y="833" font-size="22" font-weight="800" fill="#173d25" text-anchor="start" data-max-width="490">05 / DỮ LIỆU &amp; VẬN HÀNH</text>
+<g data-card="PostgreSQL 16" data-x="48" data-y="850" data-width="450" data-height="127">
+<rect x="48" y="850" width="450" height="127" rx="13" fill="#ffffff" stroke="#438e49" stroke-width="1.35"/>
+<rect x="60" y="863" width="34" height="34" rx="10" fill="#e8f5e7" stroke="none"/>
+<use href="#database" x="65" y="868" width="24" height="24" fill="none" stroke="#438e49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="104" y="885" font-size="24" font-weight="750" fill="#132037" text-anchor="start" data-max-width="382">PostgreSQL 16</text>
+<text x="65" y="911" font-size="16" font-weight="450" fill="#334155" text-anchor="start" data-max-width="416">public: nghiệp vụ • graph: bằng chứng</text>
+<text x="65" y="932" font-size="16" font-weight="450" fill="#334155" text-anchor="start" data-max-width="416">ai_cache: tùy chọn • psycopg 3</text>
+<text x="65" y="953" font-size="16" font-weight="450" fill="#334155" text-anchor="start" data-max-width="416">Outbox ai_events • volume pgdata</text>
+</g>
+<g data-card="Graph &amp; bộ nhớ" data-x="516" data-y="850" data-width="310" data-height="127">
+<rect x="516" y="850" width="310" height="127" rx="13" fill="#ffffff" stroke="#438e49" stroke-width="1.35"/>
+<rect x="528" y="863" width="34" height="34" rx="10" fill="#e8f5e7" stroke="none"/>
+<use href="#network" x="533" y="868" width="24" height="24" fill="none" stroke="#438e49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="572" y="885" font-size="21" font-weight="750" fill="#132037" text-anchor="start" data-max-width="242">Graph &amp; bộ nhớ</text>
+<text x="533" y="911" font-size="15" font-weight="450" fill="#334155" text-anchor="start" data-max-width="276">Union-Find: engine nối cụm</text>
+<text x="533" y="932" font-size="15" font-weight="450" fill="#334155" text-anchor="start" data-max-width="276">NetworkX: graph con có giới hạn</text>
+<text x="533" y="953" font-size="15" font-weight="450" fill="#334155" text-anchor="start" data-max-width="276">Dữ liệu nguồn ở PostgreSQL</text>
+</g>
+<g data-card="Artifact theo lô" data-x="844" data-y="850" data-width="310" data-height="127">
+<rect x="844" y="850" width="310" height="127" rx="13" fill="#ffffff" stroke="#438e49" stroke-width="1.35"/>
+<rect x="856" y="863" width="34" height="34" rx="10" fill="#e8f5e7" stroke="none"/>
+<use href="#file" x="861" y="868" width="24" height="24" fill="none" stroke="#438e49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="900" y="885" font-size="21" font-weight="750" fill="#132037" text-anchor="start" data-max-width="242">Artifact theo lô</text>
+<text x="861" y="911" font-size="15.3" font-weight="450" fill="#334155" text-anchor="start" data-max-width="276">JSON / trace trên filesystem</text>
+<text x="861" y="932" font-size="15.3" font-weight="450" fill="#334155" text-anchor="start" data-max-width="276">PipelineService khi được chạy</text>
+<text x="861" y="953" font-size="15.3" font-weight="450" fill="#334155" text-anchor="start" data-max-width="276">Cache AI tùy chọn</text>
+</g>
+<g data-card="Docker Compose" data-x="1172" data-y="850" data-width="326" data-height="127">
+<rect x="1172" y="850" width="326" height="127" rx="13" fill="#ffffff" stroke="#438e49" stroke-width="1.35"/>
+<rect x="1184" y="863" width="34" height="34" rx="10" fill="#e8f5e7" stroke="none"/>
+<use href="#grid" x="1189" y="868" width="24" height="24" fill="none" stroke="#438e49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1228" y="885" font-size="22" font-weight="750" fill="#132037" text-anchor="start" data-max-width="258">Docker Compose</text>
+<text x="1189" y="911" font-size="15" font-weight="450" fill="#334155" text-anchor="start" data-max-width="292">app + PostgreSQL • uv / uv.lock</text>
+<text x="1189" y="932" font-size="15" font-weight="450" fill="#334155" text-anchor="start" data-max-width="292">App :4420 • DB nội bộ :5432</text>
+<text x="1189" y="953" font-size="15" font-weight="450" fill="#334155" text-anchor="start" data-max-width="292">DB local :5433 • user non-root</text>
+</g>
+<g data-card="Theo dõi AI • chỉ đọc" data-x="1516" data-y="850" data-width="358" data-height="127">
+<rect x="1516" y="850" width="358" height="127" rx="13" fill="#ffffff" stroke="#438e49" stroke-width="1.35"/>
+<rect x="1528" y="863" width="34" height="34" rx="10" fill="#e8f5e7" stroke="none"/>
+<use href="#activity" x="1533" y="868" width="24" height="24" fill="none" stroke="#438e49" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1572" y="885" font-size="21.5" font-weight="750" fill="#132037" text-anchor="start" data-max-width="290">Theo dõi AI • chỉ đọc</text>
+<text x="1533" y="911" font-size="15.1" font-weight="450" fill="#334155" text-anchor="start" data-max-width="324">Token • cache • retry • lỗi theo trace</text>
+<text x="1533" y="932" font-size="15.1" font-weight="450" fill="#334155" text-anchor="start" data-max-width="324">JSONL xoay vòng • volume ai_usage</text>
+<text x="1533" y="953" font-size="15.1" font-weight="450" fill="#334155" text-anchor="start" data-max-width="324">/health • /ready • log JSON</text>
+</g>
+<path d="M636 770 V786 H472 V850" fill="none" stroke="#263444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+<path d="M1168 770 V786 H472 V850" fill="none" stroke="#263444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrowhead)"/>
+<rect x="567.5" y="774" width="137" height="25" rx="9" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="636" y="791.5" font-size="13.5" font-weight="650" fill="#273449" text-anchor="middle" data-max-width="123">SQL / psycopg</text>
+<rect x="992.5" y="774" width="235" height="25" rx="9" fill="#ffffff" stroke="#667085" stroke-width="1"/>
+<text x="1110" y="791.5" font-size="13.5" font-weight="650" fill="#273449" text-anchor="middle" data-max-width="221">Bằng chứng / graph / lịch sử</text>
+<rect x="28" y="1014" width="1864" height="42" rx="13" fill="#f0ecfb" stroke="#8a65c2" stroke-width="1.4"/>
+<text x="960" y="1042" font-size="19" font-weight="700" fill="#49346c" text-anchor="middle" data-max-width="1818">Tin báo / giao dịch → Luật tìm đầu mối → Graph nối quan hệ → AI đề xuất → Nhân viên xác minh → Cập nhật kho chỉ báo</text>
+</g></svg>

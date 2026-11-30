@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="web/assets/brand/thien-la-logo-cf4276e4a5.png" alt="Logo Thiên La" width="112" height="112">
+</p>
+
 # Momo_Tech — Thiên La
 
 **Trợ lý AI truy vết đường dây gian lận và lừa đảo tín dụng** cho đội rủi ro của các công ty cho vay qua ví điện tử.
@@ -5,6 +9,19 @@
 > “Một người bị lừa báo tin, cả đường dây lộ diện.”
 
 Chủ đề dự thi: **Chống lừa đảo** (chính) · An ninh mạng · Trợ lý AI.
+
+## Kiến trúc hệ thống hiện tại
+
+[![Sơ đồ kiến trúc Thiên La: giao diện, FastAPI, luật và graph, các luồng AI, DeepSeek, PostgreSQL và theo dõi vận hành](docs/images/thien-la-kien-truc.png)](docs/images/thien-la-kien-truc.png)
+
+**Luồng chính:** Tin báo / giao dịch → Luật tìm đầu mối → Graph nối bằng chứng → AI phân tích, đề xuất → Nhân viên xác minh.
+
+Backend, các luồng AI và realtime worker chạy trong **cùng một ứng dụng Python 3.12 / FastAPI**, dùng PostgreSQL;
+DeepSeek là API model bên ngoài. Giao diện dùng HTML, CSS, JavaScript và Cytoscape.js.
+Phần theo dõi token, cache, retry và lỗi chỉ đọc metadata; Docker lưu JSONL trên volume `ai_usage`.
+
+Sơ đồ đối chiếu với source `45cd37a`, gồm phần theo dõi AI vừa bổ sung. Dữ liệu mô phỏng và SIMO trong dự án
+chưa kết nối ví / ngân hàng thật. [Xem sơ đồ SVG](docs/images/thien-la-kien-truc.svg).
 
 ## Tài liệu
 
@@ -23,7 +40,7 @@ Chủ đề dự thi: **Chống lừa đảo** (chính) · An ninh mạng · Tr�
 ## Chạy
 
 Hạ tầng: **PostgreSQL 16 trong Docker** + web app FastAPI. Cấu hình ở `.env` (chép từ `.env.example`, **không commit**).
-Mọi dữ liệu nằm trong Postgres: schema `public` (nghiệp vụ, cảnh báo, app khách), `graph` (đồ thị bằng chứng), `ai_cache`
+Dữ liệu nghiệp vụ, đồ thị và cache AI nằm trong Postgres: schema `public` (nghiệp vụ, cảnh báo, app khách), `graph` (đồ thị bằng chứng), `ai_cache`
 (bộ nhớ đệm AI). Lớp [app/db/](app/db/) ánh xạ tên "database" kiểu cũ (`thienla.db`, `data/graph.db`) sang schema.
 
 ```bash
@@ -49,8 +66,9 @@ Nâng cấp DB đang có dữ liệu thì **không** chạy build: server tự �
 | http://localhost:4420/flows/ | Luồng trình chiếu (Feature Flow) |
 | http://localhost:4420/docs | Swagger (tắt khi đặt mật khẩu) |
 
-**AI:** có `LLM_API_KEY` → Lá chắn, kiểm tra chuyển tiền, chatbot và Thám tử gọi **DeepSeek** (Agent kế thừa `BaseAgent`, tối đa
-12 tool call, kiểm chứng nguồn). Chưa có key → Lá chắn, kiểm tra chuyển tiền và điều tra cảnh báo tự rơi về **bản luật** ([app/backend/mock_ai/](app/backend/mock_ai/)),
+**AI:** có `LLM_API_KEY` → Lá chắn, kiểm tra chuyển tiền, chatbot và Thám tử gọi **DeepSeek**.
+Agent điều tra kế thừa `BaseAgent`, tối đa 12 tool call mỗi lượt, tối đa 3 lượt khi đánh giá từng hồ sơ; kiểm chứng nguồn.
+Chưa có key → Lá chắn, kiểm tra chuyển tiền và điều tra cảnh báo tự rơi về **bản luật** ([app/backend/mock_ai/](app/backend/mock_ai/)),
 ghi rõ `mode` trên giao diện — demo vẫn chạy được. `build.py` luôn dựng cảnh báo và kết luận mẫu bằng luật (không gọi LLM);
 bấm **Điều tra** để chạy model đã cấu hình và thay kết luận mẫu. Chi tiết: [docs/backend_integration.md](docs/backend_integration.md).
 
