@@ -82,7 +82,7 @@
 
   <section id="chuyentien">
     <h2>5. Chuyển tiền (đội rủi ro xem lại giao dịch)</h2>
-    <p>Chọn giao dịch mẫu → xem quyết định <b>cho qua / cảnh báo / tạm giữ</b> với ngữ cảnh: vừa giải ngân bao lâu, người nhận có trong danh bạ, đã từng chuyển, SIMO, số tin báo, thuộc đường dây đã điều tra. Người nhận được xác định theo <b>loại + ngân hàng + số</b> — cùng số ở ACB và VCB là 2 người khác nhau.</p>
+    <p>Chọn giao dịch mẫu → xem quyết định <b>cho qua / cảnh báo / rủi ro cao</b> với ngữ cảnh: vừa giải ngân bao lâu, người nhận có trong danh bạ, đã từng chuyển, SIMO, số tin báo, thuộc đường dây đã điều tra. Người nhận được xác định theo <b>loại + ngân hàng + số</b> — cùng số ở ACB và VCB là 2 người khác nhau.</p>
   </section>
 
   <section id="luoi">
@@ -126,7 +126,7 @@
       <li>Đăng nhập: chế độ demo bấm 1 khách dùng thử (tự điền SĐT + PIN); không bật demo thì nhập SĐT + PIN được cấp.</li>
       <li><b>Hộp tin</b>: tin chính thức FinVay và tin lạ; mở tin → <b>Báo lừa đảo</b> (AI phân tích, tin chính thức đã xác thực không bị báo nhầm). Báo 2 lần cùng tin vẫn chỉ 1 báo tin.</li>
       <li><b>Vay nhanh</b> → tiền về ví. <b>Chuyển tiền</b>: chọn ngân hàng/ví, <b>Kiểm tra người nhận</b> trước (nhãn: đường dây đang điều tra, SIMO, số tin báo, đã xác minh), rồi chuyển.</li>
-      <li>Kết quả: <b>Chuyển thành công</b> / <b>Khoan đã!</b> (cảnh báo — trả lời "có ai đang hướng dẫn bạn chuyển không?": <i>Có</i> → tạm giữ; <i>Không, tôi tự chuyển</i> → thực hiện) / <b>Tạm giữ</b> (tiền chưa rời ví, đội rủi ro nhận cảnh báo <code>LV…</code>). Kèm điểm rủi ro 0–100, thời gian xử lý, chế độ (DeepSeek / luật / đường nhanh).</li>
+      <li>Kết quả: <b>Chuyển thành công</b> / <b>Khoan đã!</b> (cảnh báo — trả lời "có ai đang hướng dẫn bạn chuyển không?": <i>Có</i> → nâng lên <b>rủi ro cao</b>, khuyên huỷ nhưng khách vẫn tự quyết; <i>Không, tôi tự chuyển</i> → thực hiện) / <b>Rủi ro cao</b> (khuyên huỷ; khách vẫn chuyển thì giao dịch được đánh dấu và đội rủi ro nhận cảnh báo <code>LV…</code> — Thiên La là trợ lý, không tự giữ tiền). Kèm điểm rủi ro 0–100, thời gian xử lý, chế độ (DeepSeek / luật / đường nhanh).</li>
       <li>Bấm nút nhiều lần hoặc mạng chập rồi bấm lại: <b>không bị trừ tiền 2 lần</b>. Xác nhận sau cảnh báo chỉ áp dụng đúng nội dung đã cảnh báo (đổi số tiền/người nhận → kiểm tra lại), hết hạn sau 15 phút.</li>
       <li><b>Lịch sử</b>: các giao dịch, 30 dòng mỗi lần, <b>Xem thêm</b>.</li>
     </ol>
@@ -140,7 +140,7 @@
   <section id="kichban">
     <h2>12. Kịch bản demo đầu-cuối (5 phút)</h2>
     <ol>
-      <li>App khách: đăng nhập khách ① → mở tin lạ trong hộp tin → <b>Vay nhanh</b> → chuyển đúng số tài khoản trong tin → <b>tạm giữ</b> kèm lý do → <b>Báo lừa đảo</b>.</li>
+      <li>App khách: đăng nhập khách ① → mở tin lạ trong hộp tin → <b>Vay nhanh</b> → chuyển đúng số tài khoản trong tin → <b>cảnh báo rủi ro cao</b> kèm lý do → <b>Báo lừa đảo</b>.</li>
       <li>Màn đội rủi ro: cảnh báo <code>LV…</code> mới trên hàng đợi → mở → <b>Điều tra</b> → xem từng bước và kết luận (tải lại trang giữa chừng vẫn nối đúng phiên).</li>
       <li><b>Nhân viên xác minh</b> → đăng nhập <code>duyet</code> → ghi xác minh cho phiên bản vừa chạy → đặt trạng thái <i>Đang xử lý</i>, phân công.</li>
       <li><b>Kho chỉ báo</b>: tìm số tài khoản vừa bị báo → <b>Đã xác minh</b>. Quay lại app khách (khách ②), <b>Kiểm tra người nhận</b> số đó → thấy nhãn đã xác minh.</li>

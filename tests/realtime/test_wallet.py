@@ -96,7 +96,12 @@ class WalletTests(RealtimeFixture):
                     },
                 )
                 self.assertEqual(response.status_code, 200, response.text)
-                self.assertEqual(response.json()["status"], "held")
+                warned = response.json()   # trợ lý: rủi ro cao → chỉ khuyến nghị, CHƯA chuyển, khách tự quyết
+                self.assertEqual((warned["decision"], warned.get("needs_confirm"), warned.get("status")), ("hold", True, None))
+                response = client.post("/api/khach/transfer", json={
+                    "to_type": "bank", "to_id": "012345678912", "to_bank": "ACB", "to_name": "Someone else",
+                    "amount": 500000, "note": "", "coached": True, "confirm": True, "intent_id": warned["intent_id"]})
+                self.assertEqual((response.json()["status"], response.json()["flagged"]), ("done", True))
                 application.state.realtime_service.client = self.client
                 for _ in range(2):
                     client.post("/api/ai/realtime/process")
@@ -149,6 +154,8 @@ class IdempotencyTests(RealtimeFixture):
         client.post("/api/khach/loan", json={"amount": 2000000})
         body = {"to_type": "bank", "to_id": "012345678912", "to_bank": "ACB", "to_name": "Someone else",
                 "amount": 500000, "note": "", "coached": True}
+        intent = client.post("/api/khach/transfer", json=body).json()["intent_id"]   # cảnh báo trước, khách xác nhận sau
+        body = {**body, "confirm": True, "intent_id": intent}
         before = self.count("khach_transfers"), self.count("ai_events")
         first = client.post("/api/khach/transfer", json=body, headers={"Idempotency-Key": "tx-1"})
         again = client.post("/api/khach/transfer", json=body, headers={"Idempotency-Key": "tx-1"})

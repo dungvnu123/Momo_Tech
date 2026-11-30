@@ -171,7 +171,7 @@ class Engine:
                     "cid": None,
                     "app_ids": [x],
                     "transfer_id": t["transfer_id"],
-                    "title": f"Tạm giữ giao dịch {amt:,} đ của {x} — {(chk['reasons'][0] if chk['reasons'] else '')}".replace(
+                    "title": f"Đánh dấu rủi ro cao: giao dịch {amt:,} đ của {x} — {(chk['reasons'][0] if chk['reasons'] else '')}".replace(
                         ",", "."
                     ),
                     "severity": "khan",

@@ -5,7 +5,7 @@ def realtime():
     f = Flow("thienla-realtime", "Bộ máy realtime: từ 1 sự kiện tới 1 cảnh báo")
     f.group, f.look = (GROUP, "iso")
     f.meta(
-        subtitle="app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ rủi ro cao).",
+        subtitle="app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch rủi ro cao, 18 hồ sơ đơn lẻ rủi ro cao).",
         duration="kỹ thuật",
         level="Chi tiết",
         learn=[
@@ -28,9 +28,9 @@ def realtime():
         step=3,
         icon="lock",
         badge="< 1 giây",
-        explain="Ngữ cảnh khoản vay vừa giải ngân + người nhận (danh bạ, lịch sử, SIMO, số tin báo ĐÃ có tới giờ) → cho phép / cảnh báo / tạm giữ.",
+        explain="Ngữ cảnh khoản vay vừa giải ngân + người nhận (danh bạ, lịch sử, SIMO, số tin báo ĐÃ có tới giờ) → cho phép / cảnh báo / rủi ro cao.",
     )
-    hold = f.decision("Tạm giữ?", step=4)
+    hold = f.decision("Rủi ro cao?", step=4)
     al1 = f.process(
         "Cảnh báo giao dịch",
         step=5,

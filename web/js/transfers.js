@@ -1,4 +1,4 @@
-const DECISION = { hold: ["Tạm giữ giao dịch", "Chờ khách xác nhận / đội rủi ro xem"], warn: ["Cảnh báo trước khi chuyển", "Khách vẫn tự quyết"], allow: ["Cho phép", "Không làm phiền khách"] };
+const DECISION = { hold: ["Rủi ro cao — đánh dấu", "Khuyên khách huỷ; khách vẫn tự quyết, đội rủi ro nhận cảnh báo"], warn: ["Cảnh báo trước khi chuyển", "Khách vẫn tự quyết"], allow: ["Cho phép", "Không làm phiền khách"] };
 async function transfer() {
   const items = await api("transfer/samples");
   $("#transfer-list").innerHTML = items.map((t, i) => `<button class="item" data-i="${i}">

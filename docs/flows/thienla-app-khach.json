@@ -1,6 +1,6 @@
 {
   "id": "thienla-app-khach",
-  "title": "App ví khách: tin lừa → vay → chuyển → tạm giữ → đội rủi ro",
+  "title": "App ví khách: tin lừa → vay → chuyển → cảnh báo rủi ro cao → đội rủi ro",
   "kind": "flow",
   "look": "iso",
   "visibility": "private",
@@ -12,7 +12,7 @@
   "learn": [
     "Chặn ở lúc tiền rời ví — trước khi mất tiền",
     "Tin chính thức (kênh đã xác thực) không bị báo nhầm",
-    "Tạm giữ / báo lừa đều thành cảnh báo cho đội rủi ro ngay"
+    "Giao dịch rủi ro cao / báo lừa đều thành cảnh báo cho đội rủi ro ngay"
   ],
   "notes": [],
   "nodes": [
@@ -123,15 +123,15 @@
     {
       "id": "p9",
       "type": "process",
-      "label": "Tạm giữ",
-      "explain": "Tài khoản bị báo/SIMO, trả 'nợ' vào TK cá nhân, hoặc vay xong chuyển hết cho người lạ chưa quen + dấu hiệu khác.",
+      "label": "Rủi ro cao",
+      "explain": "Tài khoản bị báo/SIMO, trả 'nợ' vào TK cá nhân, hoặc vay xong chuyển hết cho người lạ chưa quen + dấu hiệu khác → cảnh báo mạnh, khuyên huỷ; khách vẫn chuyển thì giao dịch được đánh dấu. Thiên La là trợ lý, không tự giữ tiền.",
       "step": 6,
       "color": "#f4b47e",
       "x": null,
       "y": null,
       "notes": [],
       "icon": "lock",
-      "badge": "tiền chưa rời ví"
+      "badge": "khuyên huỷ, khách quyết"
     },
     {
       "id": "p10",
@@ -289,7 +289,7 @@
     {
       "n": 6,
       "title": "3 kết quả",
-      "body": "Đã chạy thử: 5 ca lừa → tạm giữ, ca người thân nhờ gấp → cảnh báo, chuyển cho người thân quen → cho phép.",
+      "body": "Đã chạy thử: 5 ca lừa → cảnh báo rủi ro cao (khách tự quyết), ca người thân nhờ gấp → cảnh báo, chuyển cho người thân quen → cho phép.",
       "note": "",
       "note_type": "info",
       "badge": ""
@@ -305,7 +305,7 @@
     {
       "n": 8,
       "title": "Đội rủi ro",
-      "body": "Cảnh báo có mã LV…, mức Khẩn với giao dịch tạm giữ.",
+      "body": "Cảnh báo có mã LV…, mức Khẩn với giao dịch rủi ro cao.",
       "note": "",
       "note_type": "info",
       "badge": ""

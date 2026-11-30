@@ -95,7 +95,7 @@ class TransferScenarios:
         self.stats["transfers"] += 1
         self.stats[f"dec_{dec}"] += 1
         self.stats[f"kind_{kind}"] += 1
-        if kind in ("coached", "collect") and dec == "hold":
+        if kind in ("coached", "collect") and dec in ("hold", "cancelled"):   # đánh dấu rủi ro cao hoặc khách huỷ sau cảnh báo
             self.stats["scam_blocked"] += 1
         if kind in ("coached", "collect"):
             self.stats["scam_total"] += 1

@@ -9,11 +9,11 @@ Xem trình chiếu: mở `/flows/`, chọn nhóm **Thiên La**, bấm ▶ Trình
 | 2 | [Ca thật: dụ vay rồi chuyển tiền giải ngân](#thienla-ca-du-vay) | Ca demo | 2 phút | Kịch bản Công an An Giang cảnh báo 09/11/2026 — và chỗ Thiên La chen vào. |
 | 3 | [Agent Thám tử điều tra 1 cụm](#thienla-agent-dieu-tra) | Chi tiết | kỹ thuật | Vòng lặp tool use có giới hạn: thử vô hại trước, bằng chứng phải trỏ tới bước thật. |
 | 4 | [Vòng đời 1 hồ sơ vay — mỗi bước là 1 bảng có mốc thời gian](#thienla-vong-doi-ho-so) | Nền tảng | dữ liệu | Nộp → eKYC → duyệt → giải ngân → chuyển tiền → đến hạn → trả hoặc quá hạn. Quá hạn tính TẠI từng thời điểm. |
-| 5 | [Bộ máy realtime: từ 1 sự kiện tới 1 cảnh báo](#thienla-realtime) | Chi tiết | kỹ thuật | app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ rủi ro cao). |
+| 5 | [Bộ máy realtime: từ 1 sự kiện tới 1 cảnh báo](#thienla-realtime) | Chi tiết | kỹ thuật | app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch rủi ro cao, 18 hồ sơ đơn lẻ rủi ro cao). |
 | 6 | [Đội rủi ro dùng hàng đợi điều tra](#thienla-hang-doi) | Hướng dẫn | 2 phút | Từ 213 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động. |
 | 7 | [Backend → Full Agent → Kết quả](#thienla-backend-agent-pipeline) | Pipeline thực tế | 5 phút | Theo code đang chạy: snapshot cảnh báo → DeepSeek + tool → kiểm chứng → lưu case → SSE về giao diện. |
 | 8 | [Pipeline AI theo lô: backend → graph → Agent](#thienla-ai-batch-pipeline) | Chạy thử AI | 4 phút | Luồng thử nghiệm trên snapshot riêng; giữ nguyên dữ liệu đang phục vụ giao diện. |
-| 9 | [App ví khách: tin lừa → vay → chuyển → tạm giữ → đội rủi ro](#thienla-app-khach) | Ca demo | 3 phút | Kịch bản đầu-cuối trên /vi/ — mọi lần chuyển đi qua đúng 1 bộ kiểm tra với ngữ cảnh thật tại lúc chuyển. |
+| 9 | [App ví khách: tin lừa → vay → chuyển → cảnh báo rủi ro cao → đội rủi ro](#thienla-app-khach) | Ca demo | 3 phút | Kịch bản đầu-cuối trên /vi/ — mọi lần chuyển đi qua đúng 1 bộ kiểm tra với ngữ cảnh thật tại lúc chuyển. |
 | 10 | [Bộ mô phỏng hoạt động trực tiếp](#thienla-mo-phong) | Chi tiết | kỹ thuật | app/backend/simulation/ — tự sinh khoản vay + chuyển tiền ngẫu nhiên để hệ thống 'đang sống' khi demo. |
 | 11 | [Hạ tầng và bảo mật: một yêu cầu đi qua những lớp nào](#thienla-ha-tang) | Chi tiết | kỹ thuật | Docker Compose: PostgreSQL 16 + web app FastAPI (user không phải root). Bí mật chỉ nằm trong .env. |
 | 12 | [App khách → sự kiện → graph → Agent](#thienla-ai-realtime) | AI trực tiếp | 3 phút | Luồng PostgreSQL trực tiếp; giữ nguồn, thời điểm và trạng thái chưa xác minh. |
@@ -104,7 +104,7 @@ Nộp → eKYC → duyệt → giải ngân → chuyển tiền → đến hạn
 
 `thienla-realtime` · Chi tiết · kỹ thuật
 
-app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ rủi ro cao).
+app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch rủi ro cao, 18 hồ sơ đơn lẻ rủi ro cao).
 
 **Điểm chính:** Chỉ cập nhật cụm bị chạm tới — không tính lại từ đầu · Không nhìn trước tương lai: mọi quyết định chỉ dùng dữ liệu đã xảy ra · AI chỉ được gọi khi cụm vượt ngưỡng — giữ chi phí và tốc độ
 
@@ -184,22 +184,22 @@ Luồng thử nghiệm trên snapshot riêng; giữ nguyên dữ liệu đang ph
 9. **Đọc giới hạn của kết quả** — Completed là hoàn thành lượt thử trong giới hạn. Partial có thể do tin lỗi hoặc cụm chưa chạy; failed là stage lỗi. Kết quả inconclusive phải được tính vào đánh giá, không sửa nhãn để làm đẹp số liệu. Đề xuất chỉ phục vụ người kiểm tra.
 
 <a id="thienla-app-khach"></a>
-## App ví khách: tin lừa → vay → chuyển → tạm giữ → đội rủi ro
+## App ví khách: tin lừa → vay → chuyển → cảnh báo rủi ro cao → đội rủi ro
 
 `thienla-app-khach` · Ca demo · 3 phút
 
 Kịch bản đầu-cuối trên /vi/ — mọi lần chuyển đi qua đúng 1 bộ kiểm tra với ngữ cảnh thật tại lúc chuyển.
 
-**Điểm chính:** Chặn ở lúc tiền rời ví — trước khi mất tiền · Tin chính thức (kênh đã xác thực) không bị báo nhầm · Tạm giữ / báo lừa đều thành cảnh báo cho đội rủi ro ngay
+**Điểm chính:** Chặn ở lúc tiền rời ví — trước khi mất tiền · Tin chính thức (kênh đã xác thực) không bị báo nhầm · Giao dịch rủi ro cao / báo lừa đều thành cảnh báo cho đội rủi ro ngay
 
 1. **Tin lừa** — 3 khách demo, mỗi người 2 tình huống lừa có thật + tin chính thức của FinVay.
 2. **Vay** — Kẻ lừa dụ vay — eKYC vẫn đạt vì chính chủ tự vay.
 3. **Làm theo** — Nút 'Làm theo hướng dẫn' để giám khảo tự đóng vai nạn nhân.
 4. **Ngữ cảnh** — Tất cả là dữ liệu tại ĐÚNG lúc chuyển — không biết tương lai.
 5. **Bộ kiểm tra** — DeepSeek quyết định chính; luật (app/backend/mock_ai/) chỉ được nâng mức, và thay thế khi chưa cấu hình AI.
-6. **3 kết quả** — Đã chạy thử: 5 ca lừa → tạm giữ, ca người thân nhờ gấp → cảnh báo, chuyển cho người thân quen → cho phép.
+6. **3 kết quả** — Đã chạy thử: 5 ca lừa → cảnh báo rủi ro cao (khách tự quyết), ca người thân nhờ gấp → cảnh báo, chuyển cho người thân quen → cho phép.
 7. **Báo lừa** — Báo nhầm tin chính thức vẫn ra An toàn — không làm phiền đội rủi ro.
-8. **Đội rủi ro** — Cảnh báo có mã LV…, mức Khẩn với giao dịch tạm giữ.
+8. **Đội rủi ro** — Cảnh báo có mã LV…, mức Khẩn với giao dịch rủi ro cao.
 
 <a id="thienla-mo-phong"></a>
 ## Bộ mô phỏng hoạt động trực tiếp
@@ -213,7 +213,7 @@ app/backend/simulation/ — tự sinh khoản vay + chuyển tiền ngẫu nhiê
 1. **Nhịp** — Truy vấn DB chạy ở luồng riêng — web không bị đứng.
 2. **Vay hay chuyển** — Chỉ người vừa vay mới chuyển — đúng hình dạng 'vay xong chuyển đi'.
 3. **Kịch bản** — Nhãn kịch bản không được đưa vào bộ kiểm tra.
-4. **Kiểm tra** — Giao dịch tạm giữ hiện trên hàng đợi với chữ '(mô phỏng)'.
+4. **Kiểm tra** — Giao dịch rủi ro cao hiện trên hàng đợi với chữ '(mô phỏng)'.
 5. **Khách quyết** — Cảnh báo không chặn cứng — khách vẫn được quyền chuyển.
 6. **Đo** — Một lần chạy ~20 giây: lừa bị chặn 8/8, bình thường bị làm phiền 0.
 
@@ -294,10 +294,10 @@ Mỗi giao dịch được chấm theo đúng người nhận (loại + ngân h�
 1. **Tra cứu người nhận** — Trước khi chuyển: nhãn đường dây đang điều tra, SIMO, số tin báo, đã được nhân viên xác minh; tin báo chưa rõ ngân hàng ghi rõ giới hạn.
 2. **Ngữ cảnh thật lúc chuyển** — Khoản vay vừa nhận, danh bạ + lúc lưu số, đã từng chuyển chưa, SIMO, tin báo, đường dây đã điều tra — tất cả theo (loại, ngân hàng, số).
 3. **Chấm rủi ro** — Đường nhanh cho người nhận quen/khoản nhỏ; còn lại DeepSeek quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.
-4. **Cảnh báo và câu hỏi dừng lại** — Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → tạm giữ.
+4. **Cảnh báo và câu hỏi dừng lại** — Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → nâng lên rủi ro cao, khuyên huỷ; khách vẫn tự quyết.
 5. **Xác nhận đúng nội dung** — Xác nhận phải kèm intent_id; đổi người nhận/số tiền/nội dung → 409, chấm lại. Một intent chỉ thực thi 1 lần.
 6. **Chống gửi lặp** — Idempotency-Key ghi cùng transaction với giao dịch: gửi lại cùng nội dung → trả kết quả cũ; 2 request đồng thời chỉ trừ tiền 1 lần.
-7. **Tạm giữ và cảnh báo đội rủi ro** — Tạm giữ → tiền chưa rời ví, tin chính thức vào hộp tin, cảnh báo LV… lên hàng đợi và việc AI cho worker.
+7. **Đánh dấu và cảnh báo đội rủi ro** — Thiên La là trợ lý, không tự giữ tiền: khách vẫn chuyển giao dịch rủi ro cao → giao dịch thực hiện và được ĐÁNH DẤU; tin chính thức hướng dẫn vào hộp tin, cảnh báo LV… lên hàng đợi, việc AI cho worker.
 
 <a id="thienla-xac-minh"></a>
 ## Phân quyền và xác minh của người

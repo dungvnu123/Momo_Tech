@@ -104,7 +104,8 @@ def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
 def commit_transfer(
     wallet, acc: dict, body: TransferIn, ctx: dict, chk: dict, source: str = "app", key: str | None = None
 ) -> dict:
-    """Ghi giao dịch theo quyết định; tạm giữ thì sinh cảnh báo cho đội rủi ro."""
+    """Thiên La là TRỢ LÝ: không tự chặn tiền. warn/hold = khuyến nghị — khách thấy cảnh báo và TỰ quyết (xác nhận
+    hoặc huỷ). Rủi ro cao ("hold") mà khách vẫn chuyển → giao dịch được ĐÁNH DẤU + đội rủi ro nhận cảnh báo."""
     if body.coached:
         chk = {
             **chk,
@@ -113,10 +114,10 @@ def commit_transfer(
                 "Bạn cho biết đang có người hướng dẫn chuyển khoản này — dấu hiệu lừa đảo điển hình."
             ]
             + chk["reasons"],
-            "message_for_customer": "Giao dịch được tạm giữ để bảo vệ bạn. Ngân hàng, công an, FinVay KHÔNG BAO GIỜ hướng dẫn bạn chuyển tiền qua điện thoại hay mạng xã hội.",
+            "message_for_customer": "Rủi ro rất cao. Ngân hàng, công an, FinVay KHÔNG BAO GIỜ hướng dẫn bạn chuyển tiền qua điện thoại hay mạng xã hội. Chúng tôi khuyên bạn HUỶ giao dịch này.",
         }
     chk = {**chk, "risk_score": ai.risk_score(chk["decision"], chk["reasons"])}
-    if chk["decision"] == "warn" and (not body.confirm):
+    if chk["decision"] in ("warn", "hold") and (not body.confirm):   # khuyến nghị → khách tự quyết
         intent = writes.create_intent(wallet.tools, acc, body, ctx["to_id"]) if source == "app" else None
         return {**chk, "needs_confirm": True, "intent_id": intent, "context": ctx}
 
@@ -125,7 +126,7 @@ def commit_transfer(
             wallet,
             acc["phone"],
             "FinVay",
-            "[FinVay] Giao dich chuyen tien cua Quy khach dang duoc TAM GIU de bao ve Quy khach. Neu co nguoi huong dan Quy khach vay roi chuyen tien, do la lua dao. Lien he tong dai chinh thuc trong ung dung.",
+            "[FinVay] CANH BAO: giao dich Quy khach vua thuc hien duoc danh dau RUI RO CAO. Neu co nguoi huong dan Quy khach vay roi chuyen tien, do la lua dao — lien he ngay tong dai chinh thuc trong ung dung va ngan hang nhan de duoc ho tro.",
             "official",
         )
         where = "trực tiếp từ app" if source == "app" else "(mô phỏng)"
@@ -133,7 +134,7 @@ def commit_transfer(
             wallet,
             "transfer",
             acc["app_id"],
-            f"Tạm giữ giao dịch {body.amount:,} đ {where} — {(chk['reasons'][0] if chk['reasons'] else '')}".replace(
+            f"Đánh dấu rủi ro cao: giao dịch {body.amount:,} đ {where}, khách vẫn chuyển — {(chk['reasons'][0] if chk['reasons'] else '')}".replace(
                 ",", "."
             ),
             "; ".join(chk["reasons"]),

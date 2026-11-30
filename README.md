@@ -68,8 +68,8 @@ chat và gọi công cụ. Với `deepseek-flash`, chatbot đọc được ảnh
 `deepseek-v4-pro` chỉ dùng cho nội dung chữ và gọi công cụ trong tích hợp này.
 
 **Lúc chuyển tiền (app khách):** mỗi giao dịch được chấm điểm rủi ro 0–100 kèm thời gian xử lý. Người nhận nằm trong
-**đường dây đã điều tra** (bảng `ring_accounts`: nhận tiền từ ≥ 2 hồ sơ của cùng 1 vụ), trong SIMO hoặc đã bị báo → tạm giữ.
-Cảnh báo kèm câu hỏi "có ai đang hướng dẫn bạn chuyển không?" — trả lời *có* → tạm giữ. Người nhận quen / khoản nhỏ không
+**đường dây đã điều tra** (bảng `ring_accounts`: nhận tiền từ ≥ 2 hồ sơ của cùng 1 vụ), trong SIMO hoặc đã bị báo → cảnh báo rủi ro cao (khách tự quyết).
+Cảnh báo kèm câu hỏi "có ai đang hướng dẫn bạn chuyển không?" — trả lời *có* → cảnh báo rủi ro cao (khách tự quyết). Người nhận quen / khoản nhỏ không
 tín hiệu → đường nhanh, không gọi AI.
 
 **Chế độ trình diễn:** đặt `DEMO_AUTOFILL=1` → màn đội rủi ro tự đăng nhập. App khách luôn nhập SĐT và PIN được cấp riêng; không có danh sách tài khoản công khai.
@@ -80,7 +80,7 @@ ngẫu nhiên, phần lớn bình thường, một phần là lừa — đếm s
 Mô phỏng luôn dùng bản luật (không tốn lượt gọi AI).
 
 **Kịch bản demo đầu-cuối:** đăng nhập app khách → mở tin nhắn lạ trong hộp tin → vay nhanh → chuyển tiền theo tin →
-giao dịch bị **tạm giữ** kèm lý do → "Báo lừa đảo" → sang màn đội rủi ro, cảnh báo `LV…` hiện trên hàng đợi.
+giao dịch bị **cảnh báo rủi ro cao** kèm lý do → "Báo lừa đảo" → sang màn đội rủi ro, cảnh báo `LV…` hiện trên hàng đợi.
 
 ## Kiểm tra
 

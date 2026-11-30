@@ -72,7 +72,7 @@
       "id": "p5",
       "type": "process",
       "label": "Cảnh báo và câu hỏi dừng lại",
-      "explain": "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → tạm giữ.",
+      "explain": "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → nâng lên rủi ro cao, khuyên huỷ; khách vẫn tự quyết.",
       "step": 4,
       "color": "",
       "x": null,
@@ -110,8 +110,8 @@
     {
       "id": "p8",
       "type": "process",
-      "label": "Tạm giữ và cảnh báo đội rủi ro",
-      "explain": "Tạm giữ → tiền chưa rời ví, tin chính thức vào hộp tin, cảnh báo LV… lên hàng đợi và việc AI cho worker.",
+      "label": "Đánh dấu và cảnh báo đội rủi ro",
+      "explain": "Thiên La là trợ lý, không tự giữ tiền: khách vẫn chuyển giao dịch rủi ro cao → giao dịch thực hiện và được ĐÁNH DẤU; tin chính thức hướng dẫn vào hộp tin, cảnh báo LV… lên hàng đợi, việc AI cho worker.",
       "step": 7,
       "color": "",
       "x": null,
@@ -204,7 +204,7 @@
     {
       "n": 4,
       "title": "Cảnh báo và câu hỏi dừng lại",
-      "body": "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → tạm giữ.",
+      "body": "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → nâng lên rủi ro cao, khuyên huỷ; khách vẫn tự quyết.",
       "note": "",
       "note_type": "info",
       "badge": ""
@@ -227,8 +227,8 @@
     },
     {
       "n": 7,
-      "title": "Tạm giữ và cảnh báo đội rủi ro",
-      "body": "Tạm giữ → tiền chưa rời ví, tin chính thức vào hộp tin, cảnh báo LV… lên hàng đợi và việc AI cho worker.",
+      "title": "Đánh dấu và cảnh báo đội rủi ro",
+      "body": "Thiên La là trợ lý, không tự giữ tiền: khách vẫn chuyển giao dịch rủi ro cao → giao dịch thực hiện và được ĐÁNH DẤU; tin chính thức hướng dẫn vào hộp tin, cảnh báo LV… lên hàng đợi, việc AI cho worker.",
       "note": "",
       "note_type": "info",
       "badge": ""

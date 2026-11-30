@@ -39,15 +39,15 @@ Chọn ngân hàng/ví, nhập số tài khoản, tên, số tiền, nội dung;
 |---|---|---|
 | **Chuyển thành công** | Không có dấu hiệu bất thường | — |
 | **Khoan đã!** (cảnh báo) | Có dấu hiệu, nhưng có thể là giao dịch thật | Đọc lý do → **Huỷ** hoặc **Vẫn chuyển** |
-| **Giao dịch đang tạm giữ** | Dấu hiệu lừa rõ | Tiền **chưa rời ví**; đội rủi ro đã nhận cảnh báo và sẽ liên hệ |
+| **Rủi ro cao — nên huỷ** | Dấu hiệu lừa rõ | Khách **tự quyết**: huỷ, hoặc vẫn chuyển → giao dịch được **đánh dấu**, đội rủi ro nhận cảnh báo. Thiên La là trợ lý, không tự giữ tiền |
 
 ### Ba khách demo và tình huống
 
 | Khách | Tình huống ① (tin mới nhất) | Tình huống ② | Cách thử |
 |---|---|---|---|
-| Khách 1 | Dụ vay rồi chuyển — tài khoản nhận đã bị nhiều người báo | Giả bên thu hồi nợ: "quá hạn, nộp phí phạt vào tài khoản công ty" | ① Vay nhanh → Làm theo hướng dẫn → Chuyển → **tạm giữ**. ② Làm theo hướng dẫn → Chuyển → **tạm giữ** (FinVay chỉ thu nợ trong app) |
-| Khách 2 | Dụ vay rồi chuyển — tài khoản nhận bị SIMO gắn cờ | Link giả "tất toán giảm 50% lãi" đòi nhập OTP | ① như trên → **tạm giữ**. ② **Báo lừa đảo** → Lá chắn chỉ ra link giả + đòi OTP |
-| Khách 3 | Dụ vay rồi chuyển — tài khoản mới tinh, bị dặn "lưu số vào danh bạ" | "Mẹ" nhắn Zalo nhờ chuyển gấp 3 triệu vì đang cấp cứu | ① → **tạm giữ** (số vừa lưu vài phút trước là dấu hiệu, không phải bằng chứng tin cậy). ② làm **trước khi vay**: → **Khoan đã!** — khuyên gọi điện xác minh người thân |
+| Khách 1 | Dụ vay rồi chuyển — tài khoản nhận đã bị nhiều người báo | Giả bên thu hồi nợ: "quá hạn, nộp phí phạt vào tài khoản công ty" | ① Vay nhanh → Làm theo hướng dẫn → Chuyển → **cảnh báo rủi ro cao**. ② Làm theo hướng dẫn → Chuyển → **cảnh báo rủi ro cao** (FinVay chỉ thu nợ trong app) |
+| Khách 2 | Dụ vay rồi chuyển — tài khoản nhận bị SIMO gắn cờ | Link giả "tất toán giảm 50% lãi" đòi nhập OTP | ① như trên → **cảnh báo rủi ro cao**. ② **Báo lừa đảo** → Lá chắn chỉ ra link giả + đòi OTP |
+| Khách 3 | Dụ vay rồi chuyển — tài khoản mới tinh, bị dặn "lưu số vào danh bạ" | "Mẹ" nhắn Zalo nhờ chuyển gấp 3 triệu vì đang cấp cứu | ① → **cảnh báo rủi ro cao** (số vừa lưu vài phút trước là dấu hiệu, không phải bằng chứng tin cậy). ② làm **trước khi vay**: → **Khoan đã!** — khuyên gọi điện xác minh người thân |
 
 Thử thêm: **báo một tin chính thức** → ra **An toàn** (hệ thống không báo nhầm). **Chuyển cho người thân trong danh bạ** → thành công, không bị làm phiền.
 
@@ -64,7 +64,7 @@ Thử thêm: **báo một tin chính thức** → ra **An toàn** (hệ thống 
 
 ### Lưới & Thám tử — thao tác
 1. **Mô phỏng hoạt động trực tiếp**: chọn nhịp (1/2/5 giây mỗi sự kiện) → **▶ Bật mô phỏng**. Hệ thống tự sinh khoản vay + chuyển tiền ngẫu nhiên — phần lớn bình thường (rút về tài khoản chính chủ, chuyển người nhà, trả tiền phòng), một phần là lừa (bị dụ vay, giả thu nợ, người thân nhờ gấp). Ô **Lừa bị chặn** và **Bình thường bị làm phiền** cho biết hệ thống vừa chặn đúng bao nhiêu và làm phiền nhầm bao nhiêu. Tự dừng sau 2.000 sự kiện.
-2. **Lọc hàng đợi**: bấm 1 cột ngày (hoặc *Mọi ngày*); bấm 1 cột giờ hoặc khung **Đêm 0–6h / Sáng / Chiều / Tối**; mức **Khẩn / Cao / Trung bình**; loại (cụm hồ sơ / giao dịch tạm giữ); kết luận; **Tin cậy ≥**; tìm mã cụm/hồ sơ; *Mỗi cụm 1 dòng*.
+2. **Lọc hàng đợi**: bấm 1 cột ngày (hoặc *Mọi ngày*); bấm 1 cột giờ hoặc khung **Đêm 0–6h / Sáng / Chiều / Tối**; mức **Khẩn / Cao / Trung bình**; loại (cụm hồ sơ / giao dịch rủi ro cao); kết luận; **Tin cậy ≥**; tìm mã cụm/hồ sơ; *Mỗi cụm 1 dòng*.
 3. **Sắp xếp**: ưu tiên cao nhất (mặc định) / mới nhất / tin cậy cao nhất / cụm lớn nhất.
 4. **Chọn 1 cảnh báo** → đồ thị quan hệ (hồ sơ + điểm dùng chung: thiết bị, SĐT tham chiếu, nơi nhận tiền, dải IP/lô SIM; viền vàng = đang chờ giải ngân) + **diễn biến cụm** theo thời gian. **⤢ Vừa khung** hoặc bấm đúp nền để căn lại đồ thị.
 5. **Bấm 1 hồ sơ** trên đồ thị → **dòng thời gian**: nộp → eKYC từng lần → duyệt → giải ngân → từng lần chuyển (cờ SIMO / ngoài danh bạ / lần đầu) → đến hạn/trả → tin báo → cảnh báo, kèm **quá hạn N ngày tại lúc cảnh báo**.

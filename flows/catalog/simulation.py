@@ -41,7 +41,7 @@ def mo_phong():
         "khach.execute_transfer",
         step=4,
         icon="api",
-        explain="Cùng hàm với app khách: dựng ngữ cảnh → ai.check_transfer → ghi giao dịch; tạm giữ → cảnh báo LV….",
+        explain="Cùng hàm với app khách: dựng ngữ cảnh → ai.check_transfer → ghi giao dịch; rủi ro cao → cảnh báo LV….",
     )
     conf = f.decision(
         "Cảnh báo?", step=5, explain="Khách mô phỏng đọc cảnh báo: một nửa huỷ, một nửa vẫn chuyển."
@@ -50,7 +50,7 @@ def mo_phong():
         "Bộ đếm + dòng hoạt động",
         step=6,
         icon="chart",
-        explain="Khoản vay · giao dịch · cho phép / cảnh báo / tạm giữ · lừa bị chặn / tổng · bình thường bị làm phiền · 15 sự kiện gần nhất.",
+        explain="Khoản vay · giao dịch · cho phép / cảnh báo / rủi ro cao · lừa bị chặn / tổng · bình thường bị làm phiền · 15 sự kiện gần nhất.",
     )
     e = f.end()
     set_step(f, e, 7)
@@ -69,7 +69,7 @@ def mo_phong():
         2, "Vay hay chuyển", "Chỉ người vừa vay mới chuyển — đúng hình dạng 'vay xong chuyển đi'."
     )
     f.narrate(3, "Kịch bản", "Nhãn kịch bản không được đưa vào bộ kiểm tra.", badge="CÔNG BẰNG")
-    f.narrate(4, "Kiểm tra", "Giao dịch tạm giữ hiện trên hàng đợi với chữ '(mô phỏng)'.")
+    f.narrate(4, "Kiểm tra", "Giao dịch rủi ro cao hiện trên hàng đợi với chữ '(mô phỏng)'.")
     f.narrate(5, "Khách quyết", "Cảnh báo không chặn cứng — khách vẫn được quyền chuyển.")
     f.narrate(6, "Đo", "Một lần chạy ~20 giây: lừa bị chặn 8/8, bình thường bị làm phiền 0.")
     return f

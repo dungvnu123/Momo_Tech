@@ -85,7 +85,7 @@
       "id": "p6",
       "type": "process",
       "label": "khach.execute_transfer",
-      "explain": "Cùng hàm với app khách: dựng ngữ cảnh → ai.check_transfer → ghi giao dịch; tạm giữ → cảnh báo LV….",
+      "explain": "Cùng hàm với app khách: dựng ngữ cảnh → ai.check_transfer → ghi giao dịch; rủi ro cao → cảnh báo LV….",
       "step": 4,
       "color": "",
       "x": null,
@@ -111,7 +111,7 @@
       "id": "p8",
       "type": "process",
       "label": "Bộ đếm + dòng hoạt động",
-      "explain": "Khoản vay · giao dịch · cho phép / cảnh báo / tạm giữ · lừa bị chặn / tổng · bình thường bị làm phiền · 15 sự kiện gần nhất.",
+      "explain": "Khoản vay · giao dịch · cho phép / cảnh báo / rủi ro cao · lừa bị chặn / tổng · bình thường bị làm phiền · 15 sự kiện gần nhất.",
       "step": 6,
       "color": "",
       "x": null,
@@ -214,7 +214,7 @@
     {
       "n": 4,
       "title": "Kiểm tra",
-      "body": "Giao dịch tạm giữ hiện trên hàng đợi với chữ '(mô phỏng)'.",
+      "body": "Giao dịch rủi ro cao hiện trên hàng đợi với chữ '(mô phỏng)'.",
       "note": "",
       "note_type": "info",
       "badge": ""

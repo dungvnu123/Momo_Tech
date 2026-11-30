@@ -6,7 +6,7 @@
   "visibility": "private",
   "doc_md": "",
   "group": "Thiên La",
-  "subtitle": "app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ rủi ro cao).",
+  "subtitle": "app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch rủi ro cao, 18 hồ sơ đơn lẻ rủi ro cao).",
   "duration": "kỹ thuật",
   "level": "Chi tiết",
   "learn": [
@@ -59,7 +59,7 @@
       "id": "p4",
       "type": "process",
       "label": "Cảnh báo lúc chuyển tiền",
-      "explain": "Ngữ cảnh khoản vay vừa giải ngân + người nhận (danh bạ, lịch sử, SIMO, số tin báo ĐÃ có tới giờ) → cho phép / cảnh báo / tạm giữ.",
+      "explain": "Ngữ cảnh khoản vay vừa giải ngân + người nhận (danh bạ, lịch sử, SIMO, số tin báo ĐÃ có tới giờ) → cho phép / cảnh báo / rủi ro cao.",
       "step": 3,
       "color": "#f4b47e",
       "x": null,
@@ -71,7 +71,7 @@
     {
       "id": "d5",
       "type": "decision",
-      "label": "Tạm giữ?",
+      "label": "Rủi ro cao?",
       "explain": "",
       "step": 4,
       "color": "",

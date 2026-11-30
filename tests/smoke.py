@@ -80,7 +80,8 @@ for i, ph in enumerate(["0881986028", "0740645640", "0927945221"]):
         acc2 = max(re.findall(r"\b\d{9,16}\b", b2), key=len)
         st, r = call(op, "api/khach/transfer", {"to_type": "bank", "to_id": acc2, "to_bank": "VCB", "to_name": "CONG TY THU HOI NO AN BINH",
                                                 "amount": 1_500_000, "note": "tra no FinVay", "save_contact": False, "confirm": False})
-        check(f"[{i + 1}] ② trả 'nợ' vào TK cá nhân → tạm giữ", r.get("status") == "held", f"{r.get('decision')}: {r.get('reasons')}")
+        check(f"[{i + 1}] ② trả 'nợ' vào TK cá nhân → rủi ro cao, khuyên huỷ, chưa chuyển",
+              r.get("decision") == "hold" and r.get("needs_confirm") is True, f"{r.get('decision')}: {r.get('reasons')}")
     if i == 1:   # link giả + đòi OTP → Lá chắn báo lừa
         rep2 = call(op, f"api/khach/report/{scam2['msg_id']}", {})[1]
         check(f"[{i + 1}] ② link giả đòi OTP → lừa đảo", rep2.get("verdict") == "scam", f"{rep2.get('verdict')}: {rep2.get('reasons')}")
@@ -89,10 +90,14 @@ for i, ph in enumerate(["0881986028", "0740645640", "0927945221"]):
         st, r = call(op, "api/khach/transfer", {"to_type": "bank", "to_id": acc2, "to_bank": "VIB", "to_name": "NGUYEN VAN BINH",
                                                 "amount": 3_000_000, "note": "chuyen gap cho me", "save_contact": False, "confirm": False})
         check(f"[{i + 1}] ② người thân nhờ chuyển gấp → cảnh báo, cần xác nhận", r.get("needs_confirm") is True, f"{r.get('decision')}: {r.get('reasons')}")
-        st, r = call(op, "api/khach/transfer", {"to_type": "bank", "to_id": acc2, "to_bank": "VIB", "to_name": "NGUYEN VAN BINH", "amount": 3_000_000,
-                                                "note": "chuyen gap cho me", "save_contact": False, "confirm": True, "coached": True,
-                                                "intent_id": r.get("intent_id")})
-        check(f"[{i + 1}] ② trả lời 'có người hướng dẫn' → tạm giữ", r.get("status") == "held", f"điểm {r.get('risk_score')}, {r.get('latency_ms')} ms")
+        gap = {"to_type": "bank", "to_id": acc2, "to_bank": "VIB", "to_name": "NGUYEN VAN BINH", "amount": 3_000_000,
+               "note": "chuyen gap cho me", "save_contact": False}
+        st, r = call(op, "api/khach/transfer", {**gap, "confirm": False, "coached": True})
+        check(f"[{i + 1}] ② trả lời 'có người hướng dẫn' → nâng lên rủi ro cao, khách vẫn tự quyết",
+              r.get("decision") == "hold" and r.get("needs_confirm") is True, f"điểm {r.get('risk_score')}, {r.get('latency_ms')} ms")
+        st, r = call(op, "api/khach/transfer", {**gap, "confirm": True, "coached": True, "intent_id": r.get("intent_id")})
+        check(f"[{i + 1}] ② khách vẫn chuyển → giao dịch thực hiện + đánh dấu", r.get("status") == "done" and r.get("flagged") is True,
+              f"{r.get('status')} flagged={r.get('flagged')}")
     repo = call(op, f"api/khach/report/{official['msg_id']}", {})[1]
     check(f"[{i + 1}] báo nhầm tin CHÍNH THỨC → vẫn ra an toàn", repo.get("verdict") == "safe", repo.get("verdict"))
     me = call(op, "api/khach/me")[1]
@@ -103,9 +108,10 @@ for i, ph in enumerate(["0881986028", "0740645640", "0927945221"]):
     call(op, "api/khach/loan", {"amount": amt})
     tx = {"to_type": "bank", "to_id": acc, "to_bank": "ACB", "to_name": name, "amount": amt, "note": "xac minh ho so", "save_contact": i == 2, "confirm": False}
     st, r = call(op, "api/khach/transfer", tx)
-    check(f"[{i + 1}] {me['name']} chuyển theo tin lừa → tạm giữ", r.get("status") == "held", f"{r.get('decision')}: {r.get('reasons')}")
+    check(f"[{i + 1}] {me['name']} chuyển theo tin lừa → rủi ro cao, khuyên huỷ", r.get("decision") == "hold" and r.get("needs_confirm") is True,
+          f"{r.get('decision')}: {r.get('reasons')}")
     me2 = call(op, "api/khach/me")[1]
-    check(f"[{i + 1}] tiền chưa rời ví", me2["balance"] == me["balance"] + amt, f"{me['balance']:,} + vay {amt:,} = {me2['balance']:,}")
+    check(f"[{i + 1}] chưa xác nhận → tiền chưa rời ví", me2["balance"] == me["balance"] + amt, f"{me['balance']:,} + vay {amt:,} = {me2['balance']:,}")
     rep = call(op, f"api/khach/report/{scam['msg_id']}", {})[1]
     check(f"[{i + 1}] báo tin lừa", rep.get("verdict") == "scam", f"trước đó {rep.get('times_reported')} lượt")
     lk = call(op, f"api/khach/lookup?to_id={acc}")[1]
@@ -124,7 +130,8 @@ check("cookie khách giả", call(U.build_opener(), "api/khach/me")[0] == 401)
 op = mk(); call(op, "api/login", {"password": ENV["THIENLA_PASSWORD"]})
 r = call(op, "api/alerts?sort=time&limit=10")[1]["items"]
 live = [a for a in r if a["alert_id"].startswith("LV")]
-check("cảnh báo từ app khách hiện trên hàng đợi", len(live) >= 8, f"{len(live)} cảnh báo LV mới nhất")
+# 4 tin báo lừa + 1 giao dịch khách vẫn chuyển (đánh dấu rủi ro cao); chưa xác nhận thì không có gì để đánh dấu
+check("cảnh báo từ app khách hiện trên hàng đợi", len(live) >= 5, f"{len(live)} cảnh báo LV mới nhất")
 for a in live[:4]:
     print("     ", a["alert_id"], a["ts"][11:16], a["severity"], a["title"][:80])
 print(f"\n{'TẤT CẢ ĐẠT' if not fails else 'LỖI: ' + ', '.join(fails)}")

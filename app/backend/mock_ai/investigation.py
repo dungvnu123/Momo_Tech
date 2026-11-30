@@ -16,7 +16,8 @@ def investigate(c: dict, tools, as_of: str | None=None) -> 'iter[dict]':
     yield {'type': 'step', 'tool': 'reports_mentioning', 'thought': 'Nơi nhận tiền có bị ai báo lừa đảo không? Có thành viên nào tự kể bị lừa không?', 'result': reps['summary']}
     victims, members = ([], [])
     simo_out = [x for x in flows['fast_out_stranger'] if tools.q(
-        "SELECT 1 FROM transfers t JOIN apps a ON a.phone=t.from_wallet WHERE a.app_id=? AND t.simo_flag='True' AND t.created_at<=?",
+        "SELECT 1 FROM transfers t JOIN apps a ON a.phone=t.from_wallet WHERE a.app_id=? AND t.simo_flag='True' AND t.created_at<=? "
+        "AND t.amount::numeric >= 0.8 * a.amount::numeric",   # nạn nhân dồn CẢ khoản vay vào 1 tài khoản; đường dây chia ra nhiều tài khoản gom
         x, as_of or '9999')]
     hubs = flows['shared_recipients'] or c['signals'].get('ref_hub') or c['signals'].get('device_hub')
     if simo_out and not reps['self_reported'] and not tp['bad'] and not hubs:

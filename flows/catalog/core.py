@@ -75,13 +75,13 @@ def chuyen_tien_an_toan():
          ("Chấm rủi ro",
           "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại DeepSeek quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách."),
          ("Cảnh báo và câu hỏi dừng lại",
-          "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → tạm giữ."),
+          "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → nâng lên rủi ro cao, khuyên huỷ; khách vẫn tự quyết."),
          ("Xác nhận đúng nội dung",
           "Xác nhận phải kèm intent_id; đổi người nhận/số tiền/nội dung → 409, chấm lại. Một intent chỉ thực thi 1 lần."),
          ("Chống gửi lặp",
           "Idempotency-Key ghi cùng transaction với giao dịch: gửi lại cùng nội dung → trả kết quả cũ; 2 request đồng thời chỉ trừ tiền 1 lần."),
-         ("Tạm giữ và cảnh báo đội rủi ro",
-          "Tạm giữ → tiền chưa rời ví, tin chính thức vào hộp tin, cảnh báo LV… lên hàng đợi và việc AI cho worker.")])
+         ("Đánh dấu và cảnh báo đội rủi ro",
+          "Thiên La là trợ lý, không tự giữ tiền: khách vẫn chuyển giao dịch rủi ro cao → giao dịch thực hiện và được ĐÁNH DẤU; tin chính thức hướng dẫn vào hộp tin, cảnh báo LV… lên hàng đợi, việc AI cho worker.")])
 
 
 def xac_minh():

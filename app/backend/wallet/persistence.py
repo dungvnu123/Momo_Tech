@@ -128,7 +128,8 @@ def report(store, acc, msg_id, text, result, ts, notify):
 
 
 def transfer(store, acc, body, ctx, decision, source, ts, notify, key=None):
-    status = "held" if decision["decision"] == "hold" else "done"
+    status = "done"   # trợ lý không giữ tiền: khách đã xác nhận thì thực hiện; rủi ro cao chỉ được đánh dấu (decision='hold')
+    flagged = decision["decision"] == "hold"
     with store.transaction():
         old = replay(store, acc, "transfer", key, body.model_dump())
         if old:
@@ -166,7 +167,7 @@ def transfer(store, acc, body, ctx, decision, source, ts, notify, key=None):
                            "WHERE intent_id=? AND phone=? AND status='pending' AND expires_at > now() RETURNING intent_id",
                            transfer_id, body.intent_id, acc["phone"]):
                 raise HTTPException(409, "Giao dịch này đã được thực hiện")
-        alert_id = notify(transfer_id) if status == "held" else None
+        alert_id = notify(transfer_id) if flagged else None
         publish(
             store,
             "transfer",
@@ -177,4 +178,4 @@ def transfer(store, acc, body, ctx, decision, source, ts, notify, key=None):
             simulated=source == "sim",
         )
         return remember(store, acc, "transfer", key,
-                        {**decision, "status": status, "transfer_id": transfer_id, "context": ctx})
+                        {**decision, "status": status, "flagged": flagged, "transfer_id": transfer_id, "context": ctx})

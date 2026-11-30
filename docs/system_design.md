@@ -42,7 +42,7 @@ flowchart LR
   ENG -->|cập nhật dần| G[(Đồ thị union-find)]
   G --> TR["AI sàng lọc cụm<br/>ai.triage_clusters"]
   TR --> Q[(Hàng đợi cảnh báo)]
-  TC -->|tạm giữ| Q
+  TC -->|rủi ro cao| Q
   Q --> INV["Agent điều tra<br/>ai.investigate (as_of)"]
   INV --> CASE[(Hồ sơ vụ việc)]
   U1((Khách)) --> SH["Lá chắn<br/>ai.analyze_report"] --> EV
@@ -58,7 +58,7 @@ flowchart LR
 | Bản luật | `app/backend/mock_ai/` | Build/engine/mô phỏng dùng luật để dựng cảnh báo, kết luận mẫu và kiểm tra chuyển tiền nhanh; ghi rõ `mode` |
 | Tool chỉ đọc | `app/backend/agent_tools.py`, `app/backend/store.py`, `app/tools/` | Tool backend có mốc `as_of`; tool graph đọc schema `graph`; dòng thời gian hồ sơ |
 | Bảo mật | `app/security/`, `app/middleware/`, `app/backend/http/auth.py` | Đăng nhập đội rủi ro + phiên khách, phiên ký HMAC, PIN băm scrypt, giới hạn lượt gọi, header bảo mật |
-| **App ví khách** | `app/backend/wallet/`, `web/vi/` | Khách đăng nhập SĐT + PIN: ví, khoản vay, hộp tin, báo lừa đảo, tra cứu người nhận, chuyển tiền — mỗi lần chuyển được chấm điểm 0–100, đối chiếu **đường dây đã điều tra** (`ring_accounts`), SIMO, tin báo; tạm giữ/báo lừa → cảnh báo vào hàng đợi ngay |
+| **App ví khách** | `app/backend/wallet/`, `web/vi/` | Khách đăng nhập SĐT + PIN: ví, khoản vay, hộp tin, báo lừa đảo, tra cứu người nhận, chuyển tiền — mỗi lần chuyển được chấm điểm 0–100, đối chiếu **đường dây đã điều tra** (`ring_accounts`), SIMO, tin báo; đánh dấu rủi ro cao/báo lừa → cảnh báo vào hàng đợi ngay |
 | **Mô phỏng hoạt động** | `app/backend/simulation/` | Tự sinh khoản vay + chuyển tiền ngẫu nhiên (bình thường / bị dụ vay / giả thu nợ / người thân nhờ gấp), đi qua đúng `execute_transfer` của app khách |
 | Hạ tầng | `docker-compose.yml`, `Dockerfile`, `app/db/` | Postgres 16 (schema `public` / `graph` / `ai_cache`) + app trong container (user không phải root); `.env` chứa bí mật, không commit |
 | Web | `app/main.py`, `web/` | FastAPI + 1 trang HTML/JS thuần + Cytoscape; feature-flow gắn ở `/flows` |
@@ -104,17 +104,17 @@ Cửa sổ dữ liệu **01/06 → 25/11/2026**. **Không có cột "quá hạn"
 **Sự kiện** (sắp theo thời gian): `apply` (nộp hồ sơ) · `transfer` · `report` · `repayment` · `due_check` (đến hạn kỳ 1 + 10 ngày — lịch hẹn giờ của chính hệ thống, không phải dữ liệu tương lai).
 
 **Mỗi sự kiện chỉ chạm cụm của nó:**
-1. **Chuyển tiền** → chạy ngay *cảnh báo lúc chuyển tiền* (chỉ dùng tin báo **đã có tới giờ**) → nếu tạm giữ thì sinh cảnh báo giao dịch.
+1. **Chuyển tiền** → chạy ngay *cảnh báo lúc chuyển tiền* (chỉ dùng tin báo **đã có tới giờ**) → nếu rủi ro cao thì sinh cảnh báo giao dịch.
 2. **Cập nhật đồ thị (union-find, chỉ nối thêm):** nối hồ sơ qua điểm dùng chung — thiết bị, SĐT tham chiếu, dải IP VPN/datacenter, lô SIM mới, **nơi nhận tiền đã siết** (≤ 2h sau giải ngân, ≥ 30% khoản vay, chưa từng chuyển, không phải cửa hàng đã đăng ký), máy đã mở ví nhận, tài khoản/hotline trong tin báo, người tự báo. Tín hiệu "dùng chung" chỉ gắn cho hồ sơ **thật sự** dùng chung khoá đó.
 3. **Đánh giá cụm vừa đổi:** đếm tín hiệu (tham chiếu chung ≥ 5, thiết bị chung ≥ 5, nơi nhận chung, ≥ 2 hồ sơ cùng quá hạn kỳ đầu, IP/SIM/giả lập, eKYC bất thường, SIMO, tin báo) và **số hồ sơ đang chờ tại thời điểm đó** (theo `decided_at`/`disbursed_at`, không dùng trạng thái cuối).
 4. **AI sàng lọc** quyết định có đáng điều tra không + độ tin cậy.
 5. **Chống báo lặp:** chỉ sinh cảnh báo khi cụm có **bằng chứng mới** (thêm tín hiệu, thêm tin báo, lớn thêm, đổi số hồ sơ chờ). 2 cụm nhập lại thì giữ mã cụm cũ → diễn biến liền mạch.
 
-**Cảnh báo:** mức **Khẩn** (có hồ sơ đang chờ + bằng chứng mạnh, hoặc giao dịch bị tạm giữ) / **Cao** / **Trung bình**; **ưu tiên** = mức × 10 + tin cậy × 10 + min(quy mô, 10) + 2 × hồ sơ đang chờ.
+**Cảnh báo:** mức **Khẩn** (có hồ sơ đang chờ + bằng chứng mạnh, hoặc giao dịch bị đánh dấu rủi ro cao) / **Cao** / **Trung bình**; **ưu tiên** = mức × 10 + tin cậy × 10 + min(quy mô, 10) + 2 × hồ sơ đang chờ.
 
 **Quá hạn kỳ đầu đứng riêng = rủi ro tín dụng, không cảnh báo.** Nằm trong cụm có quan hệ thì làm cụm nặng thêm (7 cảnh báo loại này).
 
-**Kết quả trên seed chuẩn:** 741.593 sự kiện → **213 cảnh báo** (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ: 12 trại SIM/VPN + 6 chiếm ví), ~8 giây.
+**Kết quả trên seed chuẩn:** 741.593 sự kiện → **213 cảnh báo** (30 cụm, 60 giao dịch rủi ro cao, 18 hồ sơ đơn lẻ: 12 trại SIM/VPN + 6 chiếm ví), ~8 giây.
 
 **Thời gian từ hồ sơ đầu tới cảnh báo đầu:** trại SIM/VPN 24,6 → 0 giờ · chiếm ví 96,1 → 0 giờ · tham chiếu chung 24,7 → 2,8 giờ ·
 1 người nhiều CCCD 641 → 138 giờ (đúng lúc danh tính thứ 2 xuất hiện) · ví ngủ đông 25,6 giờ (đã sớm nhất: lúc tài khoản gom có người
@@ -190,26 +190,26 @@ Tông hồng magenta, font Be Vietnam Pro. **Màn đội rủi ro** (`/`) gồm 
 |---|---|
 | **Tổng quan** (công khai) | Phễu (sự kiện → hồ sơ có tín hiệu → cụm → cảnh báo → kết luận) · so với luật cố định · bảng **thời gian phát hiện** theo nhóm |
 | **Lá chắn** (công khai) | Dán tin hoặc chọn mẫu → đỏ/vàng/xanh, lý do, dấu vết, số người đã báo, lời khuyên |
-| **Chuyển tiền** | Giao dịch thật trong dữ liệu → Tạm giữ/Cảnh báo/Cho phép + khung thông báo trong app ví + ngữ cảnh người nhận |
+| **Chuyển tiền** | Giao dịch thật trong dữ liệu → Rủi ro cao/Cảnh báo/Cho phép + khung thông báo trong app ví + ngữ cảnh người nhận |
 | **Lưới & Thám tử** | Biểu đồ cảnh báo **theo ngày** (có nhãn) + **dải 24 giờ** (lọc giờ hoặc khung Đêm/Sáng/Chiều/Tối) · lọc mức độ/loại/kết luận/độ tin cậy/tìm mã · sắp xếp ưu tiên/mới nhất/tin cậy/quy mô · **▶ Phát realtime** · đồ thị cụm (giới hạn zoom, tự căn khi đổi kích thước) · diễn biến cụm · bấm hồ sơ → **dòng thời gian** · điều tra từng bước · tự làm mới mỗi 15 giây khi có cảnh báo mới từ app khách |
-| **App ví khách** (`/vi/`) | Đăng nhập SĐT + PIN · số dư, khoản vay, kỳ trả tới, danh bạ · **hộp tin** (tin chính thức + tin lạ) → *Báo lừa đảo* hoặc *Làm theo hướng dẫn* (đóng vai nạn nhân: điền sẵn form chuyển tiền) · vay nhanh · chuyển tiền (có ô *lưu vào danh bạ*) → màn kết quả Tạm giữ / Khoan đã + *Vẫn chuyển* / Thành công · lịch sử |
+| **App ví khách** (`/vi/`) | Đăng nhập SĐT + PIN · số dư, khoản vay, kỳ trả tới, danh bạ · **hộp tin** (tin chính thức + tin lạ) → *Báo lừa đảo* hoặc *Làm theo hướng dẫn* (đóng vai nạn nhân: điền sẵn form chuyển tiền) · vay nhanh · chuyển tiền (có ô *lưu vào danh bạ*) → màn kết quả Rủi ro cao / Khoan đã + *Vẫn chuyển* / Thành công · lịch sử |
 
 **6 tình huống trong app khách (đã chạy thử bằng `tests/smoke.py`):**
 
 | Khách | Tình huống | Luật bắt (giả lập) | Kết quả |
 |---|---|---|---|
-| 1 | Dụ vay rồi chuyển — tài khoản đã bị 4 người báo | Tài khoản bị báo + rút gần hết khoản vay cho người lạ | **Tạm giữ** |
-| 1 | Giả bên thu hồi nợ — nộp "phí phạt" vào tài khoản công ty | Nội dung trả nợ/tất toán + người nhận chưa quen | **Tạm giữ** (FinVay chỉ thu nợ trong app) |
-| 2 | Dụ vay rồi chuyển — tài khoản SIMO gắn cờ | SIMO | **Tạm giữ** |
+| 1 | Dụ vay rồi chuyển — tài khoản đã bị 4 người báo | Tài khoản bị báo + rút gần hết khoản vay cho người lạ | **Rủi ro cao** — khuyên huỷ |
+| 1 | Giả bên thu hồi nợ — nộp "phí phạt" vào tài khoản công ty | Nội dung trả nợ/tất toán + người nhận chưa quen | **Rủi ro cao** — khuyên huỷ (FinVay chỉ thu nợ trong app) |
+| 2 | Dụ vay rồi chuyển — tài khoản SIMO gắn cờ | SIMO | **Rủi ro cao** — khuyên huỷ |
 | 2 | Link giả "tất toán giảm 50% lãi" đòi OTP | Link lạ + đòi OTP | Lá chắn: **Lừa đảo** |
-| 3 | Dụ vay rồi chuyển — tài khoản mới tinh, dặn lưu danh bạ | Vay xong chuyển hết + số vừa lưu 0 phút + nội dung "xác minh" | **Tạm giữ** |
+| 3 | Dụ vay rồi chuyển — tài khoản mới tinh, dặn lưu danh bạ | Vay xong chuyển hết + số vừa lưu 0 phút + nội dung "xác minh" | **Rủi ro cao** — khuyên huỷ |
 | 3 | "Mẹ" nhắn Zalo nhờ chuyển gấp 3 triệu | Phần lớn số dư cho người lạ lần đầu + lời thúc giục | **Cảnh báo** (có thể là người thân thật → khuyên gọi xác minh, khách tự quyết) |
 | cả 3 | Báo nhầm tin chính thức (kênh brandname đã xác thực) | Người gửi đã xác thực, không link/tài khoản lạ | **An toàn**, không sinh cảnh báo |
 | cả 3 | Chuyển 200 nghìn cho người thân đã lưu từ lâu | Người nhận quen | **Cho phép**, không làm phiền |
 
 **Mô phỏng hoạt động** (đo 1 lần chạy ~20 giây): 29 khoản vay, 28 giao dịch → lừa bị chặn **8/8**, giao dịch bình thường bị làm phiền **0**.
 
-**Kịch bản demo đầu-cuối (đã chạy thử):** 3 khách demo, mỗi người nhận 1 kiểu tin lừa — tài khoản đã bị 4 người báo / tài khoản SIMO gắn cờ / tài khoản mới tinh kèm lời dặn *lưu số vào danh bạ*. Cả 3 làm theo tin → vay → chuyển: **cả 3 bị tạm giữ, tiền không rời ví**; chuyển 200 nghìn cho người thân đã lưu từ lâu thì **không bị làm phiền**; 6 cảnh báo `LV…` hiện trên hàng đợi đội rủi ro.
+**Kịch bản demo đầu-cuối (đã chạy thử):** 3 khách demo, mỗi người nhận 1 kiểu tin lừa — tài khoản đã bị 4 người báo / tài khoản SIMO gắn cờ / tài khoản mới tinh kèm lời dặn *lưu số vào danh bạ*. Cả 3 làm theo tin → vay → chuyển: **cả 3 bị đánh dấu rủi ro cao, tiền không rời ví**; chuyển 200 nghìn cho người thân đã lưu từ lâu thì **không bị làm phiền**; 6 cảnh báo `LV…` hiện trên hàng đợi đội rủi ro.
 
 ---
 

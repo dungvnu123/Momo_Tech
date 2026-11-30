@@ -1,4 +1,4 @@
-const DEC_VI = { allow: "cho phép", warn: "cảnh báo", hold: "tạm giữ", cancelled: "khách huỷ", loan: "vay", error: "lỗi" };
+const DEC_VI = { allow: "cho phép", warn: "cảnh báo", hold: "đánh dấu rủi ro cao", cancelled: "khách huỷ", loan: "vay", error: "lỗi" };
 let simHolds = -1;
 async function simRender(s) {
   const st = s.stats || {}, n = (k) => num(st[k] || 0);
@@ -9,7 +9,7 @@ async function simRender(s) {
     <div class="good">Lừa bị chặn<b>${n("scam_blocked")}/${n("scam_total")}</b></div><div class="bad">Bình thường bị làm phiền<b>${n("benign_flagged")}</b></div>`;
   $("#sim-feed").innerHTML = (s.recent || []).map((e) => `<li><time>${e.ts.slice(11, 19)}</time><span class="dec ${e.decision}">${DEC_VI[e.decision] || e.decision}</span>
       <span>${esc(e.text)}${e.kind ? ` <span class="k">· kịch bản: ${esc(e.kind)}</span>` : ""}</span></li>`).join("");
-  if (simHolds >= 0 && (st.dec_hold || 0) !== simHolds && !liveES) loadAlerts();   // có giao dịch bị giữ → hàng đợi tải lại ngay
+  if (simHolds >= 0 && (st.dec_hold || 0) !== simHolds && !liveES) loadAlerts();   // có giao dịch bị đánh dấu → hàng đợi tải lại ngay
   simHolds = st.dec_hold || 0;
 }
 function simInit() {

@@ -2,7 +2,7 @@ from flows.common import Flow, GROUP, color, set_step
 
 
 def app_khach():
-    f = Flow("thienla-app-khach", "App ví khách: tin lừa → vay → chuyển → tạm giữ → đội rủi ro")
+    f = Flow("thienla-app-khach", "App ví khách: tin lừa → vay → chuyển → cảnh báo rủi ro cao → đội rủi ro")
     f.group, f.look = (GROUP, "iso")
     f.meta(
         subtitle="Kịch bản đầu-cuối trên /vi/ — mọi lần chuyển đi qua đúng 1 bộ kiểm tra với ngữ cảnh thật tại lúc chuyển.",
@@ -11,7 +11,7 @@ def app_khach():
         learn=[
             "Chặn ở lúc tiền rời ví — trước khi mất tiền",
             "Tin chính thức (kênh đã xác thực) không bị báo nhầm",
-            "Tạm giữ / báo lừa đều thành cảnh báo cho đội rủi ro ngay",
+            "Giao dịch rủi ro cao / báo lừa đều thành cảnh báo cho đội rủi ro ngay",
         ],
     )
     s = f.start()
@@ -59,11 +59,11 @@ def app_khach():
         explain="Có dấu hiệu nhưng có thể là thật (vd người thân nhờ gấp) → khách đọc lý do, Huỷ hoặc Vẫn chuyển.",
     )
     hold = f.process(
-        "Tạm giữ",
+        "Rủi ro cao",
         step=6,
         icon="lock",
-        badge="tiền chưa rời ví",
-        explain="Tài khoản bị báo/SIMO, trả 'nợ' vào TK cá nhân, hoặc vay xong chuyển hết cho người lạ chưa quen + dấu hiệu khác.",
+        badge="khuyên huỷ, khách quyết",
+        explain="Tài khoản bị báo/SIMO, trả 'nợ' vào TK cá nhân, hoặc vay xong chuyển hết cho người lạ chưa quen + dấu hiệu khác → cảnh báo mạnh, khuyên huỷ; khách vẫn chuyển thì giao dịch được đánh dấu. Thiên La là trợ lý, không tự giữ tiền.",
     )
     rep = f.process(
         "Báo lừa đảo",
@@ -120,8 +120,8 @@ def app_khach():
     f.narrate(
         6,
         "3 kết quả",
-        "Đã chạy thử: 5 ca lừa → tạm giữ, ca người thân nhờ gấp → cảnh báo, chuyển cho người thân quen → cho phép.",
+        "Đã chạy thử: 5 ca lừa → cảnh báo rủi ro cao (khách tự quyết), ca người thân nhờ gấp → cảnh báo, chuyển cho người thân quen → cho phép.",
     )
     f.narrate(7, "Báo lừa", "Báo nhầm tin chính thức vẫn ra An toàn — không làm phiền đội rủi ro.")
-    f.narrate(8, "Đội rủi ro", "Cảnh báo có mã LV…, mức Khẩn với giao dịch tạm giữ.")
+    f.narrate(8, "Đội rủi ro", "Cảnh báo có mã LV…, mức Khẩn với giao dịch rủi ro cao.")
     return f
