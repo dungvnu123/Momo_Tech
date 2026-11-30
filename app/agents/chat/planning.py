@@ -5,7 +5,7 @@ from pydantic import ValidationError
 from app.services.tool_llm import ToolMessage
 
 from .schemas import ChatPlan
-from .prompts import load_chat_prompt
+from .prompts import TOOL_DESCRIPTIONS, load_chat_prompt
 
 
 async def prepare_evidence(client, messages, tools, *, max_calls=6):
@@ -14,7 +14,7 @@ async def prepare_evidence(client, messages, tools, *, max_calls=6):
         [
             {
                 "name": "plan_chat",
-                "description": "Chọn luồng kiểm tra trước khi trả lời khách",
+                "description": TOOL_DESCRIPTIONS["plan_chat"],
                 "parameters": ChatPlan.model_json_schema(),
             }
         ],

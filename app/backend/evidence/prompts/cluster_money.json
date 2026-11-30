@@ -1,0 +1,4 @@
+{
+  "loan_scope": "Khoản giải ngân mới nhất đến as_of hoặc khoản vay được gắn rõ với giao dịch gây cảnh báo; các lần thử held không được tính vào tổng tiền đã chuyển đi.",
+  "report_analysis": "Nhận định phía máy chủ đã lưu; mỗi tin báo có annotation_mode và match_basis."
+}

@@ -11,6 +11,7 @@ from app.core.clock import vntime_now
 from .schemas import ChatAnswer
 from .planning import prepare_evidence
 from .context import history_messages
+from .prompts import TOOL_DESCRIPTIONS, load_chat_prompt
 
 
 class ChatAgent(BaseAgent):
@@ -39,7 +40,7 @@ class ChatAgent(BaseAgent):
         definitions = tools.definitions() + [
             {
                 "name": "submit_answer",
-                "description": "Trả lời khách hàng, chỉ dẫn nguồn đã truy xuất",
+                "description": TOOL_DESCRIPTIONS["submit_answer"],
                 "parameters": ChatAnswer.model_json_schema(),
             }
         ]
@@ -80,7 +81,7 @@ class ChatAgent(BaseAgent):
                             )
                             result = {
                                 "ok": False,
-                                "error": "Câu trả lời chưa đúng schema. Sửa các trường được nêu, không lặp lại cùng dữ liệu lỗi.",
+                                "error": load_chat_prompt("schema_repair"),
                                 "fields": [
                                     {"field": ".".join(map(str, item["loc"])), "code": item["type"]}
                                     for item in error.errors(include_input=False, include_url=False)

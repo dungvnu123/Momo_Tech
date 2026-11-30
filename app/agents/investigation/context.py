@@ -5,14 +5,18 @@ from copy import deepcopy
 
 from app.services.json_payload import compact_json
 from app.services.tool_llm import ToolMessage
+from app.utils import render_prompt
 
 from .assessments import observed_records
+from .prompt_resources import MESSAGES, PROMPTS
 
+EVIDENCE_INSTRUCTIONS = render_prompt(PROMPTS / "evidence_instructions.md")
+CONTEXT_BUDGET_NOTE = render_prompt(PROMPTS / "context_budget_note.md")
 
 RECORD_ARRAYS = ("application_summaries", "technical_profiles", "credit_profiles", "transfers", "reports", "staff_reviews", "application_relations", "retrieved_records")
 READ_EVIDENCE = {
     "name": "get_read_evidence",
-    "description": "Retrieve exact records from a successful read already in this run. Use its source ID and record_ids or app_ids/record_type from evidence_context; no new or future data is queried. For an oversized omitted record, request only that record with limit=1.",
+    "description": MESSAGES["read_evidence_description"],
     "parameters": {
         "type": "object", "additionalProperties": False,
         "properties": {
@@ -87,34 +91,34 @@ def read_evidence(steps, arguments):
     allowed = {"source", "record_ids", "app_ids", "record_type", "offset", "limit"}
     try:
         if not isinstance(arguments, dict) or set(arguments) - allowed:
-            raise ValueError("Unexpected arguments")
+            raise ValueError(MESSAGES["unexpected_arguments"])
         source = arguments.get("source")
         offset, limit = arguments.get("offset", 0), arguments.get("limit", 10)
         if not isinstance(source, str) or type(offset) is not int or offset < 0:
-            raise ValueError("Invalid source or offset")
+            raise ValueError(MESSAGES["invalid_source_offset"])
         if type(limit) is not int or not 1 <= limit <= 20:
-            raise ValueError("Limit must be between 1 and 20")
+            raise ValueError(MESSAGES["evidence_limit_range"])
         requested = arguments.get("record_ids", [])
         if not isinstance(requested, list) or len(requested) > 20 or any(not isinstance(x, str) for x in requested):
-            raise ValueError("Invalid record IDs")
+            raise ValueError(MESSAGES["invalid_record_ids"])
         apps = arguments.get("app_ids", [])
         if not isinstance(apps, list) or len(apps) > 8 or any(not isinstance(x, str) for x in apps):
-            raise ValueError("Invalid application IDs")
+            raise ValueError(MESSAGES["invalid_application_ids"])
         kind = arguments.get("record_type")
         if kind is not None and kind not in (*RECORD_ARRAYS, "transfer"):
-            raise ValueError("Invalid record type")
+            raise ValueError(MESSAGES["invalid_record_type"])
         step = next((step for step in _reads(steps) if step.tool_call_id == source), None)
         if step is None:
-            raise ValueError("Source must be a successful read in this run")
+            raise ValueError(MESSAGES["source_read_required"])
         data = step.result.get("data", {})
         rows = list(_records(data))
         known = {record["record_id"] for _, record, _ in rows}
         if set(requested) - known:
-            raise ValueError("Record IDs must occur in the requested source")
+            raise ValueError(MESSAGES["record_source_membership"])
         known_apps = {app for _, _, identifiers in rows for app in identifiers} | set(data.get("app_ids", []))
         known_apps.update(value.get("app_id") for value in (data, data.get("application", {}), data.get("record", {})) if value.get("app_id"))
         if set(apps) - known_apps:
-            raise ValueError("Application IDs must occur in the requested source")
+            raise ValueError(MESSAGES["application_source_membership"])
         if requested:
             rows = [row for row in rows if row[1]["record_id"] in requested]
         if apps:
@@ -210,7 +214,7 @@ def evidence_context(steps, *, focus=(), max_chars=24000):
             "recent_errors": failures[-2:],
             "details_omitted": list(dict.fromkeys(catalog[key]["record"]["record_id"] for key in omitted))[:20],
             "details_omitted_count": len(omitted), "details_complete": not omitted,
-            "instructions": "Cite sources and exact record_id values below. Missing detail is not evidence of safety. Fetch omitted detail with get_read_evidence(source,app_ids,record_type,offset,limit); all records remain on the server even when their IDs are not listed here.",
+            "instructions": EVIDENCE_INSTRUCTIONS,
         }
 
     selected = {}
@@ -227,7 +231,7 @@ def evidence_context(steps, *, focus=(), max_chars=24000):
     result = render(selected)
     if len(compact_json(result)) > max_chars:
         result["context_budget_exceeded"] = True
-        result["context_budget_note"] = "Required read metadata or one explicitly reopened record exceeds the normal detail budget; exact evidence is retained."
+        result["context_budget_note"] = CONTEXT_BUDGET_NOTE
     return result
 
 
@@ -238,11 +242,7 @@ def model_messages(state, *, remaining, context=None):
     return [
         *initial,
         ToolMessage(role="user", content=compact_json({"evidence_context": context})),
-        ToolMessage(role="system", content=(
-            f"Ngân sách còn {remaining} tool call, tính cả submit_case. "
-            "Đã đọc dữ liệu trong evidence_context thì dùng lại source/record_id đó; không đọc lặp. "
-            "Khi còn tối đa 2 lượt, chỉ nộp submit_case; thiếu dữ liệu chọn inconclusive và nêu rõ giới hạn."
-        )),
+        ToolMessage(role="system", content=render_prompt(PROMPTS / "tool_budget.md", remaining=remaining)),
     ]
 
 
@@ -269,6 +269,6 @@ def validate_visible_evidence(case, steps, visible):
             if step:
                 for _, row, _ in _records(step.result.get("data", {})):
                     if row.get("transfer_id") == item.transfer_id and (proof.source, row["record_id"]) not in visible:
-                        raise ValueError("Fetch the omitted transfer with get_read_evidence before assessing it")
+                        raise ValueError(MESSAGES["reopen_omitted_transfer"])
     if any((proof.source, record) not in visible for proof in evidence for record in proof.record_ids):
-        raise ValueError("Fetch omitted record_ids with get_read_evidence before citing their details")
+        raise ValueError(MESSAGES["reopen_omitted_records"])

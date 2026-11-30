@@ -1,5 +1,6 @@
 """Check scope and attribution, without inferring a person's role by rule."""
 from .schemas import ApplicationAssessment
+from .prompt_resources import MESSAGES
 
 
 def observed_records(data):
@@ -34,13 +35,13 @@ def validate_assessments(case, steps, scope, *, required=False):
     reads = {s.tool_call_id: s for s in steps if s.result.get("ok") and s.name != "submit_case"}
     aggregates = [s for s in reads.values() if s.name in {"cluster_money_flow", "read_case_snapshot"} and set(s.result["data"]["app_ids"]) == scope]
     if required and (case.cluster_assessment is None or not aggregates):
-        raise ValueError("Read read_case_snapshot or cluster_money_flow for the entire requested scope and supply cluster_assessment; keep borrower roles separate")
+        raise ValueError(MESSAGES["full_scope_aggregate_required"])
     if case.cluster_assessment is None and not case.application_assessments:
         return case
 
     def check(evidence, app_id=None):
         if evidence.source not in reads:
-            raise ValueError("Assessment evidence must cite a successful read from this run")
+            raise ValueError(MESSAGES["assessment_source_required"])
         data = reads[evidence.source].result.get("data", {})
         records = observed_records(data)
         # Discard unknown IDs; application attribution must still pass.
@@ -49,13 +50,13 @@ def validate_assessments(case, steps, scope, *, required=False):
             direct = {data.get("app_id"), data.get("application", {}).get("app_id"), data.get("record", {}).get("app_id")}
             attributed = any(app_id in records[record] for record in evidence.record_ids)
             if app_id not in direct and not attributed:
-                raise ValueError("Application evidence must reference records attributed to that application, not just cluster membership")
+                raise ValueError(MESSAGES["application_record_attribution"])
 
     if case.cluster_assessment:
         for evidence in case.cluster_assessment.evidence:
             check(evidence)
         if required and not any(e.source in {s.tool_call_id for s in aggregates} for e in case.cluster_assessment.evidence):
-            raise ValueError("Cluster assessment must cite the full-scope money aggregation")
+            raise ValueError(MESSAGES["cluster_aggregate_source_required"])
         incomplete = False
         for step in aggregates:
             data = step.result["data"]
@@ -65,7 +66,7 @@ def validate_assessments(case, steps, scope, *, required=False):
             incomplete |= not isinstance(report_coverage, dict) or report_coverage.get("complete") is False
         if incomplete:
             if not case.cluster_assessment.limitations:
-                raise ValueError("State incomplete report coverage or truncated evidence in cluster limitations")
+                raise ValueError(MESSAGES["disclose_incomplete_coverage"])
     protected = set()
     for s in reads.values():
         data = s.result.get("data", {})
@@ -79,9 +80,9 @@ def validate_assessments(case, steps, scope, *, required=False):
     assessed = {}
     for item in case.application_assessments:
         if item.app_id in assessed or item.app_id not in scope:
-            raise ValueError("Application assessments must be unique and within the requested scope")
+            raise ValueError(MESSAGES["assessment_scope_unique"])
         if item.role == "suspected_participant" and item.app_id in protected:
-            raise ValueError("Victim self-report or rapid SIMO/normal-tech evidence requires review; do not assign suspected_participant")
+            raise ValueError(MESSAGES["protect_possible_victim"])
         for evidence in item.evidence:
             check(evidence, item.app_id)
         assessed[item.app_id] = item
@@ -91,8 +92,8 @@ def validate_assessments(case, steps, scope, *, required=False):
                 reason="Phiên này chưa đưa ra đánh giá riêng cho hồ sơ này.",
                 missing_information=["Cần xem bằng chứng riêng của hồ sơ trước khi xác định vai trò."])
         if any(assessed[app].role != "suspected_participant" for app in case.members if app in assessed) or not set(case.members) <= assessed.keys():
-            raise ValueError("Legacy members must agree with suspected_participant application assessments")
+            raise ValueError(MESSAGES["members_role_consistency"])
         if any(assessed[app].role != "possible_victim" for app in case.victims if app in assessed) or not set(case.victims) <= assessed.keys():
-            raise ValueError("Legacy victims must agree with possible_victim application assessments")
+            raise ValueError(MESSAGES["victims_role_consistency"])
         case.application_assessments = list(assessed.values())
     return case

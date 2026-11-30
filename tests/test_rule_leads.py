@@ -18,7 +18,7 @@ class RuleLeadTests(unittest.TestCase):
             self.assertNotIn("role", lead)
         flow = result["items"][1]
         self.assertEqual(flow["suggested_reads"][0]["arguments"]["node_id"], "recipient_opaque")
-        self.assertIn("victims", flow["innocent_alternative"])
+        self.assertIn("nạn nhân", flow["innocent_alternative"])
 
     def test_graph_leads_keep_source_attribution_and_hide_identifiers(self):
         apps = [{"app_id": app_id, "device_id": "PRIVATE_DEVICE", "ref1_phone": "0909998887",

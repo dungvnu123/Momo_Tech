@@ -1,3 +1,6 @@
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
 import asyncio
 from datetime import datetime, timezone
 from uuid import uuid4
@@ -7,6 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from app.ai.shield.indicators import canonical_indicator
 from app.backend.knowledge.indicators import _INDICATORS
 from app.agents.chat.schemas import ChatAnswer
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/tool_text.json')
 
 
 class AnalyzeInput(BaseModel):
@@ -58,17 +63,17 @@ class ChatTools:
             for name, description, schema in (
                 (
                     "analyze_message",
-                    "Phân tích nguyên văn tin khách gửi bằng Lá chắn; không xác minh danh tính người gửi",
+                    _TEXT['analyze_description'],
                     AnalyzeInput,
                 ),
                 (
                     "lookup_indicator",
-                    "Tra chỉ báo đã trích từ tin; chỉ trả số tin báo và trạng thái xác minh, không đọc hồ sơ người khác",
+                    _TEXT['lookup_description'],
                     LookupInput,
                 ),
                 (
                     "search_public_web",
-                    "Tìm nguồn công khai về thương hiệu/chương trình/tên miền; không gửi dữ liệu cá nhân",
+                    _TEXT['search_description'],
                     SearchInput,
                 ),
             )
@@ -92,7 +97,7 @@ class ChatTools:
             "search_public_web": (SearchInput, self.search),
         }
         if name not in handlers:
-            return {"ok": False, "error": "Công cụ không được phép"}
+            return {"ok": False, "error": _TEXT['unknown_tool']}
         schema, handler = handlers[name]
         try:
             params = schema.model_validate(arguments)
@@ -108,13 +113,13 @@ class ChatTools:
         except (ValidationError, ValueError):
             return {
                 "ok": False,
-                "error": "Tham số phải đúng schema và xuất phát từ tin nhắn khách gửi",
+                "error": _TEXT['invalid_arguments'],
             }
         except Exception:
             self.steps.append({"tool": name, "ok": False})
             return {
                 "ok": False,
-                "error": "Không truy xuất được nguồn này. Nêu rõ chưa xác minh, không tự tạo kết quả.",
+                "error": _TEXT['source_unavailable'],
             }
 
     async def analyze(self, params):
@@ -135,7 +140,7 @@ class ChatTools:
             "reasons": result.reasons,
             "advice": result.advice,
             "indicators": keys,
-            "limitations": "Đây là phân tích nội dung, chưa xác thực người gửi hoặc độ an toàn của đường link.",
+            "limitations": _TEXT['analysis_limitation'],
         }
 
     async def lookup(self, params):
@@ -170,7 +175,7 @@ class ChatTools:
             "source": source,
             "records": records,
             "matched": bool(records),
-            "limitations": "Không có tin báo không chứng minh an toàn. rejected/expired không phải chỉ báo đang hiệu lực; nhiều tin báo chưa phải đã xác minh.",
+            "limitations": _TEXT['lookup_limitation'],
         }
 
     async def search(self, params):
@@ -184,7 +189,7 @@ class ChatTools:
                 "available": False,
                 "sources": [],
                 "error_code": "search_disabled",
-                "limitations": "Tra cứu Internet chưa được bật hoặc model không hỗ trợ.",
+                "limitations": _TEXT['search_disabled'],
             }
             return self.web_error
         try:
@@ -195,9 +200,9 @@ class ChatTools:
                 "available": False,
                 "sources": [],
                 "error_code": "quota_exceeded" if quota else "search_unavailable",
-                "limitations": "Tra cứu nguồn công khai đang tạm giới hạn lượt sử dụng; chưa thể xác minh qua Internet."
+                "limitations": _TEXT['search_quota']
                 if quota
-                else "Chưa truy cập được nguồn công khai để kiểm chứng thông báo.",
+                else _TEXT['search_unavailable'],
             }
             return self.web_error
         sources = [
@@ -210,22 +215,22 @@ class ChatTools:
             "sources": sources,
             "summary": result.get("summary", "")[:6000]
             if sources
-            else "Không nhận được nguồn web có thể dẫn chứng.",
-            "limitations": "Nguồn web xác minh nội dung công khai; không xác thực người gửi tin nhắn hoặc đích liên kết trên thiết bị khách.",
+            else _TEXT['no_web_sources'],
+            "limitations": _TEXT['web_limitation'],
         }
 
     def finish(self, answer: ChatAnswer, *, allow_uncited=False):
         if any(key not in self.sources for key in answer.source_ids):
             raise ValueError(
-                "source_ids chưa tồn tại. Gọi tool lấy nguồn và dùng chính source.id/sources[].id; không tự đặt tên nguồn."
+                _TEXT['invalid_source_ids']
             )
         if answer.status != "not_enough_information" and not answer.source_ids:
             raise ValueError(
-                "Muốn đánh giá suspicious/no_obvious_signs, hãy gọi analyze_message hoặc tool tra cứu để lấy source.id. Nếu chỉ hướng dẫn chung chưa kiểm tra tin nhắn, dùng status=not_enough_information và source_ids=[]."
+                _TEXT['require_checked_source']
             )
         if self.require_source and not answer.source_ids and not allow_uncited:
             raise ValueError(
-                "Đã có kết quả tool cho tin nhắn cụ thể. Hãy dẫn source_ids từ server_tool_results, kể cả khi kết luận chưa xác minh được. Các ID có thể dùng: "
+                _TEXT['available_sources_prefix']
                 + ", ".join(self.sources)
             )
         sources = [self.sources[key] for key in dict.fromkeys(answer.source_ids)]

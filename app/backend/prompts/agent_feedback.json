@@ -1,0 +1,5 @@
+{
+  "protect_victim": "Dấu hiệu nạn nhân yêu cầu hỗ trợ hoặc xác minh thêm; không phân loại người vay là người gian lận",
+  "read_reviews": "Đọc get_case_reviews hoặc get_cluster để cân nhắc phản hồi nhân viên mới nhất trước khi nộp",
+  "report_coverage": "Nhận định tin báo đã lưu; annotation_mode cho biết nhận định mô phỏng."
+}

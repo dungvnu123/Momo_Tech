@@ -4,10 +4,13 @@ from pathlib import Path
 from pydantic import ValidationError
 
 from app.graph.ai_store import AIStore
+from app.utils import load_prompt_catalog
 
 from .handlers import HANDLERS
 from .schemas import DESCRIPTIONS, INPUTS, ToolError, ToolResponse
 from .views import GraphViews
+
+ERRORS = load_prompt_catalog(Path(__file__).with_name("prompts") / "errors.json")
 
 
 class GraphTools:
@@ -32,22 +35,22 @@ class GraphTools:
 
     def call(self, name: str, arguments: dict) -> dict:
         if name not in INPUTS:
-            return self._error(name, "unknown_tool", "Tool is not registered")
+            return self._error(name, "unknown_tool", ERRORS["unknown_tool"])
         try:
             request = INPUTS[name].model_validate(arguments)
         except ValidationError:
-            return self._error(name, "invalid_arguments", "Arguments do not match the tool schema")
+            return self._error(name, "invalid_arguments", ERRORS["invalid_arguments"])
         try:
             with AIStore(self.database, read_only=True) as store:
                 handler = HANDLERS[name]
                 data = handler(store, request, self._views)
             return ToolResponse(ok=True, tool=name, data=data).model_dump(exclude_none=True)
         except KeyError:
-            return self._error(name, "not_found", "Requested object was not found")
+            return self._error(name, "not_found", ERRORS["not_found"])
         except (FileNotFoundError, db.Error):
-            return self._error(name, "storage_unavailable", "Graph database is unavailable")
+            return self._error(name, "storage_unavailable", ERRORS["storage_unavailable"])
         except (ValueError, TypeError):
-            return self._error(name, "invalid_data", "Stored data could not be read")
+            return self._error(name, "invalid_data", ERRORS["invalid_data"])
 
     @staticmethod
     def _error(name, code, message):

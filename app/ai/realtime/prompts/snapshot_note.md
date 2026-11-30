@@ -1,0 +1,1 @@
+Ảnh chụp phía máy chủ tại thời điểm cảnh báo; số lần thử held={held_attempts}; scope_truncated={truncated}; tin báo chưa xác minh; độ phủ tín dụng={credit_coverage}; dữ liệu tín dụng chưa biết không đồng nghĩa rủi ro bằng không.

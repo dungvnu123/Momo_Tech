@@ -1,5 +1,11 @@
 """Deterministic cluster-wide money statistics with bounded source records."""
 
+from pathlib import Path
+
+from app.utils import load_prompt_catalog
+
+LIMITATIONS = load_prompt_catalog(Path(__file__).with_name("prompts") / "cluster_limitations.json")
+
 
 def summarize_money(applications, transfers, reports, *, cluster_id=None, limit=20, offset=0, coverage=None):
     if not 1 <= len(applications) <= 100:
@@ -92,6 +98,5 @@ def summarize_money(applications, transfers, reports, *, cluster_id=None, limit=
         "coverage": {**(coverage or {}), "aggregates_cover_all_scope_transfers": True,
                      "transfer_evidence_returned": len(rows[offset:offset + limit]), "report_count": len(reports),
                      "report_evidence_truncated": len(reports) > 50},
-        "limitations": ["Name matching is not ownership verification; shared recipients do not establish borrower roles.",
-                         "Counts cover this explicit application scope; evidence pages and report analysis may be incomplete."],
+        "limitations": [LIMITATIONS["ownership"], LIMITATIONS["coverage"]],
     }

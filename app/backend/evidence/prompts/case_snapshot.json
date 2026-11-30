@@ -1,0 +1,6 @@
+{
+  "technical_limitation": "Các quan sát này không xác định ai kiểm soát ví hoặc ý định phạm tội.",
+  "loan_scope": "Khoản giải ngân mới nhất tại thời điểm chốt hoặc khoản vay được gắn rõ với giao dịch gây cảnh báo; các lần thử held không được tính vào tổng tiền đã chuyển đi.",
+  "annotation_note": "Các nhận định đã lưu chưa được xác minh; annotation_mode cho biết nguồn của chúng.",
+  "victim_limitation": "possible_victim_signal yêu cầu hỗ trợ hoặc xác minh nạn nhân; dấu hiệu này không xác minh danh tính hay xác nhận lời kể bị hại."
+}

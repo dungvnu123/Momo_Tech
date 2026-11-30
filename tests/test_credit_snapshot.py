@@ -54,7 +54,7 @@ class CreditSnapshotTests(RealtimeFixture):
         self.loan(at="2026-11-01T08:50:00")
         result = self.profile()
         self.assertIsNone(result["median_dpd"])
-        self.assertIn("live loan", result["credit_profiles"][0]["limitations"][0])
+        self.assertIn("khoản vay trực tiếp", result["credit_profiles"][0]["limitations"][0])
 
     def test_timezone_cutoff_tool_scope_and_privacy(self):
         self.store.run(

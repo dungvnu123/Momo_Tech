@@ -1,7 +1,9 @@
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
 import asyncio
 import hashlib
 import json
-from pathlib import Path
 
 from pydantic import ValidationError
 
@@ -9,6 +11,8 @@ from app import db
 from app.services.json_payload import compact_json
 from app.services.llm_errors import ModelResponseFormatError
 from app.services.tool_llm import ToolMessage
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/runner.json')
 
 
 class AIOutputError(RuntimeError):
@@ -48,7 +52,7 @@ class StructuredRunner:
         self.client.ensure_ready()
         messages = [ToolMessage(role="system", content=prompt),
                     ToolMessage(role="user", content=compact_json(payload))]
-        definition = {"name": name, "description": "Return the requested structured analysis only", "parameters": schema}
+        definition = {"name": name, "description": _TEXT['description'], "parameters": schema}
         for attempt in range(2):
             self.model_calls += 1
             try:
@@ -57,7 +61,7 @@ class StructuredRunner:
                 if attempt:
                     raise AIOutputError("Model returned an invalid response format") from None
                 messages.append(ToolMessage(role="user", content=compact_json({
-                    "error": "The previous response was not valid structured output. Return exactly one call to the required tool.",
+                    "error": _TEXT['invalid_format'],
                     "required_tool": name,
                 })))
                 continue
@@ -65,7 +69,7 @@ class StructuredRunner:
                 if attempt:
                     raise AIOutputError("Model did not return the required output tool")
                 messages.append(ToolMessage(role="user", content=compact_json({
-                    "error": "Return exactly one call to the required tool with all required fields; do not return plain text or call another tool.",
+                    "error": _TEXT['required_tool'],
                     "required_tool": name,
                 })))
                 continue
@@ -80,7 +84,7 @@ class StructuredRunner:
                     ToolMessage(role="assistant", tool_calls=response.tool_calls, provider_content=response.provider_content),
                     ToolMessage(role="tool", tool_call_id=call.id,
                                 content=compact_json({"ok": False,
-                                    "error": "Use exact source spans and complete input IDs. Omit an indicator if its literal source cannot be extracted.",
+                                    "error": _TEXT['grounding'],
                                     "fields": [{"field": ".".join(map(str, item["loc"])), "code": item["type"]}
                                                for item in error.errors(include_input=False, include_url=False)]
                                                if isinstance(error, ValidationError) else [],

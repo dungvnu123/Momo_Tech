@@ -1,0 +1,13 @@
+{
+  "cluster_money_flow": "Đọc số liệu dòng tiền tổng hợp trên toàn bộ phạm vi, bản tóm tắt theo từng hồ sơ, các bên nhận tiền chung và bản ghi nguồn. Cung cấp cluster_id HOẶC app_ids. Chi tiết được phân trang bằng limit/offset; số lượng bao quát mọi giao dịch trong phạm vi.",
+  "get_application": "Đọc hồ sơ vay và tín hiệu kỹ thuật, với thông tin định danh cá nhân được che một phần.",
+  "neighbors": "Đọc các quan hệ trực tiếp theo mã nút. Lần theo các mã nút được trả về và phân trang khi kết quả bị cắt bớt.",
+  "money_flow": "Đọc các giao dịch chuyển tiền đi của một hồ sơ, kèm mã bằng chứng và số liệu tổng hợp trên tất cả các trang.",
+  "get_evidence": "Đọc bản ghi nguồn đã che thông tin định danh theo mã cạnh. Nội dung tự do và họ tên không được trả về.",
+  "get_cluster": "Đọc bản tóm tắt cụm đã lưu, các mã hồ sơ và quyết định sàng lọc của AI.",
+  "account_senders": "Đọc các hồ sơ đã chuyển tiền đến một nút tài khoản. Phân trang khi kết quả bị cắt bớt.",
+  "reports_mentioning": "Đọc các kết quả đánh giá tin báo đã được lập chỉ mục có nhắc đến nút tài khoản, số điện thoại hoặc tên miền.",
+  "timeline": "Đọc thời điểm nộp hồ sơ và giải ngân, trạng thái và tình trạng quá hạn của tối đa 50 hồ sơ.",
+  "tech_profile": "Tổng hợp tín hiệu kỹ thuật và tài chính; nêu rõ dữ liệu còn thiếu.",
+  "entity_info": "Đọc các quyết định danh tính của AI đã được ghi nhật ký kiểm tra và các mã hồ sơ liên quan đến một nút người hoặc hồ sơ."
+}

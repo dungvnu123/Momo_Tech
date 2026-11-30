@@ -1,0 +1,4 @@
+{
+  "coverage": "Khớp chính xác các trường hồ sơ nguồn tại thời điểm chốt; tổng số hồ sơ được phép đọc, gồm hồ sơ mới phát hiện, giới hạn ở 100. Các trường hồ sơ chưa lưu lịch sử phiên bản.",
+  "limitation": "Thiết bị hoặc số tham chiếu dùng chung có thể là quan hệ gia đình/công việc hợp lệ. Chúng không xác định quyền kiểm soát ví hoặc ý định phạm tội."
+}

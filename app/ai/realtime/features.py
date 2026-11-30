@@ -1,12 +1,14 @@
 from collections import Counter
 from datetime import datetime
 from statistics import median
+from pathlib import Path
 
 from app.ai.triage.schemas import ClusterSummary
 from app.backend.agent_tools import BackendAgentTools
 from app.backend.evidence.cluster_money import cluster_money_flow
 from app.backend.evidence.loans import applications_at
 from app.backend.evidence.credit import credit_profile
+from app.utils import render_prompt
 
 
 def summarize(store, alert, *, truncated=False):
@@ -44,8 +46,9 @@ def summarize(store, alert, *, truncated=False):
         self_report_count=sum(a["victim_self_report_count"] for a in flow["application_summaries"]),
         median_dpd=credit["median_dpd"],
         credit_coverage=credit["coverage"],
-        note=f"Backend snapshot at alert time; held attempts={flow['totals']['held_transfer_count']}; "
-        f"scope_truncated={truncated}; reports unverified; credit coverage={credit['coverage']}; unknown credit data is not zero risk.",
+        note=render_prompt(Path(__file__).parent / "prompts" / "snapshot_note.md",
+                           held_attempts=flow["totals"]["held_transfer_count"], truncated=truncated,
+                           credit_coverage=credit["coverage"]),
     )
     relevant = bool(
         flow["totals"]["held_transfer_count"]

@@ -2,6 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from .prompt_resources import MESSAGES
+
 AppID = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[A-Za-z0-9_-]{1,64}$")]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 
@@ -17,9 +19,9 @@ class InvestigationRequest(BaseModel):
 class Evidence(BaseModel):
     model_config = ConfigDict(extra="forbid")
     claim: Text
-    source: str = Field(min_length=1, max_length=128, description="tool_call_id from a successful tool result in this run; not an edge ID")
+    source: str = Field(min_length=1, max_length=128, description=MESSAGES["evidence_source_description"])
     record_ids: list[Annotated[str, StringConstraints(min_length=1, max_length=256)]] = Field(default_factory=list, max_length=20,
-        description="Exact record_id values returned by that source tool, especially for application-level claims")
+        description=MESSAGES["evidence_records_description"])
 
 
 class ClusterAssessment(BaseModel):
@@ -44,11 +46,11 @@ class ApplicationAssessment(BaseModel):
     @model_validator(mode="after")
     def grounded_role(self):
         if self.assessment_status == "assessed" and not self.evidence:
-            raise ValueError("An assessed application needs application-specific evidence")
+            raise ValueError(MESSAGES["assessed_needs_evidence"])
         if self.assessment_status == "not_assessed" and self.role != "undetermined":
-            raise ValueError("An unassessed application must remain undetermined")
+            raise ValueError(MESSAGES["unassessed_role_undetermined"])
         if self.role == "undetermined" and not self.missing_information:
-            raise ValueError("Explain which application information is missing")
+            raise ValueError(MESSAGES["application_information_missing"])
         return self
 
 
@@ -56,7 +58,7 @@ class TransactionAssessment(BaseModel):
     model_config = ConfigDict(extra="forbid")
     transfer_id: AppID
     recommendation: Literal["allow", "warn", "hold", "review"] = Field(
-        description="Recommendation for human review only. Hold needs a recorded SIMO/recipient warning; it does not identify the borrower as an offender.")
+        description=MESSAGES["transaction_recommendation_description"])
     reason: Text
     evidence: list[Evidence] = Field(min_length=1, max_length=10)
 
@@ -65,34 +67,34 @@ class CaseSubmission(BaseModel):
     model_config = ConfigDict(extra="forbid")
     verdict: Literal["fraud_ring", "victims", "benign", "inconclusive"]
     confidence: float = Field(ge=0, le=1, allow_inf_nan=False,
-                             description="Model's uncalibrated confidence in this verdict, not probability the borrower is a criminal. No fixed default for inconclusive.")
+                             description=MESSAGES["verdict_confidence_description"])
     summary: Text | None = None
     cluster_assessment: ClusterAssessment | None = None
     application_assessments: list[ApplicationAssessment] = Field(default_factory=list, max_length=100)
     missing_information: list[Text] = Field(default_factory=list, max_length=10)
     transaction_assessments: list[TransactionAssessment] = Field(default_factory=list, max_length=50)
     members: list[AppID] = Field(default_factory=list, max_length=100,
-                                description="Nonempty application IDs for suspected offenders when verdict=fraud_ring. Empty for all other verdicts. No app: prefix.")
+                                description=MESSAGES["members_description"])
     victims: list[AppID] = Field(default_factory=list, max_length=100,
-                                description="Application IDs of victims. Required nonempty when verdict=victims; must not overlap members. No app: prefix.")
+                                description=MESSAGES["victims_description"])
     evidence: list[Evidence] = Field(default_factory=list, max_length=30)
-    benign_explanation: Text = Field(description="Legitimate alternative considered, and why supported or outweighed by the evidence. Does not itself determine the verdict.")
+    benign_explanation: Text = Field(description=MESSAGES["benign_explanation_description"])
     actions: list[Text] = Field(default_factory=list, max_length=20)
 
     @model_validator(mode="after")
     def validate_case(self):
         if set(self.members) & set(self.victims):
-            raise ValueError("Members and victims must be disjoint")
+            raise ValueError(MESSAGES["members_victims_disjoint"])
         if self.verdict == "fraud_ring" and not self.members:
-            raise ValueError("Fraud verdict requires members")
+            raise ValueError(MESSAGES["fraud_requires_members"])
         if self.verdict == "victims" and not self.victims:
-            raise ValueError("Victim verdict requires victims")
+            raise ValueError(MESSAGES["victims_requires_victims"])
         if self.verdict != "fraud_ring" and self.members:
-            raise ValueError("Only fraud verdict may identify offenders")
+            raise ValueError(MESSAGES["members_only_fraud"])
         if self.verdict not in {"fraud_ring", "victims"} and self.victims:
-            raise ValueError("Only a fraud or victim verdict may identify victims")
+            raise ValueError(MESSAGES["victims_only_fraud_or_victims"])
         if self.verdict != "inconclusive" and not self.evidence:
-            raise ValueError("A definitive verdict requires evidence")
+            raise ValueError(MESSAGES["definitive_requires_evidence"])
         return self
 
 
@@ -115,5 +117,5 @@ class InvestigationResult(BaseModel):
 
 
 def submit_definition() -> dict:
-    return {"name": "submit_case", "description": "Finish the investigation. Cite successful tool call IDs; call alone.",
+    return {"name": "submit_case", "description": MESSAGES["submit_case_description"],
             "parameters": CaseSubmission.model_json_schema()}

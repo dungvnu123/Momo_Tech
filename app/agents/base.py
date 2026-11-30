@@ -11,7 +11,7 @@ from langgraph.graph import END, StateGraph
 
 from app.services.llm_client import LLMClient, LLMMessage
 from app.types.schemas import AgentContext, ChatResponse
-from app.utils import get_prompt_from_md
+from app.utils import get_prompt_from_md, render_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -52,7 +52,9 @@ class BaseAgent:
             raise ValueError("message cannot be blank")
         system_prompt = self.resolve_system_prompt(context)
         if context.system_prompt:
-            system_prompt += "\n\nAdditional system instructions from request:\n" + context.system_prompt
+            system_prompt += "\n\n" + render_prompt(
+                Path(__file__).with_name("request_instructions.md"), instructions=context.system_prompt,
+            )
         messages: list[LLMMessage] = [{"role": "system", "content": system_prompt}]
         messages.extend({"role": item.role, "content": item.content} for item in context.history)
         messages.append({"role": "user", "content": message})

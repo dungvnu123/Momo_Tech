@@ -1,6 +1,9 @@
 from typing import Annotated, Literal
+from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints, model_validator
+
+from app.utils import load_prompt_catalog
 
 Identifier = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=256)]
 EdgeType = Literal[
@@ -86,16 +89,4 @@ INPUTS = {
     "tech_profile": ApplicationsInput,
     "entity_info": NodeInput,
 }
-DESCRIPTIONS = {
-    "cluster_money_flow": "Read all-scope money aggregates, per-application summaries, shared recipients and source records. Supply cluster_id OR app_ids. Details paginate with limit/offset; counts cover all scope transfers.",
-    "get_application": "Read a loan application and technical signals with personal identifiers masked.",
-    "neighbors": "Read one-hop relations by node ID. Follow returned node IDs and paginate when truncated.",
-    "money_flow": "Read outgoing transfers for an application, with evidence IDs and totals across all pages.",
-    "get_evidence": "Read the masked source record behind an edge ID. Free text and names are omitted.",
-    "get_cluster": "Read a stored cluster summary, application IDs and AI triage decision.",
-    "account_senders": "Read applications that sent money to an account node. Paginate when truncated.",
-    "reports_mentioning": "Read indexed report assessments mentioning an account, phone or domain node.",
-    "timeline": "Read application and disbursement times, status and delinquency for up to 50 applications.",
-    "tech_profile": "Aggregate technical and financial signals; missing data is noted.",
-    "entity_info": "Read audited AI identity decisions and associated application IDs for a person or application node.",
-}
+DESCRIPTIONS = load_prompt_catalog(Path(__file__).with_name("prompts") / "tool_descriptions.json")

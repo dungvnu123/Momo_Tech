@@ -70,9 +70,9 @@ class InvestigationDecisionTests(unittest.TestCase):
         cluster = ToolStep(tool_call_id="cluster", name="get_cluster", result=tools.call("get_cluster", {}))
         args = self.case()
         args["transaction_assessments"][0]["evidence"][0]["source"] = "cluster"
-        with self.assertRaisesRegex(ValueError, "exact transfer"):
+        with self.assertRaisesRegex(ValueError, "đúng giao dịch"):
             tools.validate_case(validate_submission(args, [cluster, step]), [cluster, step])
-        with self.assertRaisesRegex(ValueError, "Read triggering_transfer_id"):
+        with self.assertRaisesRegex(ValueError, "Đọc triggering_transfer_id"):
             tools.validate_case(validate_submission(submission("cluster"), [cluster]), [cluster])
 
     def reopened(self, step, *, source="reopened"):
@@ -99,7 +99,7 @@ class InvestigationDecisionTests(unittest.TestCase):
         self.store_no_warning()
         tools, step = self.read()
         reopened = self.reopened(step)
-        with self.assertRaisesRegex(ValueError, "recorded recipient warning"):
+        with self.assertRaisesRegex(ValueError, "cảnh báo nơi nhận có phạm vi đã xác minh"):
             tools.validate_case(validate_submission(self.retrieved_case(), [step, reopened]), [step, reopened])
         tools.validate_case(validate_submission(self.retrieved_case("review"), [step, reopened]), [step, reopened])
 
@@ -122,7 +122,7 @@ class InvestigationDecisionTests(unittest.TestCase):
                     data["source_read"] = "unknown"
                 else:
                     data["transfer"] = {**step.result["data"]["transfer"], "simo_flag": False}
-                with self.assertRaisesRegex(ValueError, "Retrieved"):
+                with self.assertRaisesRegex(ValueError, "mở lại"):
                     tools.validate_case(validate_submission(self.retrieved_case(), [step, reopened]), [step, reopened])
 
     def test_hold_cannot_borrow_warning_from_an_uncited_source(self):
@@ -133,7 +133,7 @@ class InvestigationDecisionTests(unittest.TestCase):
         warned_result = tools.call("get_transfer", {"transfer_id": "CK00001"})
         warned = ToolStep(tool_call_id="warning-read", name="get_transfer", result=warned_result)
         case = validate_submission(self.case(), [clean, warned])
-        with self.assertRaisesRegex(ValueError, "recorded recipient warning"):
+        with self.assertRaisesRegex(ValueError, "cảnh báo nơi nhận có phạm vi đã xác minh"):
             tools.validate_case(case, [clean, warned])
         arguments = self.case()
         arguments["transaction_assessments"][0]["evidence"][0]["source"] = "warning-read"
@@ -144,7 +144,7 @@ class InvestigationDecisionTests(unittest.TestCase):
             db.execute("UPDATE transfers SET simo_flag='False'")
             db.execute("DELETE FROM reports")
         tools, step = self.read()
-        with self.assertRaisesRegex(ValueError, "recorded recipient warning"):
+        with self.assertRaisesRegex(ValueError, "cảnh báo nơi nhận có phạm vi đã xác minh"):
             tools.validate_case(validate_submission(self.case(), [step]), [step])
         tools.validate_case(validate_submission(self.case("review"), [step]), [step])
 
@@ -155,13 +155,13 @@ class InvestigationDecisionTests(unittest.TestCase):
         transaction = step.result["data"]["transfer"]
         self.assertEqual(transaction["reported_recipient_count"], 1)
         self.assertEqual(transaction["verified_reported_recipient_count"], 0)
-        with self.assertRaisesRegex(ValueError, "verified scope"):
+        with self.assertRaisesRegex(ValueError, "phạm vi đã xác minh"):
             tools.validate_case(validate_submission(self.case(), [step]), [step])
         tools.validate_case(validate_submission(self.case("review"), [step]), [step])
 
     def test_simo_does_not_allow_unqualified_allow_or_no_missing_information(self):
         tools, step = self.read()
-        with self.assertRaisesRegex(ValueError, "SIMO warning"):
+        with self.assertRaisesRegex(ValueError, "Cảnh báo SIMO"):
             tools.validate_case(validate_submission(self.case("allow"), [step]), [step])
         args = self.case()
         args["missing_information"] = []

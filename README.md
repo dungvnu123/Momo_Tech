@@ -86,6 +86,21 @@ xem [tài liệu model DeepSeek](https://api-docs.deepseek.com/quick_start/prici
 chat và gọi công cụ. Với `deepseek-flash`, chatbot đọc được ảnh tin nhắn và tra cứu web với nguồn trích dẫn;
 `deepseek-v4-pro` chỉ dùng cho nội dung chữ và gọi công cụ trong tích hợp này.
 
+**Nội dung hướng dẫn AI** được lưu bằng tiếng Việt trong các file riêng:
+
+| Phần | Nơi sửa nội dung |
+|---|---|
+| Trợ lý mặc định | [app/agents/default/](app/agents/default/) |
+| Hội thoại, đọc ảnh, lập kế hoạch, tra cứu web | [app/agents/chat/prompts/](app/agents/chat/prompts/) |
+| Điều tra và đánh giá từng hồ sơ | [app/agents/investigation/](app/agents/investigation/) và [app/backend/investigation_prompt.md](app/backend/investigation_prompt.md) |
+| Lá chắn, giao dịch, thực thể, sàng lọc cụm | `app/ai/{shield,transfer,entities,triage}/prompt.md` |
+| Mô tả công cụ, chỉ dẫn sửa kết quả và giới hạn bằng chứng | Các thư mục `prompts/` trong `app/agents/`, `app/ai/`, `app/backend/`, `app/tools/` |
+
+File `.md` chứa chỉ dẫn và mẫu ghép biến; file `.json` chứa danh mục mô tả, phản hồi bằng tiếng Việt.
+Tên công cụ, trường JSON, giá trị enum và dữ liệu nguồn giữ nguyên để tương thích API.
+Python giữ phần ghép dữ liệu, cấu trúc và luật kiểm tra. Sau khi sửa file, khởi động lại ứng dụng để áp dụng đồng bộ;
+nếu chạy Docker, dựng lại image và cập nhật container bằng `docker compose --profile app up -d --build app`.
+
 **Lúc chuyển tiền (app khách):** mỗi giao dịch được chấm điểm rủi ro 0–100 kèm thời gian xử lý. Người nhận nằm trong
 **đường dây đã điều tra** (bảng `ring_accounts`: nhận tiền từ ≥ 2 hồ sơ của cùng 1 vụ), trong SIMO hoặc đã bị báo → cảnh báo rủi ro cao (khách tự quyết).
 Cảnh báo kèm câu hỏi "có ai đang hướng dẫn bạn chuyển không?" — trả lời *có* → cảnh báo rủi ro cao (khách tự quyết). Người nhận quen / khoản nhỏ không

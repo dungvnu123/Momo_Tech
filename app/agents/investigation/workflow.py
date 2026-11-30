@@ -7,12 +7,16 @@ from pydantic import ValidationError
 from app.services.json_payload import compact_json
 from app.services.tool_llm import ModelTurn, ToolMessage
 from app.tools import GraphTools
+from app.utils import render_prompt
 
 from .schemas import CaseSubmission, ToolStep, submit_definition
+from .prompt_resources import MESSAGES, PROMPTS
 from .assessments import validate_assessments
 from .context import (READ_EVIDENCE, model_messages, read_evidence,
                       evidence_context, visible_record_sources, validate_visible_evidence)
 
+MIXED_SUBMIT_GUIDANCE = render_prompt(PROMPTS / "mixed_submit_guidance.md")
+SCHEMA_REPAIR_GUIDANCE = render_prompt(PROMPTS / "schema_repair_guidance.md")
 
 class InvestigationState(TypedDict):
     app_id: str
@@ -54,11 +58,11 @@ def validate_submission(arguments: dict, steps: list[ToolStep]) -> CaseSubmissio
     case = CaseSubmission.model_validate(arguments)
     sources = {step.tool_call_id for step in steps if step.result.get("ok") and step.name != "submit_case"}
     if any(evidence.source not in sources for evidence in case.evidence):
-        raise ValueError("Evidence must reference a successful read in this run")
+        raise ValueError(MESSAGES["case_source_required"])
     if any(evidence.source not in sources for item in case.transaction_assessments for evidence in item.evidence):
-        raise ValueError("Transaction evidence must reference a successful read in this run")
+        raise ValueError(MESSAGES["transaction_source_required"])
     if not (set(case.members) | set(case.victims)) <= known_applications(steps):
-        raise ValueError("Case mentions an application not observed in tool data")
+        raise ValueError(MESSAGES["application_not_observed"])
     protected = set()
     for step in steps:
         if not step.result.get("ok"):
@@ -74,7 +78,7 @@ def validate_submission(arguments: dict, steps: list[ToolStep]) -> CaseSubmissio
             if report.get("reporter_is_victim"):
                 protected.update(report.get("reporter_app_ids", []))
     if set(case.members) & protected:
-        raise ValueError("An application with victim self-report evidence cannot be submitted as an offender; use victims or inconclusive pending review")
+        raise ValueError(MESSAGES["protect_self_reported_victim"])
     return case
 
 
@@ -115,7 +119,7 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
         call = state["calls"][0]
         if call.name == "submit_case" and state.get("mixed_submit"):
             result = {"ok": False, "tool": call.name, "error": {"code": "submit_must_be_alone",
-                      "message": "Gọi submit_case RIÊNG ở lượt sau, sau khi đã đọc kết quả các tool vừa gọi."}}
+                      "message": MIXED_SUBMIT_GUIDANCE}}
         elif call.name == "submit_case":
             try:
                 candidate = validate_submission(call.arguments, steps)
@@ -128,7 +132,7 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
                 result = {"ok": True, "tool": call.name, "data": {"accepted": True}}
             except ValidationError as error:
                 result = {"ok": False, "tool": call.name, "error": {"code": "invalid_case",
-                          "message": "Correct the listed fields to match submit_case schema",
+                          "message": SCHEMA_REPAIR_GUIDANCE,
                           "fields": [{"field": ".".join(map(str, item["loc"])), "code": item["type"], "message": item["msg"]}
                                      for item in error.errors(include_input=False, include_url=False)]}}
             except ValueError as error:

@@ -1,3 +1,6 @@
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
 from collections import defaultdict
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -6,6 +9,8 @@ from zoneinfo import ZoneInfo
 
 from app import db
 from .loans import applications_at
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/credit.json')
 
 LOCAL_TIME = ZoneInfo("Asia/Ho_Chi_Minh")
 
@@ -97,14 +102,14 @@ def credit_profile(context, ids):
         dpd = None
         if app.get("loan_id") is not None:
             limits.append(
-                "No loan-scoped repayment schedule for live loan; legacy schedule excluded"
+                _TEXT['live_schedule']
             )
         elif not app.get("disbursed_at") or instant(app["disbursed_at"]) > cutoff:
-            limits.append("No disbursement observed at cutoff")
+            limits.append(_TEXT['no_disbursement'])
         elif not grouped["schedule"][identifier] or not db.has_table(
             context.store.db, "repayments"
         ):
-            limits.append("Repayment schedule or payment feed unavailable")
+            limits.append(_TEXT['unavailable_repayments'])
         else:
             paid = defaultdict(Decimal)
             valid = (
@@ -142,12 +147,12 @@ def credit_profile(context, ids):
             if valid and set(paid) <= terms:
                 dpd = max(overdue, default=0)
             else:
-                limits.append("Invalid or duplicate schedule/payment data; DPD unknown")
+                limits.append(_TEXT['invalid_payments'])
         if suspicious is None:
-            limits.append("No usable timestamped eKYC observations")
+            limits.append(_TEXT['unavailable_ekyc'])
         if any(identifier in invalid[table] for table in grouped):
             limits.append(
-                "Invalid timestamp/term observations were excluded; coverage is incomplete"
+                _TEXT['excluded_observations']
             )
         profiles.append(
             {
@@ -176,6 +181,6 @@ def credit_profile(context, ids):
             "dpd_known": len(known_dpd),
         },
         "limitations": [
-            "eKYC is application-level; repayment history must match the loan. Unknown is not safe; arrears alone do not prove fraud."
+            _TEXT['limitation']
         ],
     }

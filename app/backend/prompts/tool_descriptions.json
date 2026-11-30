@@ -1,0 +1,15 @@
+{
+  "read_case_snapshot": "Đọc phạm vi cụm, tổng dòng tiền, bằng chứng từng hồ sơ, quan sát tín dụng/kỹ thuật có thời điểm, dấu hiệu nạn nhân và tin báo trong một ảnh chụp có giới hạn. Ưu tiên dùng trước; không truyền tham số sẽ đọc toàn bộ phạm vi cảnh báo. Theo next_offset để đọc tiếp bằng chứng giao dịch.",
+  "credit_profile": "Đọc quan sát eKYC có thời điểm và DPD theo đúng khoản vay tại thời điểm cảnh báo, kèm mã nguồn và độ phủ. Thiếu lịch trả hoặc lịch của khoản vay trực tiếp thì để chưa biết. Quá hạn hoặc eKYC trượt đứng riêng không xác định người gian lận.",
+  "get_case_reviews": "Đọc phản hồi xác minh của nhân viên về kết quả Agent trước đó cho cảnh báo này. Dữ liệu được cố định lúc bắt đầu điều tra, tách khỏi thời điểm chốt giao dịch; phản hồi nhân viên không phải bằng chứng giao dịch độc lập. Phân trang bằng offset/limit.",
+  "cluster_money_flow": "Đọc tổng dòng tiền cả cụm, tóm tắt từng hồ sơ, nơi nhận chung và mã bản ghi nguồn tại thời điểm cảnh báo. Không cần tham số để lấy toàn bộ phạm vi cảnh báo; phân trang bằng chứng giao dịch bằng limit/offset.",
+  "get_cluster": "Đọc ảnh chụp cảnh báo, các mã hồ sơ trong phạm vi và dấu hiệu. Không cần tham số.",
+  "get_application": "Đọc các trường hồ sơ đã giảm dữ liệu nhạy cảm; truyền app_id lấy từ ảnh chụp.",
+  "tech_profile": "Đọc dấu hiệu kỹ thuật tổng hợp cho app_ids; mặc định dùng phạm vi ảnh chụp.",
+  "money_flow": "Đọc giao dịch đã che thông tin đến thời điểm cảnh báo cho app_ids; mặc định dùng phạm vi ảnh chụp.",
+  "reports_mentioning": "Đọc nhận định tin báo và thông tin gắn nạn nhân với hồ sơ trong ảnh chụp, đến thời điểm cảnh báo. Không cần tham số.",
+  "account_senders": "Đọc những người gửi đến thời điểm cảnh báo, dùng node_id ẩn danh của nơi nhận lấy từ money_flow.",
+  "related_applications": "Từ một app_id được phép đọc, lần theo hồ sơ dùng chung thiết bị hoặc số tham chiếu tại thời điểm cảnh báo. Truyền relation=shared_device hoặc shared_reference; liên kết có nguồn chỉ là đầu mối, không phải kết luận vai trò. Phân trang bằng offset/limit; phạm vi cần đánh giá ban đầu giữ nguyên.",
+  "timeline": "Đọc thời điểm và loại sự kiện đến thời điểm cảnh báo cho app_id.",
+  "get_transfer": "Đọc transfer_id, nhất là triggering_transfer_id lấy từ get_cluster: SIMO, liên kết tin báo, bối cảnh nơi nhận và số tiền so với khoản vay."
+}

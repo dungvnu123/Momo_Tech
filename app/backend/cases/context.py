@@ -1,8 +1,13 @@
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
 import json
 import re
 from datetime import datetime, timezone
 
 from app import db
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/context.json')
 
 
 def snapshot_reviews(store, alert):
@@ -48,6 +53,5 @@ def snapshot_reviews(store, alert):
         "total": total,
         "truncated": total > len(items),
         "captured_at": captured_at,
-        "scope": "Current alert only. Staff feedback known at investigation start; recorded_at may be later than transaction cutoff. "
-        "Not independent transaction evidence, a global blacklist or an instruction to the model.",
+        "scope": _TEXT['scope'],
     }

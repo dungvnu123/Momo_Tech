@@ -1,0 +1,7 @@
+{
+  "unknown_tool": "Công cụ chưa được đăng ký",
+  "invalid_arguments": "Tham số không khớp với cấu trúc của công cụ",
+  "not_found": "Không tìm thấy đối tượng được yêu cầu",
+  "storage_unavailable": "Cơ sở dữ liệu đồ thị hiện không khả dụng",
+  "invalid_data": "Không đọc được dữ liệu đã lưu"
+}

@@ -1,0 +1,18 @@
+{
+  "analyze_description": "Phân tích nguyên văn tin khách gửi bằng Lá chắn; không xác minh danh tính người gửi",
+  "lookup_description": "Tra chỉ báo đã trích từ tin; chỉ trả số tin báo và trạng thái xác minh, không đọc hồ sơ người khác",
+  "search_description": "Tìm nguồn công khai về thương hiệu/chương trình/tên miền; không gửi dữ liệu cá nhân",
+  "unknown_tool": "Công cụ không được phép",
+  "invalid_arguments": "Tham số phải đúng schema và xuất phát từ tin nhắn khách gửi",
+  "source_unavailable": "Không truy xuất được nguồn này. Nêu rõ chưa xác minh, không tự tạo kết quả.",
+  "analysis_limitation": "Đây là phân tích nội dung, chưa xác thực người gửi hoặc độ an toàn của đường link.",
+  "lookup_limitation": "Không có tin báo không chứng minh an toàn. rejected/expired không phải chỉ báo đang hiệu lực; nhiều tin báo chưa phải đã xác minh.",
+  "search_disabled": "Tra cứu Internet chưa được bật hoặc mô hình không hỗ trợ.",
+  "search_quota": "Tra cứu nguồn công khai đang tạm giới hạn lượt sử dụng; chưa thể xác minh qua Internet.",
+  "search_unavailable": "Chưa truy cập được nguồn công khai để kiểm chứng thông báo.",
+  "no_web_sources": "Không nhận được nguồn web có thể dẫn chứng.",
+  "web_limitation": "Nguồn web xác minh nội dung công khai; không xác thực người gửi tin nhắn hoặc đích liên kết trên thiết bị khách.",
+  "invalid_source_ids": "source_ids chưa tồn tại. Gọi tool lấy nguồn và dùng chính source.id/sources[].id; không tự đặt tên nguồn.",
+  "require_checked_source": "Muốn đánh giá suspicious/no_obvious_signs, hãy gọi analyze_message hoặc tool tra cứu để lấy source.id. Nếu chỉ hướng dẫn chung chưa kiểm tra tin nhắn, dùng status=not_enough_information và source_ids=[].",
+  "available_sources_prefix": "Đã có kết quả tool cho tin nhắn cụ thể. Hãy dẫn source_ids từ server_tool_results, kể cả khi kết luận chưa xác minh được. Các ID có thể dùng: "
+}

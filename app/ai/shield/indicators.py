@@ -1,8 +1,10 @@
 import re
 import unicodedata
 from urllib.parse import urlsplit
+from pathlib import Path
 
 from app.graph.normalize import account, phone
+from app.utils import render_prompt
 
 BANKS = {
     "ACB": ("acb", "a chau"), "TCB": ("tcb", "techcombank"),
@@ -48,15 +50,15 @@ def canonical_indicator(indicator) -> str:
 def validate_report(result, text):
     for index, indicator in enumerate(result.indicators):
         if indicator.raw.casefold() not in text.casefold():
-            raise ValueError(f"Indicator {index}: raw must be a literal source substring, not normalized digits")
+            raise ValueError(render_prompt(Path(__file__).parent / "prompts" / "indicator_raw.md", index=index))
         try:
             canonical_indicator(indicator)
         except ValueError:
-            raise ValueError(f"Indicator {index}: invalid account/phone/URL; choose the correct type and copy only its source value") from None
+            raise ValueError(render_prompt(Path(__file__).parent / "prompts" / "indicator_type.md", index=index)) from None
         if indicator.kind == "bank_account":
             aliases = BANKS.get(bank_code(indicator.bank), (_plain(indicator.bank or ""),))
             if not any(alias and re.search(r"\b" + re.escape(alias) + r"\b", _plain(text)) for alias in aliases):
-                raise ValueError(f"Indicator {index}: bank name/code must also be present in the source text")
+                raise ValueError(render_prompt(Path(__file__).parent / "prompts" / "indicator_bank.md", index=index))
 
 
 def redact_text(text: str) -> str:

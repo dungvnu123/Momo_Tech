@@ -1,0 +1,15 @@
+{
+  "transfer_id": "Bằng chứng giao dịch phải có transfer_id",
+  "conflicting_transfer": "Một nguồn chứa các phiên bản giao dịch mâu thuẫn",
+  "earlier_read": "Bằng chứng mở lại phải dẫn một lần đọc thành công trước đó",
+  "exact_transfer": "Giao dịch mở lại phải khớp chính xác bản ghi nguồn ban đầu",
+  "transfer_attribution": "Thông tin gắn giao dịch mở lại với hồ sơ phải khớp bản ghi ban đầu",
+  "read_triggering_transfer": "Đọc triggering_transfer_id bằng get_transfer hoặc money_flow trước khi kết luận cảnh báo giao dịch",
+  "assess_triggering_transfer": "Cung cấp một mục transaction_assessments cho triggering_transfer_id; vai trò người vay có thể vẫn chưa đủ cơ sở kết luận",
+  "missing_information": "Nêu missing_information cụ thể và phép kiểm tra có thể thực hiện; không dùng kết luận không chắc chắn chung chung",
+  "duplicate_assessment": "Chỉ đánh giá mỗi giao dịch một lần",
+  "observed_transfer": "Chỉ đánh giá giao dịch đã thấy trong kết quả công cụ thành công",
+  "exact_transfer_evidence": "Bằng chứng giao dịch phải dẫn kết quả công cụ chứa đúng giao dịch đó",
+  "hold_warning": "Đề xuất hold cần cảnh báo nơi nhận có phạm vi đã xác minh; nhận định mock hoặc khớp riêng số tài khoản ngân hàng chỉ đủ đề xuất warn hoặc review",
+  "unresolved_simo": "Cảnh báo SIMO đã ghi nhận chưa được xử lý rõ; đề xuất review, warn hoặc hold thay vì allow"
+}

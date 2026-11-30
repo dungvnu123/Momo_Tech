@@ -1,3 +1,6 @@
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
 import asyncio
 import hashlib
 import json
@@ -16,6 +19,8 @@ from app.backend.wallet.runtime import me
 from .media import decode_image
 from .repository import ChatRepository
 from .tools import ChatTools
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/context.json')
 
 
 class MessageIn(BaseModel):
@@ -93,7 +98,7 @@ def register(router, wallet, application):
                 history, sources, inputs = [], [], []
                 for turn in turns:
                     content = turn["message"] + (
-                        "\nNội dung đọc từ ảnh (cần kiểm tra):\n" + turn["image_text"]
+                        _TEXT['image_heading'] + turn["image_text"]
                         if turn["image_text"]
                         else ""
                     )
@@ -110,7 +115,7 @@ def register(router, wallet, application):
                     inputs.append(content)
                     sources.extend(turn["response"].get("sources", []))
                 content = body.message + (
-                    "\nNội dung đọc từ ảnh (cần kiểm tra):\n" + image_text if image_text else ""
+                    _TEXT['image_heading'] + image_text if image_text else ""
                 )
                 tools = ChatTools(
                     wallet.tools,

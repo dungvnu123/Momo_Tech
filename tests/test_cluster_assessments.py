@@ -114,11 +114,11 @@ class ClusterAssessmentTests(unittest.TestCase):
                 validate_assessments(CaseSubmission.model_validate(assessment_case(record_id=record_id)), [step], ["A", "B"], required=True)
         case = assessment_case()
         case["application_assessments"][0]["evidence"][0]["record_ids"] = []
-        with self.assertRaisesRegex(ValueError, "attributed"):
+        with self.assertRaisesRegex(ValueError, "thuộc đúng hồ sơ"):
             validate_assessments(CaseSubmission.model_validate(case), [step], ["A", "B"], required=True)
 
     def test_victim_self_report_blocks_suspected_participant_but_not_review(self):
-        with self.assertRaisesRegex(ValueError, "self-report"):
+        with self.assertRaisesRegex(ValueError, "tự báo bị hại"):
             validate_assessments(CaseSubmission.model_validate(assessment_case(role="suspected_participant")), [self.scope_step()], ["A", "B"], required=True)
         case = assessment_case(role="possible_victim", record_id="ai_report_analysis:R1")
         result = validate_assessments(CaseSubmission.model_validate(case), [self.scope_step()], ["A", "B"], required=True)
@@ -141,11 +141,11 @@ class ClusterAssessmentTests(unittest.TestCase):
     def test_full_scope_read_and_limitations_are_required(self):
         partial = ToolStep(tool_call_id="scope", name="cluster_money_flow",
             result=self.tools.cluster_money_flow(app_ids=["A"]))
-        with self.assertRaisesRegex(ValueError, "entire requested scope"):
+        with self.assertRaisesRegex(ValueError, "toàn bộ phạm vi"):
             validate_assessments(CaseSubmission.model_validate(assessment_case()), [partial], ["A", "B"], required=True)
         case = assessment_case()
         case["cluster_assessment"]["limitations"] = []
-        with self.assertRaisesRegex(ValueError, "truncated"):
+        with self.assertRaisesRegex(ValueError, "bằng chứng bị cắt"):
             validate_assessments(CaseSubmission.model_validate(case), [self.scope_step(limit=1)], ["A", "B"], required=True)
 
     def test_graph_tool_requires_one_bounded_distinct_scope(self):

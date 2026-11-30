@@ -1,7 +1,12 @@
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
 import json
 
 from .transactions import recipient_key, transaction_rows
 from app.graph.normalize import account
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/reports.json')
 
 
 def report_views(context):
@@ -35,6 +40,6 @@ def report_views(context):
             "match_basis": "identifier_only_bank_unavailable" if matched else "reporter_wallet",
             "annotation_mode": analysis.get("mode", "unknown"),
             "verification_status": analysis.get("verification_status", "unverified"),
-            "loan_attribution": "Reporter account or recipient link only; this report does not by itself identify the current loan or KT transaction.",
+            "loan_attribution": _TEXT['loan_attribution'],
         })
     return reports

@@ -1,4 +1,8 @@
 """A single bounded read of case evidence, with explicit victim protection facts."""
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
+
 from collections import Counter, defaultdict
 from math import isfinite
 
@@ -9,6 +13,8 @@ from .loans import applications_at
 from .transactions import transaction_rows, transaction_view
 from .rule_leads import rule_leads
 from .relations import attach_coordination
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/case_snapshot.json')
 
 
 def _technical_profile(app, credit):
@@ -69,7 +75,7 @@ def _technical_profile(app, credit):
         "normal_technical_profile": not adverse and not unknown,
         "night_application": night,
         "source_refs": [app["loan_record_id"], *credit.get("source_refs", [])],
-        "limitation": "These observations do not establish who controlled the wallet or criminal intent.",
+        "limitation": _TEXT['technical_limitation'],
     }
 
 
@@ -155,9 +161,9 @@ def read_case_snapshot(context, ids, *, limit=20, offset=0):
         "as_of": context.cutoff,
         "scope_complete": set(ids) == set(context.ids),
         "cohort_truncated": context.alert.get("context", {}).get("scope_truncated", False),
-        "loan_scope": "Latest disbursement at cutoff or the triggering transfer's explicit loan binding; held attempts are excluded from outflow totals.",
+        "loan_scope": _TEXT['loan_scope'],
         "report_analysis": {"complete": all(row["annotation_mode"] not in {"mock", "unknown"} for row in reports),
-                            "report_count": len(reports), "note": "Stored annotations are unverified; annotation_mode identifies their origin."},
+                            "report_count": len(reports), "note": _TEXT['annotation_note']},
     }
     data = summarize_money(
         [{"app_id": app["app_id"], "amount": app["amount"], "record_id": app["loan_record_id"]} for app in apps],
@@ -200,5 +206,5 @@ def read_case_snapshot(context, ids, *, limit=20, offset=0):
         "review_context": {**{key: value for key, value in reviews.items() if key != "items"},
                            "preview_truncated": reviews["total"] > 10},
     })
-    data["limitations"].append("possible_victim_signal requires victim support/review; it does not verify identity or confirm a victim claim.")
+    data["limitations"].append(_TEXT['victim_limitation'])
     return data

@@ -1,8 +1,14 @@
 """Source-backed application links, without exposing device or reference values."""
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
+
 
 from collections import defaultdict
 
 from .credit import instant
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/relations.json')
 
 
 def attach_coordination(technical, apps):
@@ -89,6 +95,6 @@ def related_applications(context, app_id, relation, offset, limit):
         "readable_app_ids": sorted(context.readable_ids),
         "unreadable_app_ids": sorted(set(peers) - context.readable_ids),
         "assessment_scope_unchanged": True,
-        "coverage": "Exact matching source application fields at cutoff; newly readable applications are bounded to 100 total. Application fields are not versioned.",
-        "limitation": "Shared devices or reference contacts can be legitimate family/workplace links. They do not establish wallet control or criminal intent.",
+        "coverage": _TEXT['coverage'],
+        "limitation": _TEXT['limitation'],
     }

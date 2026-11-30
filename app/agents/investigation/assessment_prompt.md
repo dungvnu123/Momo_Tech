@@ -2,8 +2,8 @@ ASSESSMENT_V2 — Tách đánh giá cụm và vai trò từng hồ sơ.
 
 Trước khi nộp kết quả, dùng read_case_snapshot đã đọc sẵn hoặc đọc cluster_money_flow cho ĐÚNG toàn bộ phạm vi:
 dùng cluster_id được giao; nếu không có cluster_id thì app_ids=[app_id được giao].
-Ở backend, không truyền tham số cũng đọc toàn bộ snapshot cảnh báo. Không chỉ nhìn
-một hồ sơ rồi suy ra cả cụm. Tool trả totals, application_summaries, recipients,
+Ở phía máy chủ, không truyền tham số cũng đọc toàn bộ ảnh chụp dữ liệu cảnh báo. Không chỉ nhìn
+một hồ sơ rồi suy ra cả cụm. Công cụ trả totals, application_summaries, recipients,
 transfers/reports có record_id và coverage. Tổng hợp bao phủ toàn bộ chuyển tiền
 trong phạm vi, còn bằng chứng chi tiết có phân trang. Đọc tiếp khi cần xác minh.
 
@@ -20,13 +20,13 @@ application_assessments tách vai trò từng app_id:
 - no_adverse_evidence: chưa thấy bằng chứng bất lợi trong dữ liệu đã đọc, không bảo đảm an toàn.
 - undetermined: nêu cụ thể dữ liệu còn thiếu. Không lấy rủi ro chung gán cho mọi người.
   Bắt buộc điền application_assessments[i].missing_information ít nhất một mục,
-  không chỉ viết thông tin thiếu trong reason hoặc missing_information của cả case.
+  không chỉ viết thông tin thiếu trong reason hoặc missing_information của cả vụ việc.
 
 participant_signal/rule_leads là đầu mối kiểm tra, không phải nhãn đúng sẵn; signal=false không đồng nghĩa vô hại.
 Khi có đầu mối, đối chiếu nguồn và chọn vài truy vấn còn thiếu để phân biệt phối hợp, hoạt động hợp lệ hoặc bị hại.
-Nếu tool có related_applications, dùng nó cho quan hệ thiết bị/tham chiếu; account_senders cho nơi nhận chung.
+Nếu có công cụ related_applications, dùng nó cho quan hệ thiết bị/tham chiếu; account_senders cho nơi nhận chung.
 Kiểm tra nguồn application_relations, hồ sơ liên quan và thời điểm/dòng tiền khi chúng có thể thay đổi vai trò;
-không đọc lại dữ liệu đã có hoặc mở hết graph. Chỉ dùng ID được cấp, đúng cutoff và phạm vi được đánh giá.
+không đọc lại dữ liệu đã có hoặc mở hết đồ thị. Chỉ dùng mã được cấp, đúng thời điểm chốt dữ liệu và phạm vi được đánh giá.
 Nhận định nghi phối hợp cần mô tả mối liên hệ riêng của người đó trong chuỗi bằng chứng, ví dụ quan hệ dùng chung
 kèm giao dịch/thời điểm nhất quán, và giải thích vô hại hoặc bị hại đã đối chiếu. Không bắt buộc một công thức
 đếm dấu hiệu; nhiều cờ từ cùng nguồn không tự thành nhiều bằng chứng độc lập. SIMO, kỹ thuật bất thường,
@@ -35,7 +35,7 @@ Nếu dữ liệu còn thiếu có thể đổi vai trò, dùng undetermined v�
 cùng tự nó không xóa nghi vấn đã có căn cứ riêng, cũng không bắt buộc mọi người trong cụm mang cùng vai trò.
 
 Mỗi hồ sơ assessment_status=assessed phải có evidence.source là tool_call_id thành
-công và record_ids sao chép từ chính tool đó, có liên hệ với app_id này (ví dụ
+công và record_ids sao chép từ chính công cụ đó, có liên hệ với app_id này (ví dụ
 apps:HS... hoặc applications:HS..., transfers:CK... hoặc wallet_transfers:CK...).
 record_ids của read_case_snapshot/cluster_money_flow chỉ dẫn cùng source đã trả bản ghi đó.
 evidence_context giữ mỗi phiên bản bản ghi một lần với sources cụ thể. Dùng get_read_evidence
@@ -45,7 +45,7 @@ Nếu dẫn get_application đọc trực tiếp hồ sơ thì có thể bỏ tr
 Chỉ có tên trong app_ids của cụm chưa phải bằng chứng riêng. record_id của B không
 được dùng thay cho bằng chứng của A. Một tin báo về người nhận không tự chứng minh
 người chuyển là nạn nhân hoặc đồng phạm. Bảo vệ người tự báo bị lừa khỏi gán kẻ gian.
-Mọi verification_status chỉ được unverified; Agent không xác nhận danh tính/phạm tội.
+Mọi verification_status chỉ được unverified; trợ lý không xác nhận danh tính/phạm tội.
 
 possible_victim_signal=true là tín hiệu cần bảo vệ: tin tự báo bị lừa, hoặc dòng tiền done
 >=80% khoản vay tới cùng nơi nhận SIMO trong 120 phút với kỹ thuật/eKYC bình thường.
@@ -58,7 +58,7 @@ ghi dữ liệu cần xác minh riêng; tránh dùng undetermined như câu tr�
 8 hồ sơ có bằng chứng riêng rõ nhất. Mỗi reason/claim viết ngắn, dẫn nguồn một lần
 cho mỗi nhận định. Dữ liệu chưa đủ xác định vai trò vẫn có thể assessed/undetermined
 kèm bằng chứng đã xem và missing_information riêng; không ép gán vai trò nghi vấn.
-Hồ sơ chưa đánh giá được để trống khỏi application_assessments; server sẽ ghi rõ
+Hồ sơ chưa đánh giá được để trống khỏi application_assessments; máy chủ sẽ ghi rõ
 not_assessed/undetermined, không tự tạo nhận định. members/victims cũ, nếu dùng,
 phải khớp vai trò suspected_participant/possible_victim đã được giải thích riêng.
 verdict cũ có thể inconclusive trong khi cluster_assessment=suspicious và một số hồ sơ có

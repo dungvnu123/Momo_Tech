@@ -9,7 +9,9 @@ from app.agents.base import BaseAgent, format_sse
 from app.services.tool_llm import ToolMessage
 from app.tools import GraphTools
 from app.types.schemas import AgentContext, ChatResponse
+from app.utils import render_prompt
 
+from .prompt_resources import PROMPTS
 from .schemas import CaseSubmission, InvestigationRequest, InvestigationResult, ToolStep
 from .workflow import create_workflow
 
@@ -57,11 +59,11 @@ class InvestigationAgent(BaseAgent):
         request = InvestigationRequest(app_id=app_id.removeprefix("app:"), cluster_id=context.metadata.get("cluster_id"))
         self.llm_client.ensure_ready()
         run_id = uuid4().hex
-        instruction = f"Điều tra hồ sơ app_id={request.app_id}."
+        instruction = render_prompt(PROMPTS / "application_request.md", app_id=request.app_id)
         if request.cluster_id:
-            instruction += f"\nCụm ứng viên được cung cấp: cluster_id={request.cluster_id}."
+            instruction += "\n" + render_prompt(PROMPTS / "cluster_context.md", cluster_id=request.cluster_id)
         if focus:
-            instruction += "\nassessment_focus_app_ids=" + json.dumps(focus) + "\nLượt này đánh giá riêng các hồ sơ trên; vẫn phải đọc tổng hợp TOÀN BỘ cụm để đánh giá cụm và đối chiếu từng hồ sơ."
+            instruction += "\n" + render_prompt(PROMPTS / "assessment_focus.md", focus_json=json.dumps(focus))
         prompt = self.system_prompt
         if self.require_assessments:
             prompt += "\n\n" + Path(__file__).with_name("assessment_prompt.md").read_text(encoding="utf-8")

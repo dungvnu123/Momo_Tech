@@ -1,4 +1,8 @@
 """Bounded, masked reads of the backend snapshot at the alert's timestamp."""
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
+
 from uuid import uuid4
 from typing import Literal
 
@@ -13,6 +17,8 @@ from .evidence.relations import related_applications
 from .cases.context import snapshot_reviews
 from .evidence.credit import credit_profile, instant
 from .evidence.case_snapshot import protected_victim_ids, read_case_snapshot
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/agent_feedback.json')
 
 
 class Arguments(BaseModel):
@@ -39,21 +45,7 @@ class BackendAgentTools:
         "related_applications": ("app_id", "relation", "offset", "limit"),
         "timeline": ("app_id",), "get_transfer": ("transfer_id",),
     }
-    descriptions = {
-        "read_case_snapshot": "Read cluster scope, money totals, per-application evidence, timestamped credit/technical observations, victim signals and reports in one bounded snapshot. Use first; no arguments reads full alert scope. Follow next_offset for transfer evidence.",
-        "credit_profile": "Read timestamped eKYC observations and loan-scoped DPD at alert cutoff, with source IDs and coverage. Missing/live-loan schedules remain unknown. Arrears or failed eKYC alone do not identify an offender.",
-        "get_case_reviews": "Read staff verification of prior Agent results for this alert. Frozen at run start, separate from transaction cutoff; human feedback is not independent transaction proof. Paginate with offset/limit.",
-        "cluster_money_flow": "Read cluster-wide money aggregates, per-application summaries, shared recipients and source record IDs at the alert time. No arguments needed for full alert scope; paginate transfer evidence with limit/offset.",
-        "get_cluster": "Read the alert snapshot, scoped application IDs and signals. No arguments needed.",
-        "get_application": "Read safe application fields; supply app_id from the snapshot.",
-        "tech_profile": "Read aggregate technical signals for app_ids, or the snapshot by default.",
-        "money_flow": "Read masked transfers up to the alert time for app_ids, or the snapshot by default.",
-        "reports_mentioning": "Read report assessments and victim attribution for the snapshot, up to the alert time. No arguments needed.",
-        "account_senders": "Read senders up to the alert time for an opaque recipient node_id from money_flow.",
-        "related_applications": "Follow a readable app_id to applications sharing a device or reference contact at the alert cutoff. Supply relation=shared_device or shared_reference; source-backed links are leads, not role verdicts. Paginate with offset/limit; the original assessment scope stays fixed.",
-        "timeline": "Read event timestamps and types up to the alert time for app_id.",
-        "get_transfer": "Read a transfer_id, especially triggering_transfer_id from get_cluster: SIMO, report links, recipient context and amount relative to loan.",
-    }
+    descriptions = load_prompt_catalog(Path(__file__).parent / "prompts" / "tool_descriptions.json")
 
     def __init__(self, store, alert):
         self.store, self.alert = store, {**alert, "context": dict(alert.get("context") or {})}
@@ -102,13 +94,13 @@ class BackendAgentTools:
         protected = protected_victim_ids(self)
         if set(case.members) & protected or any(item.role == "suspected_participant" and item.app_id in protected
                                                 for item in case.application_assessments):
-            raise ValueError("Victim signals require support or further review; do not classify the borrower as an offender")
+            raise ValueError(_TEXT['protect_victim'])
         if self.review_snapshot["items"]:
             latest = self.review_snapshot["items"][0]["record_id"]
             observed = {r["record_id"] for step in steps if step.result.get("ok")
                         for r in step.result.get("data", {}).get("staff_reviews", [])}
             if latest not in observed:
-                raise ValueError("Read get_case_reviews or get_cluster to consider the latest staff feedback before submitting")
+                raise ValueError(_TEXT['read_reviews'])
 
     def call(self, name, arguments):
         try:
@@ -175,7 +167,7 @@ class BackendAgentTools:
                 data = {"reports": reports[args.offset:args.offset + args.limit], "total": len(reports),
                         "truncated": args.offset + args.limit < len(reports),
                         "next_offset": args.offset + args.limit if args.offset + args.limit < len(reports) else None,
-                        "coverage": "Stored report assessments; annotation_mode identifies simulated annotations."}
+                        "coverage": _TEXT['report_coverage']}
             elif name == "account_senders":
                 kind, bank, account = next(k for k, v in self.tokens.items() if v == args.node_id)
                 rows = account_senders(self,kind,bank,account,args.limit,args.offset)

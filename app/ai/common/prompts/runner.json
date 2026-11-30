@@ -1,0 +1,6 @@
+{
+  "description": "Chỉ trả phân tích có cấu trúc theo yêu cầu",
+  "invalid_format": "Phản hồi trước chưa có cấu trúc hợp lệ. Chỉ trả đúng một lần gọi công cụ bắt buộc.",
+  "required_tool": "Chỉ trả đúng một lần gọi công cụ bắt buộc với đầy đủ trường yêu cầu; không trả văn bản thuần hoặc gọi công cụ khác.",
+  "grounding": "Dùng đúng đoạn nguồn nguyên văn và đầy đủ mã đầu vào. Bỏ chỉ báo nếu không trích được nguồn nguyên văn của nó."
+}

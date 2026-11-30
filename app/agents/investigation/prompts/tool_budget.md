@@ -1,0 +1,1 @@
+Ngân sách còn {remaining} lần gọi công cụ, tính cả submit_case. Đã đọc dữ liệu trong evidence_context thì dùng lại source/record_id đó; không đọc lặp. Khi còn tối đa 2 lượt, chỉ nộp submit_case; thiếu dữ liệu chọn inconclusive và nêu rõ giới hạn.

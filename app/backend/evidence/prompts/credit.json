@@ -1,0 +1,9 @@
+{
+  "live_schedule": "Chưa có lịch trả gắn đúng khoản vay trực tiếp; loại lịch của khoản vay cũ",
+  "no_disbursement": "Chưa quan sát thấy giải ngân tại thời điểm chốt",
+  "unavailable_repayments": "Chưa có lịch trả hoặc dữ liệu các lần trả",
+  "invalid_payments": "Dữ liệu lịch trả/thanh toán không hợp lệ hoặc trùng lặp; DPD chưa biết",
+  "unavailable_ekyc": "Chưa có quan sát eKYC có thời điểm sử dụng được",
+  "excluded_observations": "Đã loại quan sát có thời điểm/kỳ hạn không hợp lệ; độ phủ chưa đầy đủ",
+  "limitation": "eKYC thuộc cấp hồ sơ; lịch sử trả nợ phải khớp đúng khoản vay. Chưa biết không đồng nghĩa an toàn; quá hạn đứng riêng không chứng minh gian lận."
+}

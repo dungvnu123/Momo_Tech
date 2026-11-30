@@ -1,10 +1,14 @@
 from collections import Counter, defaultdict
 from datetime import datetime
 from statistics import median
+from pathlib import Path
 
 from app.graph.normalize import flag, name_match, phone
+from app.utils import load_prompt_catalog, render_prompt
 
 from .schemas import ClusterSummary
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / "prompts" / "context.json")
 
 
 def cluster_summary(store, cluster_id, app_ids):
@@ -54,10 +58,11 @@ def cluster_summary(store, cluster_id, app_ids):
                      or float(row.get("liveness_score", 1)) < 0.85 or int(row.get("ekyc_attempts", 1)) >= 3 for row in ekyc)
     notes = []
     if not ekyc:
-        notes.append("eKYC detail unavailable")
+        notes.append(_TEXT["unavailable_ekyc"])
     coverage = store.report_coverage()
     if not coverage["complete"]:
-        notes.append(f"report coverage {coverage['indexed']}/{coverage['total']}; zero reports is not evidence of safety")
+        notes.append(render_prompt(Path(__file__).parent / "prompts" / "report_coverage.md",
+                                   indexed=coverage["indexed"], total=coverage["total"]))
     return ClusterSummary(
         cluster_id=cluster_id, app_ids=app_ids, size=count,
         applied_span_hours=(max(times) - min(times)).total_seconds() / 3600,

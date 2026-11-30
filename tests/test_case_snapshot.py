@@ -76,7 +76,7 @@ class CaseSnapshotTests(unittest.TestCase):
         self.assertEqual(row["rapid_simo_amount"], 800000)
         self.assertTrue(row["normal_technical_profile"])
         case = CaseSubmission.model_validate(submission("unused", verdict="fraud_ring", members=["A"]))
-        with self.assertRaisesRegex(ValueError, "Victim signals"):
+        with self.assertRaisesRegex(ValueError, "Dấu hiệu nạn nhân"):
             tools.validate_case(case, [])
 
     def test_held_and_non_simo_transfers_do_not_create_rapid_simo_evidence(self):
@@ -105,7 +105,7 @@ class CaseSnapshotTests(unittest.TestCase):
                 self.assertEqual(row["victim_signal_source_refs"], ["transfers:CK00001"])
                 self.assertEqual(data["protected_victim_app_ids"], ["A"])
                 case = CaseSubmission.model_validate(submission("unused", verdict="fraud_ring", members=["A"]))
-                with self.assertRaisesRegex(ValueError, "Victim signals"):
+                with self.assertRaisesRegex(ValueError, "Dấu hiệu nạn nhân"):
                     tools.validate_case(case, [])
 
     def test_same_account_number_in_different_banks_is_not_one_simo_recipient(self):
@@ -184,7 +184,7 @@ class CaseSnapshotTests(unittest.TestCase):
         self.assertEqual(data["technical_summary"]["shared_reference_count"], 2)
         self.assertEqual(data["technical_summary"]["max_reference_applications"], 2)
         case = CaseSubmission.model_validate(submission("unused", verdict="fraud_ring", members=["B"]))
-        with self.assertRaisesRegex(ValueError, "Victim signals"):
+        with self.assertRaisesRegex(ValueError, "Dấu hiệu nạn nhân"):
             tools.validate_case(case, [])
 
 

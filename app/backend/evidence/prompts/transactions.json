@@ -1,0 +1,4 @@
+{
+  "report_match_limitation": "Định danh trong tin báo chưa có phạm vi ngân hàng; khớp số tài khoản ngân hàng cần được xác minh đúng ngân hàng.",
+  "coverage": "Giao dịch đến as_of; số tổng hợp bao phủ mọi dòng, chi tiết giao dịch được phân trang."
+}

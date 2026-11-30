@@ -1,5 +1,11 @@
 """Bounded investigation leads from observed rules, never borrower verdicts."""
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
+
 from collections import defaultdict
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/rule_leads.json')
 
 
 def rule_leads(apps, transfers, technical, victims, *, limit=6):
@@ -22,7 +28,7 @@ def rule_leads(apps, transfers, technical, victims, *, limit=6):
         [row["record_id"] for row in adverse],
         lambda first: [{"tool": "related_applications", "arguments": {
             "app_id": first, "relation": "shared_device", "limit": 20}}],
-        "Device/SIM changes or authorized assistance can explain technical anomalies; check attributable coordination and possible account takeover.")
+        _TEXT['technical_alternative'])
 
     recipients = defaultdict(list)
     for row in transfers:
@@ -37,7 +43,7 @@ def rule_leads(apps, transfers, technical, victims, *, limit=6):
                 [row["record_id"] for row in rows],
                 lambda first, node=node: [{"tool": "account_senders", "arguments": {
                     "node_id": node, "limit": 20, "offset": 0}}],
-                "A legitimate merchant or a scam collector receiving victims' money can also have many senders; compare sender control and victim evidence.")
+                _TEXT['recipient_alternative'])
 
     for relation, fields in (("shared_device", ("device_id",)),
                              ("shared_reference", ("ref1_phone", "ref2_phone"))):
@@ -52,6 +58,6 @@ def rule_leads(apps, transfers, technical, victims, *, limit=6):
             add(relation, identifiers, ["technical_snapshot:" + identifier for identifier in identifiers],
                 lambda first, relation=relation: [{"tool": "related_applications", "arguments": {
                     "app_id": first, "relation": relation, "limit": 20}}],
-                "Household members, colleagues or an authorized helper can share this relation; compare timing, money and independent technical evidence.")
+                _TEXT['shared_relation_alternative'])
     return {"items": leads[:limit], "total": len(leads), "truncated": len(leads) > limit,
-            "purpose": "Rule hypotheses guide evidence reads, not role labels. Cite observed source records, check counterevidence and protect possible victims."}
+            "purpose": _TEXT['purpose']}

@@ -1,0 +1,1 @@
+Dẫn nguồn và giá trị record_id chính xác bên dưới. Thiếu chi tiết không phải bằng chứng an toàn. Mở chi tiết bị lược bằng get_read_evidence(source,app_ids,record_type,offset,limit); mọi bản ghi vẫn được giữ trên máy chủ dù mã của chúng không được liệt kê ở đây.

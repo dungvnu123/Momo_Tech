@@ -104,7 +104,7 @@ class InvestigationTests(unittest.IsolatedAsyncioTestCase):
         result = await self.agent(client).investigate("A")
         self.assertEqual(result.status, "completed")
         self.assertEqual(result.case.verdict, "fraud_ring")
-        self.assertIn("requires members", result.steps[1].result["error"]["fields"][0]["message"])
+        self.assertIn("yêu cầu members", result.steps[1].result["error"]["fields"][0]["message"])
 
     async def test_failed_tool_cannot_be_used_as_evidence(self):
         client = ScriptedClient(turn("read-1", "get_application", {"app_id": "missing"}),

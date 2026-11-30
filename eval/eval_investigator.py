@@ -28,16 +28,32 @@ POLICY_FILES = (
     "app/agents/investigation/schemas.py",
     "app/agents/investigation/context.py",
     "app/agents/investigation/assessments.py",
+    "app/agents/investigation/prompt_resources.py",
+    "app/agents/base.py",
     "app/backend/evidence/case_snapshot.py",
     "app/backend/evidence/validation.py",
     "app/backend/agent_tools.py",
     "app/services/deepseek_client.py",
     "app/services/json_payload.py",
+    "app/utils/__init__.py",
+    "app/utils/prompt.py",
+)
+
+POLICY_PROMPT_DIRS = (
+    "app/agents/investigation/prompts",
+    "app/backend/prompts",
+    "app/backend/evidence/prompts",
+    "app/backend/cases/prompts",
+    "app/tools/prompts",
 )
 
 
 def investigation_policy(model, database, persist, *, source_root=ROOT):
-    return signature(model, files=[source_root / name for name in POLICY_FILES],
+    files = [source_root / name for name in POLICY_FILES]
+    resources = {path for directory in POLICY_PROMPT_DIRS for path in (source_root / directory).rglob("*")
+                 if path.is_file() and path.suffix.lower() in {".md", ".json"}}
+    files.extend(sorted(resources, key=lambda path: path.relative_to(source_root).as_posix()))
+    return signature(model, files=files,
                      extra={"database": str(database), "persist": persist})
 
 

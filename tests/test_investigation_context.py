@@ -135,7 +135,7 @@ class InvestigationContextTests(unittest.TestCase):
         self.assertEqual(memory["reads"][0]["data"]["reports"], step.result["data"]["reports"])
         case = CaseSubmission(verdict="inconclusive", confidence=0.2, benign_explanation="Cần kiểm tra",
             evidence=[{"claim": "Claim about omitted detail", "source": "read-1", "record_ids": ["apps:A"]}])
-        with self.assertRaisesRegex(ValueError, "omitted"):
+        with self.assertRaisesRegex(ValueError, "bị lược"):
             validate_visible_evidence(case, [step], visible_record_sources(memory))
         full = evidence_context([step], max_chars=100000)
         validate_visible_evidence(case, [step], visible_record_sources(full))

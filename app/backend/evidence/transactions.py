@@ -1,9 +1,14 @@
+from pathlib import Path
+from app.utils import load_prompt_catalog, render_prompt
+
 from collections import defaultdict
 from datetime import datetime
 
 from app.graph.normalize import name_match
 from .loans import applications_at
 from .live_transactions import live_transactions
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/transactions.json')
 
 
 def boolean(value):
@@ -65,7 +70,7 @@ def transaction_view(context, row, reports):
             r["annotation_mode"] not in {"mock", "unknown"} and
             r["recipient_match_basis"].get(node_id) in {"wallet_identifier", "bank_qualified_identifier"} for r in matching_reports),
         "report_ids": [r["report_id"] for r in matching_reports],
-        "report_match_limitation": "Report identifiers have no bank scope; a bank account-number match needs bank verification.",
+        "report_match_limitation": _TEXT['report_match_limitation'],
     }
 
 
@@ -84,12 +89,13 @@ def money_flow(context, ids, reports, offset=0, limit=50):
     recipients = sorted({v["recipient_node_id"] for v in views})
     return {
         "app_ids": ids[:100], "fast_out_stranger": fast,
-        "summary": f"{len(fast)}/{len(ids)} hồ sơ chuyển ít nhất 80% khoản vay tới người khác tên trong 2 giờ; đây là tín hiệu, chưa xác định vai trò người vay.",
+        "summary": render_prompt(Path(__file__).parent / "prompts" / "money_flow_summary.md",
+                                 fast_count=len(fast), app_count=len(ids)),
         "recipients": recipients[:50], "recipient_count": len(recipients),
         "shared_recipients": {node: sorted(apps)[:100] for node, apps in senders.items() if len(apps) >= 2},
         "simo_flagged_transfer_ids": [v["transfer_id"] for v in views if v["simo_flag"] is True],
         "transfers": views[offset:offset + limit], "transfer_count": len(views),
         "truncated": offset + limit < len(views),
         "next_offset": offset + limit if offset + limit < len(views) else None,
-        "coverage": "Transfers through as_of; aggregates cover all rows, transfer details are paginated.",
+        "coverage": _TEXT['coverage'],
     }

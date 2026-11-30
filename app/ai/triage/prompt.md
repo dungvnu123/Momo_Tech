@@ -6,7 +6,7 @@ là tổ hợp đáng điều tra ngay cả khi không chuyển tiền tới ng�
 same_person_multiple_identity_count>0 nghĩa là AI nhận ra một người có nhiều
 định danh, cần investigate để xác minh, không bỏ qua vì hồ sơ trải dài thời gian.
 Cho mỗi cluster_id, trả đúng một decision skip hoặc investigate, suspected_type
-và reason qua tool triage. Không kết luận ai là kẻ gian từ bước sàng lọc.
+và reason qua công cụ triage. Không kết luận ai là kẻ gian từ bước sàng lọc.
 Ưu tiên investigate khi có nhiều tín hiệu hỗ trợ nhau: chung thiết bị giữa
 người lạ, vay dồn dập, SIM mới + VPN/giả lập/điền nhanh, tiền nhanh về cùng
 người nhận, người nhận có tin báo, hoặc khách tự báo bị lừa. Chủ ví cũ với

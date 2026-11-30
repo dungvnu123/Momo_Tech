@@ -183,6 +183,39 @@ class EvaluationHTTPBudgetTests(unittest.IsolatedAsyncioTestCase):
 
 
 class InvestigationResumeTests(unittest.TestCase):
+    def test_policy_tracks_prompt_resource_edits_additions_deletions_and_loader(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in POLICY_FILES:
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("original", encoding="utf-8")
+
+            def policy():
+                return investigation_policy("deepseek-flash", "source", False, source_root=root)
+
+            initial = policy()
+            for name, original, changed in (
+                ("app/agents/investigation/prompts/request.md", "Chỉ đọc nguồn đã có.", "Chỉ dẫn nguồn đã đọc."),
+                ("app/backend/prompts/tools.json", '{"read":"Đọc bằng chứng."}', '{"read":"Đọc đúng bằng chứng."}'),
+            ):
+                with self.subTest(resource=name):
+                    path = root / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(original, encoding="utf-8")
+                    added = policy()
+                    self.assertNotEqual(initial, added)
+                    self.assertEqual(added, policy())
+                    path.write_text(changed, encoding="utf-8")
+                    edited = policy()
+                    self.assertNotEqual(added, edited)
+                    path.unlink()
+                    self.assertNotEqual(edited, policy())
+                    self.assertEqual(initial, policy())
+            loader = root / "app/utils/prompt.py"
+            loader.write_text("changed loader", encoding="utf-8")
+            self.assertNotEqual(initial, policy())
+
     def test_policy_changes_when_context_workflow_or_guard_code_changes(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

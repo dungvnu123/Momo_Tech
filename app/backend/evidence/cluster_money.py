@@ -1,6 +1,11 @@
+from pathlib import Path
+from app.utils import load_prompt_catalog
+
 from app.tools.cluster_summary import summarize_money
 from .transactions import transaction_rows, transaction_view
 from .loans import applications_at
+
+_TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/cluster_money.json')
 
 
 def cluster_money_flow(context, ids, *, limit=20, offset=0):
@@ -14,5 +19,5 @@ def cluster_money_flow(context, ids, *, limit=20, offset=0):
     return summarize_money(applications, transfers, reports, cluster_id=context.alert["cluster_id"], limit=limit, offset=offset,
         coverage={"as_of": context.cutoff, "scope_complete": set(ids) == set(context.ids),
                   "cohort_truncated": context.alert.get("context",{}).get("scope_truncated",False),
-                  "loan_scope": "Latest disbursement through as_of, or the triggering transfer's explicit loan binding; held attempts excluded from outflow totals.",
-                  "report_analysis": "Stored backend annotations; each report includes annotation_mode and match_basis."})
+                  "loan_scope": _TEXT['loan_scope'],
+                  "report_analysis": _TEXT['report_analysis']})
