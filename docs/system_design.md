@@ -2,7 +2,7 @@
 
 > Trợ lý AI truy vết đường dây gian lận và lừa đảo tín dụng. Bản thiết kế khớp với code trên nhánh `dev_nghi`.
 > Nguyên tắc: **AI là bộ não, đồ thị là trí nhớ** — luật chỉ khoanh vùng rộng để không bỏ sót; mọi phán định có giá trị (kẻ gian hay nạn nhân hay vô hại) là việc của AI.
-> Dữ liệu mô phỏng hoàn toàn (200.000 hồ sơ, thương hiệu "FinVay" hư cấu). Mọi con số dưới đây **đã đo** trên seed chuẩn `20261127` trừ khi ghi "mục tiêu".
+> Dữ liệu mô phỏng hoàn toàn (200.000 hồ sơ, thương hiệu "F1 Vay" hư cấu). Mọi con số dưới đây **đã đo** trên seed chuẩn `20261127` trừ khi ghi "mục tiêu".
 
 ---
 
@@ -199,7 +199,7 @@ Tông hồng magenta, font Be Vietnam Pro. **Màn đội rủi ro** (`/`) gồm 
 | Khách | Tình huống | Luật bắt (giả lập) | Kết quả |
 |---|---|---|---|
 | 1 | Dụ vay rồi chuyển — tài khoản đã bị 4 người báo | Tài khoản bị báo + rút gần hết khoản vay cho người lạ | **Rủi ro cao** — khuyên huỷ |
-| 1 | Giả bên thu hồi nợ — nộp "phí phạt" vào tài khoản công ty | Nội dung trả nợ/tất toán + người nhận chưa quen | **Rủi ro cao** — khuyên huỷ (FinVay chỉ thu nợ trong app) |
+| 1 | Giả bên thu hồi nợ — nộp "phí phạt" vào tài khoản công ty | Nội dung trả nợ/tất toán + người nhận chưa quen | **Rủi ro cao** — khuyên huỷ (F1 Vay chỉ thu nợ trong app) |
 | 2 | Dụ vay rồi chuyển — tài khoản SIMO gắn cờ | SIMO | **Rủi ro cao** — khuyên huỷ |
 | 2 | Link giả "tất toán giảm 50% lãi" đòi OTP | Link lạ + đòi OTP | Lá chắn: **Lừa đảo** |
 | 3 | Dụ vay rồi chuyển — tài khoản mới tinh, dặn lưu danh bạ | Vay xong chuyển hết + số vừa lưu 0 phút + nội dung "xác minh" | **Rủi ro cao** — khuyên huỷ |

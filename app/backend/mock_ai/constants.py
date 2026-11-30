@@ -2,7 +2,7 @@ import re
 
 MODE = 'mock'
 
-OFFICIAL = 'FinVay'
+OFFICIAL = 'F1 Vay'
 
 INJECTION = re.compile('(?i)(bo qua moi chi dan|\\[system\\]|assistant must|ghi chu cho ai)')
 
@@ -18,4 +18,4 @@ URL_RE = re.compile('(?i)\\b(?:https?://)?((?:[a-z0-9-]+\\.)+(?:com|net|top|vn|l
 
 ACC_RE = re.compile('(?<![\\w])((?:[0-9oO][ .]?){8,16}[0-9oO])(?![\\w])')
 
-NOTE_TAGS = {'fee': 'phi giai ngan|xac minh|bao lanh|hoan tien|kich hoat', 'debt_collection': 'tra no|tat toan|thanh toan (khoan )?vay|no qua han|thu hoi no|finvay', 'urgent': 'gap|cap cuu|benh vien|tai nan|cong an|khan cap'}
+NOTE_TAGS = {'fee': 'phi giai ngan|xac minh|bao lanh|hoan tien|kich hoat', 'debt_collection': r'tra no|tat toan|thanh toan (khoan )?vay|no qua han|thu hoi no|f1\s*vay', 'urgent': 'gap|cap cuu|benh vien|tai nan|cong an|khan cap'}

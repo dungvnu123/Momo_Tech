@@ -21,7 +21,7 @@ def report(store, acc, msg_id, text, result, ts, notify):
         if message["report_id"]:
             return json.loads(store.q("SELECT analysis FROM reports WHERE report_id=?", message["report_id"])[0]["analysis"])
         rid = "TBL" + uuid4().hex
-        store.run("INSERT INTO reports VALUES (?,?,?,?,?,?)", rid, ts, acc["phone"], "App FinVay", text,
+        store.run("INSERT INTO reports VALUES (?,?,?,?,?,?)", rid, ts, acc["phone"], "App F1 Vay", text,
                   json.dumps(result, ensure_ascii=False))
         store.run("UPDATE khach_inbox SET reported_verdict=?,is_read=TRUE,report_id=? WHERE msg_id=?",
                   result["verdict"], rid, msg_id)

@@ -12,4 +12,4 @@ def extract_indicators(text: str) -> dict:
     nums = [norm_number(m) for m in ACC_RE.findall(text)]
     nums = [n for n in nums if n.isdigit() and 8 <= len(n) <= 16]
     phones = [n for n in nums if len(n) == 10 and n[0] == '0']
-    return {'accounts': [n for n in nums if n not in phones], 'phones': phones, 'urls': [u for u in URL_RE.findall(text) if not u.lower().startswith(OFFICIAL.lower() + '.')]}
+    return {'accounts': [n for n in nums if n not in phones], 'phones': phones, 'urls': [u for u in URL_RE.findall(text) if not u.lower().startswith(OFFICIAL.replace(' ', '').lower() + '.')]}

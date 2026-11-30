@@ -34,8 +34,8 @@ def warn_customers(store, indicator):
                        phone, indicator):
             continue   # đã cảnh báo khách này về chỉ báo này rồi
         store.run("INSERT INTO khach_inbox (phone, ts, sender, body, kind) VALUES (?,?,?,?,?)", phone,
-                  vntime_now().isoformat(timespec="seconds"), "FinVay",
-                  f"[FinVay] CANH BAO: tai khoan/so {shown} ma Quy khach da luu hoac tung chuyen tien da duoc XAC MINH la lua dao{scope}. "
+                  vntime_now().isoformat(timespec="seconds"), "F1 Vay",
+                  f"[F1 Vay] CANH BAO: tai khoan/so {shown} ma Quy khach da luu hoac tung chuyen tien da duoc XAC MINH la lua dao{scope}. "
                   "Khong chuyen them tien. Neu da bi yeu cau vay/chuyen tien, hay bao lua dao trong ung dung.", "official")
         sent += 1
     return sent

@@ -110,7 +110,7 @@ const children = [
   gap(),
 
   h1('6. Dữ liệu mô phỏng'),
-  p('Dữ liệu giả hoàn toàn (thương hiệu “FinVay” hư cấu), bám ràng buộc thật: mỗi người một ví chính chủ, khoản vay luôn giải ngân về ví đó. Gồm 6 bảng có mốc thời gian (01/06 → 25/11/2026): 200.000 hồ sơ (nộp → eKYC → duyệt → giải ngân, kỳ hạn 3 tháng), 235.975 lần thử eKYC, 519.342 kỳ trả, 328.221 lần trả, 77.783 lượt chuyển tiền sau giải ngân kèm ngữ cảnh người nhận, 105 tin báo (5 tin chứa câu tiêm lệnh). Quá hạn không có cột chốt sẵn mà tính tại từng thời điểm. Cài sẵn:'),
+  p('Dữ liệu giả hoàn toàn (thương hiệu “F1 Vay” hư cấu), bám ràng buộc thật: mỗi người một ví chính chủ, khoản vay luôn giải ngân về ví đó. Gồm 6 bảng có mốc thời gian (01/06 → 25/11/2026): 200.000 hồ sơ (nộp → eKYC → duyệt → giải ngân, kỳ hạn 3 tháng), 235.975 lần thử eKYC, 519.342 kỳ trả, 328.221 lần trả, 77.783 lượt chuyển tiền sau giải ngân kèm ngữ cảnh người nhận, 105 tin báo (5 tin chứa câu tiêm lệnh). Quá hạn không có cột chốt sẵn mà tính tại từng thời điểm. Cài sẵn:'),
   table([700, 2300, 900, W - 3900], [
     ['', 'Kiểu', 'Hồ sơ', 'Dấu vết'],
     ['A', 'Ví bị thuê/mua', '8', 'Vay xong chia tiền vào 6 tài khoản gom (2 ví + 4 ngân hàng, mỗi cái một tên); 23 tin báo rải trên 6 tài khoản, nối qua chung hotline và tên miền; 2 hồ sơ chờ giải ngân chỉ lộ qua thiết bị chung'],

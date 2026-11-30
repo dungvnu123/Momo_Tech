@@ -38,7 +38,7 @@
 <text x="960" y="76" font-size="18" font-weight="500" fill="#475467" text-anchor="middle" data-max-width="1700">Luật tìm đầu mối • Graph nối bằng chứng • AI phân tích • Nhân viên xác minh</text>
 <rect x="396" y="91" width="1138" height="21" rx="7" fill="#eaf0fa" stroke="none"/>
 <text x="965" y="106" font-size="12.8" font-weight="700" fill="#39547b" text-anchor="middle" data-max-width="1090">KHỐI 02–03 LÀ CÁC MODULE TRONG CÙNG MỘT ỨNG DỤNG FASTAPI :4420</text>
-<text x="1742" y="105" font-size="12.3" font-weight="500" fill="#667085" text-anchor="middle" data-max-width="290">Theo code hiện có • 30/11/2026</text>
+<text x="1742" y="105" font-size="12.3" font-weight="500" fill="#667085" text-anchor="middle" data-max-width="290">Theo code hiện có • 01/12/2026</text>
 <rect x="28" y="120" width="310" height="650" rx="20" fill="url(#orange)" stroke="#e66a25" stroke-width="1.6" stroke-dasharray="6 4"/>
 <text x="45" y="153" font-size="21" font-weight="800" fill="#122037" text-anchor="start" data-max-width="276">01 / NGƯỜI DÙNG &amp; WEB</text>
 <path d="M44 166 H322" stroke="#e66a25" stroke-opacity=".18"/>
@@ -56,7 +56,7 @@
 <rect x="56" y="193" width="34" height="34" rx="10" fill="#fff0e5" stroke="none"/>
 <use href="#user" x="61" y="198" width="24" height="24" fill="none" stroke="#e66a25" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="100" y="215" font-size="22" font-weight="750" fill="#132037" text-anchor="start" data-max-width="210">Khách hàng</text>
-<text x="61" y="241" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Ví FinVay • gửi tin / ảnh</text>
+<text x="61" y="241" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Ví F1 Vay • gửi tin / ảnh</text>
 <text x="61" y="262" font-size="15.5" font-weight="450" fill="#334155" text-anchor="start" data-max-width="244">Nhận cảnh báo khi chuyển tiền</text>
 </g>
 <g data-card="Đội rủi ro" data-x="44" data-y="300" data-width="278" data-height="106">
@@ -104,11 +104,11 @@
 <text x="429" y="344" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Nhân viên: role + phiên</text>
 <text x="429" y="365" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">HMAC cookie • scrypt</text>
 </g>
-<g data-card="Ví FinVay" data-x="644" data-y="262" data-width="216" data-height="122">
+<g data-card="Ví F1 Vay" data-x="644" data-y="262" data-width="216" data-height="122">
 <rect x="644" y="262" width="216" height="122" rx="13" fill="#ffffff" stroke="#3266d5" stroke-width="1.35"/>
 <rect x="656" y="275" width="34" height="34" rx="10" fill="#eaf1ff" stroke="none"/>
 <use href="#transfer" x="661" y="280" width="24" height="24" fill="none" stroke="#3266d5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="700" y="297" font-size="20" font-weight="750" fill="#132037" text-anchor="start" data-max-width="148">Ví FinVay</text>
+<text x="700" y="297" font-size="20" font-weight="750" fill="#132037" text-anchor="start" data-max-width="148">Ví F1 Vay</text>
 <text x="661" y="323" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Khoản vay • hộp tin</text>
 <text x="661" y="344" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Người nhận • chuyển tiền</text>
 <text x="661" y="365" font-size="14.6" font-weight="450" fill="#334155" text-anchor="start" data-max-width="182">Lịch sử giao dịch</text>

@@ -30,7 +30,7 @@ $("#m-follow").onclick = () => {
   const amt = (CUR.body.match(/(\d{1,3}(?:\.\d{3})+)d/) || [])[1] || "";
   go("transfer");
   $("#tx-id").value = acc; $("#tx-bank").value = bank; $("#tx-name").value = name.trim(); $("#tx-amt").value = amt.replace(/\./g, "");
-  $("#tx-note").value = /thu hoi no|qua han|tat toan/i.test(body) ? "tra no FinVay" : /benh vien|gap/i.test(body) ? "chuyen gap cho me"
+  $("#tx-note").value = /thu hoi no|qua han|tat toan/i.test(body) ? "tra no F1 Vay" : /benh vien|gap/i.test(body) ? "chuyen gap cho me"
                       : /xac minh/i.test(body) ? "xac minh ho so" : "chuyen tien";
   $("#tx-save").checked = /danh ba/i.test(body);
   if (!acc) alert("Tin này không có số tài khoản để chuyển — thử nút “Báo lừa đảo”.");

@@ -29,5 +29,5 @@ def analyze_report(text: str, sender_verified: bool=False) -> dict:
     else:
         verdict, conf = ('safe', 0.4)
         reasons.append('Không thấy dấu hiệu yêu cầu chuyển tiền.')
-    advice = 'Không chuyển tiền. Thanh toán chỉ trong ứng dụng FinVay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.' if verdict != 'safe' else 'Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.'
+    advice = 'Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.' if verdict != 'safe' else 'Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.'
     return {'verdict': verdict, 'confidence': conf, 'reporter_is_victim': is_victim, 'indicators': ind, 'reasons': reasons, 'advice': advice, 'mode': MODE}

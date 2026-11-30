@@ -63,7 +63,7 @@ class TransferScenarios:
                 to_bank="VCB",
                 to_name="CONG TY THU HOI NO AN BINH",
                 amount=self.rng.randrange(500000, 3000001, 100000),
-                note="tra no FinVay",
+                note="tra no F1 Vay",
             )
         else:
             body = dict(

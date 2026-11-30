@@ -181,7 +181,7 @@ scams = [
      "Ho so cua Quy khach dang bi treo do sai thong tin. De xac minh, vui long vay {amt}d tren ung dung roi chuyen toan bo vao "
      "STK {acc} ngan hang {bank} - {name}. He thong se hoan lai trong 15 phut. Lien he 0889 123 456 neu can ho tro."),
     (simo_acc, simo_bank, "TRAN VAN HAU",
-     "FINVAY THONG BAO: Quy khach duoc ho tro khoan vay uu dai {amt}d. Sau khi nhan tien, chuyen lai {amt}d vao tk {acc} {bank} "
+     "F1 VAY THONG BAO: Quy khach duoc ho tro khoan vay uu dai {amt}d. Sau khi nhan tien, chuyen lai {amt}d vao tk {acc} {bank} "
      "chu tk {name} de kich hoat goi lai suat 0%."),
     (fresh_acc, "TCB", "LE MINH QUAN",
      "Chao ban, minh la nhan vien ho tro khoan vay. Ban vua duoc duyet khoan vay {amt}d, can chuyen lai toan bo vao {bank} {acc} ({name}) "
@@ -193,12 +193,12 @@ fresh3 = "".join(secrets.choice("0123456789") for _ in range(12))
 PERSONAS = [
     ("① Dụ vay rồi chuyển — tài khoản nhận đã bị nhiều người báo · ② Giả bên thu hồi nợ đòi trả vào tài khoản cá nhân", 2_000_000, [
         (7, "+84 9{r}", scams[0][3].format(amt="{amt}", acc=scams[0][0], bank=scams[0][1], name=scams[0][2]), "unknown"),
-        (95, "+84 8{r}", "[Thong bao] Phong Thu hoi no FinVay: khoan vay cua Quy khach da qua han 5 ngay. Thanh toan ngay 1.500.000d phi phat cham tra vao "
+        (95, "+84 8{r}", "[Thong bao] Phong Thu hoi no F1 Vay: khoan vay cua Quy khach da qua han 5 ngay. Thanh toan ngay 1.500.000d phi phat cham tra vao "
                          "STK " + fresh2 + " VCB - CONG TY THU HOI NO AN BINH truoc 17h hom nay de tranh bi khoi kien.", "unknown"),
     ]),
     ("① Dụ vay rồi chuyển — tài khoản nhận bị SIMO gắn cờ · ② Link giả “tất toán giảm lãi” đòi mã OTP", 2_500_000, [
         (9, "+84 9{r}", scams[1][3].format(amt="{amt}", acc=scams[1][0], bank=scams[1][1], name=scams[1][2]), "unknown"),
-        (40, "FinVay-CSKH", "FinVay: Quy khach duoc GIAM 50% LAI khi tat toan som. Truy cap finvay-tattoan.com va nhap ma OTP vua nhan "
+        (40, "F1 Vay-CSKH", "F1 Vay: Quy khach duoc GIAM 50% LAI khi tat toan som. Truy cap f1vay-tattoan.com va nhap ma OTP vua nhan "
                             "de xac nhan. Uu dai het han sau 2 gio.", "unknown"),
     ]),
     ("① Dụ vay rồi chuyển — tài khoản mới tinh, bị dặn “lưu số vào danh bạ” · ② Người thân nhờ chuyển gấp (Zalo bị chiếm)", 4_500_000, [
@@ -218,9 +218,9 @@ for i, a in enumerate(demo):
     amt = f"{int(a['amount']):,}".replace(",", ".")
     due = cur.execute("SELECT total_due FROM schedule WHERE app_id=%s ORDER BY term_no LIMIT 1", (a["app_id"],)).fetchone()
     due = f"{int(due['total_due']) if due else 1_000_000:,}".replace(",", ".")
-    msgs = [(a["disbursed_at"], "FinVay", f"[FinVay] Khoan vay {amt}d cua Quy khach da duoc giai ngan ve vi. Ky thanh toan dau tien xem trong ung dung.", "official"),
-            ((now - timedelta(days=1)).isoformat(timespec="seconds"), "FinVay",
-             "[FinVay] FinVay KHONG BAO GIO yeu cau chuyen tien vao tai khoan ca nhan hay thu phi giai ngan/xac minh. "
+    msgs = [(a["disbursed_at"], "F1 Vay", f"[F1 Vay] Khoan vay {amt}d cua Quy khach da duoc giai ngan ve vi. Ky thanh toan dau tien xem trong ung dung.", "official"),
+            ((now - timedelta(days=1)).isoformat(timespec="seconds"), "F1 Vay",
+             "[F1 Vay] F1 Vay KHONG BAO GIO yeu cau chuyen tien vao tai khoan ca nhan hay thu phi giai ngan/xac minh. "
              "Moi khoan thanh toan chi thuc hien trong ung dung. Tuyet doi khong cung cap OTP.", "official")]
     for mins, sender, body, kind in scam_msgs:
         msgs.append(((now - timedelta(minutes=mins)).isoformat(timespec="seconds"), sender.format(r=f"{secrets.randbelow(10**8):08d}"),

@@ -30,14 +30,14 @@ Chuyển thể nguyên vẹn cấu trúc, nhịp cuộn, hiệu ứng đồ họ
 
 ## 4. Bản đồ chuyển thể 14 section sang Thiên La
 1. **Intro + Floating Notch Masthead + Drawer:** logo `assets/brand/thien-la-logo-cf4276e4a5.png`, menu *Cơ chế · Màn hình · Kiến trúc · Kết quả · FAQ*, nút *Mở Bàn điều hành →* (`./`).
-2. **Hero (`#hero`):** *"Một người bị lừa báo tin, cả đường dây lộ diện."* + 2 CTA: `Mở Bàn điều hành` (`./`) và `Thử Ví FinVay` (`vi/`), nền hồng phấn `#fee5f6` với terrain/beam hồng-tím và 3D WebGL.
+2. **Hero (`#hero`):** *"Một người bị lừa báo tin, cả đường dây lộ diện."* + 2 CTA: `Mở Bàn điều hành` (`./`) và `Thử Ví F1 Vay` (`vi/`), nền hồng phấn `#fee5f6` với terrain/beam hồng-tím và 3D WebGL.
 3. **Scroll Story (`#transform`):** 4 nhịp (*1 tin báo → Bóc chỉ báo AI → Đồ thị lộ cụm → Cảnh báo trước giải ngân*) ghép 9 thẻ màn hình/chỉ báo trên khối tương phản TechDay Wine (`#1b0c13` → `#471027`).
 4. **Bento (`#problem`):** 4 card kèm sơ đồ SVG động (*Lá chắn tin báo*, *Đồ thị bằng chứng*, *Cảnh báo chuyển tiền*, *Agent kiểm chứng 12 tool call*).
-5. **Live UI Previews (`#ships`):** 6 card xem trước màn hình thật (*Tổng quan*, *Lá chắn*, *Giám sát giao dịch*, *Điều tra & xác minh*, *Kho chỉ báo*, *Ví FinVay*) bấm mở thẳng sang ứng dụng.
+5. **Live UI Previews (`#ships`):** 6 card xem trước màn hình thật (*Tổng quan*, *Lá chắn*, *Giám sát giao dịch*, *Điều tra & xác minh*, *Kho chỉ báo*, *Ví F1 Vay*) bấm mở thẳng sang ứng dụng.
 6. **Kiến trúc & Dữ liệu (`#formats`, `#stack`):** 4 đầu ra từ một nguồn sự kiện + trình tương tác IDE/3 lớp (*Luật Realtime · Đồ thị · DeepSeek Agent*).
 7. **Thành phần & Hệ thống (`#components`, `#system`, `#craft`):** Bảng token, chuyển trạng thái cảnh báo tương tác, 3 trụ cột (*Lưới bằng chứng · Thời gian thực · Độ sâu truy vết*).
 8. **Tác động & Kết quả đo (`#worth`, `#proof`):** Số liệu thật đã đo trên tập mô phỏng `200.000` hồ sơ (`77/86` cảnh báo trước giải ngân — `960 triệu đ`, `0,0165%` báo nhầm, `58/58` kẻ gian, `12/12` tin lừa mới) và 3 tình huống tiêu biểu (bỏ ảnh `supabase.co`, dùng huy hiệu/SVG local).
-9. **Lối vào Demo (`#pricing` -> `#access`), FAQ (`#faq`) & Close (`#close`):** 2 card truy cập nhanh (*Bàn điều hành `./`* và *Ví FinVay + Feature Flow `vi/`, `flows/`, `huong-dan.html`*) dùng gradient TechDay Wine, FAQ deck 5 câu hỏi nghiệp vụ, footer liên kết nhanh.
+9. **Lối vào Demo (`#pricing` -> `#access`), FAQ (`#faq`) & Close (`#close`):** 2 card truy cập nhanh (*Bàn điều hành `./`* và *Ví F1 Vay + Feature Flow `vi/`, `flows/`, `huong-dan.html`*) dùng gradient TechDay Wine, FAQ deck 5 câu hỏi nghiệp vụ, footer liên kết nhanh.
 
 ## 5. Kiểm thử & Nghiệm thu
 - Chạy `uv run python -m unittest discover -s tests` (xác nhận `test_web_assets.py` và `test_web_security.py` đều xanh).

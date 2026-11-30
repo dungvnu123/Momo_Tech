@@ -18,4 +18,4 @@ vô hại hoặc tài khoản mới chưa bị báo. Đây có thể là ngườ
 phải kẻ gian. Số tiền lớn đứng riêng hoặc tên khác đứng riêng không đủ kết
 luận. Chuyển chính chủ, người nhận quen/merchant đã biết và không có cảnh
 báo thường có thể allow. Không có tin báo không chứng minh an toàn. Lời khuyên
-ngắn gọn, nhắc FinVay không thu phí giải ngân/xác minh qua tài khoản cá nhân.
+ngắn gọn, nhắc F1 Vay không thu phí giải ngân/xác minh qua tài khoản cá nhân.

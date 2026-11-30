@@ -11,7 +11,7 @@ Thiên La có **3 cửa vào**:
 | `/vi/` | Khách vay — app ví mô phỏng | Nhập SĐT + PIN 6 số được cấp riêng |
 | `/flows/` | Ai cũng xem được — luồng trình chiếu kiến trúc, ca thật, bộ máy realtime | Không |
 
-Toàn bộ dữ liệu là **mô phỏng** (200.000 hồ sơ, thương hiệu "FinVay" hư cấu). Không có dữ liệu khách hàng thật.
+Toàn bộ dữ liệu là **mô phỏng** (200.000 hồ sơ, thương hiệu "F1 Vay" hư cấu). Không có dữ liệu khách hàng thật.
 
 ---
 
@@ -24,7 +24,7 @@ Trang đăng nhập chỉ có trường SĐT và PIN; không công khai tên, s�
 Số dư ví · khoản vay hiện tại (hoặc vừa nhận) · kỳ trả tới · danh bạ. 4 nút: **Chuyển tiền**, **Vay nhanh**, **Hộp tin** (có số tin chưa đọc), **Lịch sử**.
 
 ### Hộp tin
-- Tin có nhãn **chính thức** đến từ kênh brandname đã xác thực của FinVay. Tin từ số lạ / Zalo không có nhãn.
+- Tin có nhãn **chính thức** đến từ kênh brandname đã xác thực của F1 Vay. Tin từ số lạ / Zalo không có nhãn.
 - Bấm một tin để đọc, rồi:
   - **⚑ Báo lừa đảo** — Lá chắn phân tích: *Lừa đảo / Đáng ngờ / An toàn*, lý do, số người đã báo cùng tài khoản, lời khuyên. Tin bị báo là lừa sẽ thành **cảnh báo trên hàng đợi đội rủi ro**.
   - **Làm theo hướng dẫn** — đóng vai nạn nhân: form chuyển tiền tự điền đúng số tài khoản, tên, số tiền, nội dung theo tin nhắn.
@@ -45,7 +45,7 @@ Chọn ngân hàng/ví, nhập số tài khoản, tên, số tiền, nội dung;
 
 | Khách | Tình huống ① (tin mới nhất) | Tình huống ② | Cách thử |
 |---|---|---|---|
-| Khách 1 | Dụ vay rồi chuyển — tài khoản nhận đã bị nhiều người báo | Giả bên thu hồi nợ: "quá hạn, nộp phí phạt vào tài khoản công ty" | ① Vay nhanh → Làm theo hướng dẫn → Chuyển → **cảnh báo rủi ro cao**. ② Làm theo hướng dẫn → Chuyển → **cảnh báo rủi ro cao** (FinVay chỉ thu nợ trong app) |
+| Khách 1 | Dụ vay rồi chuyển — tài khoản nhận đã bị nhiều người báo | Giả bên thu hồi nợ: "quá hạn, nộp phí phạt vào tài khoản công ty" | ① Vay nhanh → Làm theo hướng dẫn → Chuyển → **cảnh báo rủi ro cao**. ② Làm theo hướng dẫn → Chuyển → **cảnh báo rủi ro cao** (F1 Vay chỉ thu nợ trong app) |
 | Khách 2 | Dụ vay rồi chuyển — tài khoản nhận bị SIMO gắn cờ | Link giả "tất toán giảm 50% lãi" đòi nhập OTP | ① như trên → **cảnh báo rủi ro cao**. ② **Báo lừa đảo** → Lá chắn chỉ ra link giả + đòi OTP |
 | Khách 3 | Dụ vay rồi chuyển — tài khoản mới tinh, bị dặn "lưu số vào danh bạ" | "Mẹ" nhắn Zalo nhờ chuyển gấp 3 triệu vì đang cấp cứu | ① → **cảnh báo rủi ro cao** (số vừa lưu vài phút trước là dấu hiệu, không phải bằng chứng tin cậy). ② làm **trước khi vay**: → **Khoan đã!** — khuyên gọi điện xác minh người thân |
 

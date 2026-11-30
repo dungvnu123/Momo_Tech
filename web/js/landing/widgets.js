@@ -48,7 +48,7 @@
       var status = document.createElement("div");
       status.className = "tl-uplink-meta";
       status.innerHTML =
-        "<b>FINVAY · LIVE</b><span>Cảnh báo realtime trước giải ngân</span>";
+        "<b>F1 VAY · LIVE</b><span>Cảnh báo realtime trước giải ngân</span>";
       box.appendChild(ring);
       box.appendChild(status);
       frame.appendChild(box);

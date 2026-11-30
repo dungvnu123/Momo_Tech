@@ -31,7 +31,7 @@ def check_transfer(ctx: dict) -> dict:
         return {'decision': 'allow', 'reasons': [f"Người nhận quen: đã chuyển {ctx['prior_transfers_to_recipient']} lần, có trong danh bạ từ lâu."], 'message_for_customer': '', 'mode': MODE}
     fake_collect = 'debt_collection' in tags and unknown
     if fake_collect:
-        reasons.append('Nội dung là trả nợ/tất toán nhưng người nhận là tài khoản cá nhân — FinVay chỉ thu nợ trong ứng dụng.')
+        reasons.append('Nội dung là trả nợ/tất toán nhưng người nhận là tài khoản cá nhân — F1 Vay chỉ thu nợ trong ứng dụng.')
     bal = ctx.get('balance')
     big_new = bal is not None and stranger and unknown and (ctx['amount'] >= max(0.5 * bal, 2000000))
     if big_new and (not fresh_loan):
@@ -44,16 +44,16 @@ def check_transfer(ctx: dict) -> dict:
     hard = ring or (ctx.get('simo_flag') and not familiar) or ctx.get('times_reported') or fake_collect
     decision = ('hold' if hard or (fresh_loan and stranger and unknown and (len(reasons) >= 3))
                 else 'warn' if fresh_loan and stranger or big_new or ctx.get('simo_flag') else 'allow')
-    msg = {'hold': 'Giao dịch có rủi ro cao. Hãy xác minh người nhận trước khi quyết định chuyển tiền. FinVay chỉ thu nợ trong ứng dụng, KHÔNG BAO GIỜ yêu cầu chuyển vào tài khoản cá nhân.' if fake_collect else 'Giao dịch có rủi ro cao. Hãy xác minh người nhận trước khi quyết định chuyển tiền. FinVay KHÔNG BAO GIỜ thu phí giải ngân hay phí xác minh. Nếu ai đó hướng dẫn bạn vay rồi chuyển tiền, đó là lừa đảo.', 'warn': 'Bạn sắp chuyển phần lớn số dư cho người chưa từng giao dịch. Nếu là người thân nhắn qua mạng xã hội, hãy GỌI ĐIỆN xác minh trước.' if big_new and (not fresh_loan) else 'Bạn sắp chuyển gần hết khoản vay vừa nhận cho người lạ. Hãy chắc chắn bạn biết người nhận.', 'allow': ''}[decision]
+    msg = {'hold': 'Giao dịch có rủi ro cao. Hãy xác minh người nhận trước khi quyết định chuyển tiền. F1 Vay chỉ thu nợ trong ứng dụng, KHÔNG BAO GIỜ yêu cầu chuyển vào tài khoản cá nhân.' if fake_collect else 'Giao dịch có rủi ro cao. Hãy xác minh người nhận trước khi quyết định chuyển tiền. F1 Vay KHÔNG BAO GIỜ thu phí giải ngân hay phí xác minh. Nếu ai đó hướng dẫn bạn vay rồi chuyển tiền, đó là lừa đảo.', 'warn': 'Bạn sắp chuyển phần lớn số dư cho người chưa từng giao dịch. Nếu là người thân nhắn qua mạng xã hội, hãy GỌI ĐIỆN xác minh trước.' if big_new and (not fresh_loan) else 'Bạn sắp chuyển gần hết khoản vay vừa nhận cho người lạ. Hãy chắc chắn bạn biết người nhận.', 'allow': ''}[decision]
     return {'decision': decision, 'reasons': reasons, 'message_for_customer': msg, 'mode': MODE}
 
 SCENARIOS = [   # (điều kiện trên nội dung/ngữ cảnh, sự thật khách cần biết) — hỏi đúng kịch bản thay vì 1 câu chung
     (lambda t, c: re.search(r'cong an|toa an|vien kiem sat|dieu tra|rua tien', t),
      'Công an, toà án KHÔNG BAO GIỜ yêu cầu chuyển tiền để "xác minh" hay "chứng minh trong sạch" qua điện thoại.'),
     (lambda t, c: 'fee' in c['tags'],
-     'FinVay không thu phí giải ngân, phí bảo hiểm hay phí mở khoá khoản vay — ai đòi phí này là kẻ gian.'),
+     'F1 Vay không thu phí giải ngân, phí bảo hiểm hay phí mở khoá khoản vay — ai đòi phí này là kẻ gian.'),
     (lambda t, c: 'debt_collection' in c['tags'],
-     'FinVay chỉ thu nợ trong ứng dụng, không qua tài khoản cá nhân của nhân viên hay bên thu hộ.'),
+     'F1 Vay chỉ thu nợ trong ứng dụng, không qua tài khoản cá nhân của nhân viên hay bên thu hộ.'),
     (lambda t, c: re.search(r'gap|cap cuu|benh vien|tai nan|khan cap', t),
      'Người thân nhắn mượn tiền gấp? Hãy GỌI ĐIỆN cho chính người đó bằng số bạn đã lưu trước khi chuyển.'),
     (lambda t, c: re.search(r'nhiem vu|hoa hong|ctv|dau tu|lai \d', t),

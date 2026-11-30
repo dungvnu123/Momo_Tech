@@ -104,7 +104,7 @@ def report(store, acc, msg_id, text, result, ts, notify):
             rid,
             ts,
             acc["phone"],
-            "App FinVay",
+            "App F1 Vay",
             text,
             json.dumps(result, ensure_ascii=False),
         )

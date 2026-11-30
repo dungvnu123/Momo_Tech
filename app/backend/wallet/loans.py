@@ -28,8 +28,8 @@ def register(router, wallet):
         inbox_add(
             wallet,
             acc["phone"],
-            "FinVay",
-            f"[FinVay] Khoan vay {body.amount:,}d da giai ngan ve vi luc {ts[11:16]}. FinVay KHONG thu phi giai ngan hay phi xac minh.".replace(
+            "F1 Vay",
+            f"[F1 Vay] Khoan vay {body.amount:,}d da giai ngan ve vi luc {ts[11:16]}. F1 Vay KHONG thu phi giai ngan hay phi xac minh.".replace(
                 ",", "."
             ),
             "official",

@@ -231,7 +231,7 @@ Kịch bản đầu-cuối trên /vi/ — mọi lần chuyển đi qua đúng 1 
 
 **Điểm chính:** Chặn ở lúc tiền rời ví — trước khi mất tiền · Tin chính thức (kênh đã xác thực) không bị báo nhầm · Giao dịch rủi ro cao / báo lừa đều thành cảnh báo cho đội rủi ro ngay
 
-1. **Tin lừa** — 3 khách demo, mỗi người 2 tình huống lừa có thật + tin chính thức của FinVay.
+1. **Tin lừa** — 3 khách demo, mỗi người 2 tình huống lừa có thật + tin chính thức của F1 Vay.
 2. **Vay** — Kẻ lừa dụ vay — eKYC vẫn đạt vì chính chủ tự vay.
 3. **Làm theo** — Nút 'Làm theo hướng dẫn' để giám khảo tự đóng vai nạn nhân.
 4. **Ngữ cảnh** — Tất cả là dữ liệu tại ĐÚNG lúc chuyển — không biết tương lai.

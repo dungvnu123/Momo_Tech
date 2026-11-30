@@ -20,7 +20,7 @@ Backend, các luồng AI và realtime worker chạy trong **cùng một ứng d�
 DeepSeek là API model bên ngoài. Giao diện dùng HTML, CSS, JavaScript và Cytoscape.js.
 Phần theo dõi token, cache, retry và lỗi chỉ đọc metadata; Docker lưu JSONL trên volume `ai_usage`.
 
-Sơ đồ đối chiếu với source `45cd37a`, gồm phần theo dõi AI vừa bổ sung. Dữ liệu mô phỏng và SIMO trong dự án
+Sơ đồ đối chiếu với source hiện tại, gồm phần theo dõi AI vừa bổ sung. Dữ liệu mô phỏng và SIMO trong dự án
 chưa kết nối ví / ngân hàng thật. [Xem sơ đồ SVG](docs/images/thien-la-kien-truc.svg).
 
 ## Tài liệu
@@ -152,7 +152,7 @@ Dựng lại bằng `uv run python -X utf8 flows/build_flows.py`, mở `/flows/`
 - `thienla-app-khach`, `thienla-mo-phong`, `thienla-ha-tang`: app khách đầu-cuối, bộ mô phỏng, hạ tầng + bảo mật.
 
 ## Dữ liệu mô phỏng
-Toàn bộ là dữ liệu giả (thương hiệu “FinVay” hư cấu). Thư mục `data/` không commit — sinh lại bằng seed cố định
+Toàn bộ là dữ liệu giả (thương hiệu “F1 Vay” hư cấu). Thư mục `data/` không commit — sinh lại bằng seed cố định
 (`uv run gen_data.py`): 200.000 hồ sơ + eKYC, lịch trả, lần trả, chuyển tiền, tin báo, `ground_truth.json` (chỉ dùng để chấm điểm).
 
 ## Trạng thái

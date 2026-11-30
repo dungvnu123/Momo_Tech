@@ -105,7 +105,7 @@ def app_khach():
     f.narrate(
         1,
         "Tin lừa",
-        "3 khách demo, mỗi người 2 tình huống lừa có thật + tin chính thức của FinVay.",
+        "3 khách demo, mỗi người 2 tình huống lừa có thật + tin chính thức của F1 Vay.",
         badge="CA THẬT",
     )
     f.narrate(2, "Vay", "Kẻ lừa dụ vay — eKYC vẫn đạt vì chính chủ tự vay.")

@@ -21,7 +21,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--link", default="http://localhost:4420")
 args = ap.parse_args()
 
-REACT = ["Tạm giữ ① · Tạm giữ ② (FinVay chỉ thu nợ trong app)", "Tạm giữ ① · Lá chắn báo lừa ② (link giả + đòi OTP)",
+REACT = ["Tạm giữ ① · Tạm giữ ② (F1 Vay chỉ thu nợ trong app)", "Tạm giữ ① · Lá chắn báo lừa ② (link giả + đòi OTP)",
          "Tạm giữ ① · Cảnh báo ② (gọi điện xác minh người thân)"]
 rows = db.connect().execute("SELECT phone, display_name, scenario FROM khach_accounts ORDER BY balance").fetchall()
 persona_rows = "\n".join(f"<tr><td><b>{html.escape(r['display_name'])}</b><br><span class='k'>{r['phone']}</span></td>"

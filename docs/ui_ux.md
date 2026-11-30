@@ -3,7 +3,7 @@
 ## Mục tiêu và phạm vi
 
 Bàn điều hành cho nhân viên rủi ro: tìm cảnh báo, hiểu bằng chứng, xem nhận định
-Agent và lưu xác minh. Đồng bộ nhận diện với app ví FinVay; giữ nguyên API và
+Agent và lưu xác minh. Đồng bộ nhận diện với app ví F1 Vay; giữ nguyên API và
 nghiệp vụ. Phân biệt dữ liệu mô phỏng, nhận định AI và kết quả con người xác minh.
 
 ## Cấu trúc màn hình

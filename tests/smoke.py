@@ -79,7 +79,7 @@ for i, ph in enumerate(["0881986028", "0740645640", "0927945221"]):
     if i == 0:   # giả bên thu hồi nợ → tạm giữ
         acc2 = max(re.findall(r"\b\d{9,16}\b", b2), key=len)
         st, r = call(op, "api/khach/transfer", {"to_type": "bank", "to_id": acc2, "to_bank": "VCB", "to_name": "CONG TY THU HOI NO AN BINH",
-                                                "amount": 1_500_000, "note": "tra no FinVay", "save_contact": False, "confirm": False})
+                                                "amount": 1_500_000, "note": "tra no F1 Vay", "save_contact": False, "confirm": False})
         check(f"[{i + 1}] ② trả 'nợ' vào TK cá nhân → rủi ro cao, khuyên huỷ, chưa chuyển",
               r.get("decision") == "hold" and r.get("needs_confirm") is True, f"{r.get('decision')}: {r.get('reasons')}")
     if i == 1:   # link giả + đòi OTP → Lá chắn báo lừa

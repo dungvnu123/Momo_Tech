@@ -110,7 +110,7 @@ def commit_transfer(
                 "Bạn cho biết đang có người hướng dẫn chuyển khoản này — dấu hiệu lừa đảo điển hình."
             ]
             + chk["reasons"],
-            "message_for_customer": "Rủi ro rất cao. Ngân hàng, công an, FinVay KHÔNG BAO GIỜ hướng dẫn bạn chuyển tiền qua điện thoại hay mạng xã hội. Chúng tôi khuyên bạn HUỶ giao dịch này.",
+            "message_for_customer": "Rủi ro rất cao. Ngân hàng, công an, F1 Vay KHÔNG BAO GIỜ hướng dẫn bạn chuyển tiền qua điện thoại hay mạng xã hội. Chúng tôi khuyên bạn HUỶ giao dịch này.",
         }
     chk = {**chk, "risk_score": ai.risk_score(chk["decision"], chk["reasons"]),
            "scenario_checks": ai.scenario_checks(ctx) if chk["decision"] != "allow" else []}
@@ -122,8 +122,8 @@ def commit_transfer(
         inbox_add(
             wallet,
             acc["phone"],
-            "FinVay",
-            "[FinVay] CANH BAO: giao dich Quy khach vua thuc hien duoc danh dau RUI RO CAO. Neu co nguoi huong dan Quy khach vay roi chuyen tien, do la lua dao — lien he ngay tong dai chinh thuc trong ung dung va ngan hang nhan de duoc ho tro.",
+            "F1 Vay",
+            "[F1 Vay] CANH BAO: giao dich Quy khach vua thuc hien duoc danh dau RUI RO CAO. Neu co nguoi huong dan Quy khach vay roi chuyen tien, do la lua dao — lien he ngay tong dai chinh thuc trong ung dung va ngan hang nhan de duoc ho tro.",
             "official",
         )
         where = "trực tiếp từ app" if source == "app" else "(mô phỏng)"
