@@ -82,6 +82,15 @@ Mô phỏng luôn dùng bản luật (không tốn lượt gọi AI).
 **Kịch bản demo đầu-cuối:** đăng nhập app khách → mở tin nhắn lạ trong hộp tin → vay nhanh → chuyển tiền theo tin →
 giao dịch bị **cảnh báo rủi ro cao** kèm lý do → "Báo lừa đảo" → sang màn đội rủi ro, cảnh báo `LV…` hiện trên hàng đợi.
 
+## AI làm gì, luật làm gì (đã đo)
+
+Luật + đồ thị **phát hiện đường dây** (58/58 kẻ gian trên dữ liệu mô phỏng); AI (DeepSeek) **đọc hiểu tin lừa**: trên 24 tin
+kiểu mới chưa từng gặp, AI bắt 12/12 tin lừa (luật 9/12), 0 báo nhầm tin thật (luật 2/6), nhận ra 6/6 nạn nhân (luật 2/6).
+Thám tử AI chỉ gợi ý + giải thích. Chi tiết: [docs/system_design.md — mục 8b](docs/system_design.md).
+
+Phòng ngừa: 77/86 hồ sơ gian lận được cảnh báo **trước khi giải ngân** (960 triệu đồng); báo nhầm 0,0165% (cận trên 95%:
+0,0232%). Thử 4 kiểu đường dây chưa từng có trong dữ liệu và ghi rõ giới hạn: [mục 8c](docs/system_design.md).
+
 ## Kiểm tra
 
 Luồng AI cho sự kiện mới từ app khách, cập nhật graph và tự điều tra:

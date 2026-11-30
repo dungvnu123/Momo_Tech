@@ -45,9 +45,14 @@ async function overview() {
     <div class="stat"><h3>Sàng lọc quan hệ<small>Lớp ứng viên của Thiên La</small></h3><div class="big">${num(m.candidate.fraud)}<span class="stat-denominator"> / ${num(m.fraud)}</span></div>hồ sơ có nhãn gian lận vào tập ứng viên<br>Bao phủ <b>${num(m.candidate.victims)} / ${num(m.victims)}</b> hồ sơ có nhãn nạn nhân.</div>
     <div class="stat assessment-stat" id="stat-last"><h3>Nhận định đã lưu<small>Chưa được nhân viên xác minh</small></h3><div class="big">${num(m.cases.fraud_flagged)}</div>hồ sơ được đánh giá nghi liên quan<br>Khớp nhãn <b>${num(m.cases.fraud_hit)} / ${num(m.fraud)}</b>; nhầm ${num(m.cases.benign_as_fraud)} hồ sơ vô hại, ${num(m.cases.victims_as_fraud)} nạn nhân.</div>`;
   const dur = (h) => h == null ? "Chưa phát hiện" : h < 1 ? `${num(Math.round(h * 60))} phút` : h < 48 ? `${num(h)} giờ` : `${num(Math.round(h / 24))} ngày`;
-  $("#ttd").innerHTML = `<table class="ttd"><thead><tr><th scope="col">Nhóm đánh giá</th><th scope="col">Hồ sơ đầu tiên</th><th scope="col">Cảnh báo đầu tiên</th><th scope="col">Thời gian phát hiện</th></tr></thead><tbody>
+  // Phòng ngừa: lúc cảnh báo ĐẦU TIÊN, bao nhiêu hồ sơ của nhóm CHƯA giải ngân → tiền còn giữ lại được
+  const pv = m.prevention || {}, fp = m.false_positive || {};
+  $("#ttd").innerHTML = `<p class="prevention"><b>Chặn kịp ${num(pv.apps || 0)} hồ sơ · ${vnd(pv.amount || 0)}</b> chưa giải ngân lúc cảnh báo đầu tiên
+      ${fp.benign_total ? ` · báo nhầm ${num(fp.flagged)}/${num(fp.benign_total)} hồ sơ vô hại (${(fp.rate * 100).toFixed(3)}%, cận trên 95%: ${(fp.upper95 * 100).toFixed(3)}%)` : ""}</p>
+    <table class="ttd"><thead><tr><th scope="col">Nhóm đánh giá</th><th scope="col">Hồ sơ đầu tiên</th><th scope="col">Cảnh báo đầu tiên</th><th scope="col">Thời gian phát hiện</th><th scope="col">Chặn kịp</th></tr></thead><tbody>
     ${(m.time_to_alert || []).map((r) => `<tr><td><b>${esc(r.group)}</b><small>${esc(r.name)}</small></td><td>${formatDateTime(r.first_seen)}</td><td>${formatDateTime(r.first_alert)}</td>
-      <td class="speed ${r.hours != null && r.hours <= 3 ? "fast" : "slow"}">${dur(r.hours)}</td></tr>`).join("")}</tbody></table>`;
+      <td class="speed ${r.hours != null && r.hours <= 3 ? "fast" : "slow"}">${dur(r.hours)}</td>
+      <td>${r.total_apps ? `${r.preventable_apps}/${r.total_apps} hồ sơ<small>${vnd(r.preventable_amount)}</small>` : "—"}</td></tr>`).join("")}</tbody></table>`;
   const fastest = (m.time_to_alert || []).filter(row => Number.isFinite(row.hours) && row.hours >= 0).sort((a, b) => a.hours - b.hours).slice(0, 4);
   $("#fast-detection-list").innerHTML = fastest.map((row, index) => `<div class="fast-detection"><span class="rank">0${index + 1}</span><div><b>${esc(row.group)}</b><small>${esc(row.name)}</small></div><span class="detection-duration">${dur(row.hours)}</span></div>`).join("") || '<p class="note">Chưa có nhóm được phát hiện.</p>';
 }

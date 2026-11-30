@@ -2,6 +2,7 @@ SIG_VI = {
     "ref_hub": "chung SĐT tham chiếu",
     "device_hub": "dùng chung thiết bị",
     "ip_block": "cùng dải IP VPN/datacenter",
+    "home_ip_burst": "nhiều người lạ nộp từ cùng 1 IP nhà riêng trong 1 giờ",
     "sim_block": "SIM cùng lô mới kích hoạt",
     "emulator": "máy giả lập",
     "ekyc": "phiên eKYC bất thường",

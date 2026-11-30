@@ -36,12 +36,9 @@ def validate_assessments(case, steps, scope, *, required=False):
             raise ValueError("Assessment evidence must cite a successful read from this run")
         data = reads[evidence.source].result.get("data", {})
         records = observed_records(data)
-        invalid = [record for record in evidence.record_ids if record not in records]
-        if invalid:
-            raise ValueError(f"record_ids must be copied from the referenced tool result: source={evidence.source}, "
-                             f"unknown={invalid[:3]}, available_examples={list(records)[:10]}. "
-                             "Use cluster_money_flow as source for its application/transfer/report record_ids. "
-                             "Do not attach those IDs to another tool call; a direct application read can be cited without record_ids.")
+        # Mã bản ghi model tự đặt (không có trong kết quả tool) → LỌC BỎ, không lưu; bác cả bản kết luận chỉ vì 1 mã
+        # sai làm model nộp lại 2–3 lần (~5.000 token/lần) rồi hết lượt. Kiểm tra bằng chứng thuộc đúng hồ sơ vẫn giữ bên dưới.
+        evidence.record_ids = [record for record in evidence.record_ids if record in records]
         if app_id:
             direct = {data.get("app_id"), data.get("application", {}).get("app_id"), data.get("record", {}).get("app_id")}
             attributed = any(app_id in records[record] for record in evidence.record_ids)

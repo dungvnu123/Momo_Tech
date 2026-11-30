@@ -24,6 +24,7 @@ class Engine:
         self.paid = defaultdict(set)
         self.payee_senders, self.payee_first = defaultdict(set), {}
         self.ref_device = defaultdict(list)   # (SĐT tham chiếu, thiết bị) → [(app_id, họ)]
+        self.home_ip = defaultdict(list)   # IP nhà riêng → [(giờ nộp, app_id, thiết bị, họ)] trong 1 giờ gần nhất
         self.new_wallet_ids = defaultdict(list)   # thiết bị → [(app_id, CCCD, ngày sinh, tên không dấu)] của ví mới mở
 
     def find(self, x):
@@ -84,9 +85,29 @@ class Engine:
             root = self._key(x, "ip:" + a["ip"].rsplit(".", 1)[0], "ip_block")
         if int(a["sim_age_days"]) < 30:
             root = self._key(x, "sim:" + a["phone"][:8], "sim_block")
+        root = self._home_ip_burst(a) or root
         self._early_cluster_signals(a)
         self._single_app_risk(a, ts)
         return self.evaluate(root, ts, "apply")
+
+    def _home_ip_burst(self, a):
+        """Kiểu đường dây KHÔNG có trong bộ sinh dữ liệu (thử OOD): ≥ 4 máy khác nhau, ≥ 3 họ khác nhau nộp từ CÙNG 1 IP nhà
+        riêng trong 1 giờ (tổ chức gom người đi vay tại một điểm). Chỉ là 1 tín hiệu yếu — cần thêm tín hiệu khác mới thành
+        cảnh báo, vì gia đình/nhà trọ thật cũng chung IP. IP di động bỏ qua (CGNAT: hàng nghìn thuê bao chung IP).
+        ponytail: ngưỡng 4 máy/3 họ/1 giờ chưa hiệu chỉnh được — dữ liệu mô phỏng không có IP nhà riêng dùng chung."""
+        if a["ip_type"] != "residential":
+            return None
+        t = datetime.fromisoformat(a["applied_at"])
+        recent = [r for r in self.home_ip[a["ip"]] if (t - r[0]).total_seconds() <= 3600]
+        recent.append((t, a["app_id"], a["device_id"], ai.plain(a["full_name"]).split()[0].lower() if a["full_name"].strip() else ""))
+        self.home_ip[a["ip"]] = recent
+        if len({r[2] for r in recent}) < 4 or len({r[3] for r in recent}) < 3:
+            return None
+        root = None
+        for _, y, _, _ in recent:
+            self.sig[y].add("home_ip_burst")
+            root = self.union("A:" + y, "home:" + a["ip"])
+        return root
 
     def _early_cluster_signals(self, a):
         """Tín hiệu cụm từ HỒ SƠ THỨ 2 thay vì chờ đủ 5 (ngưỡng 5 để tránh gia đình/ký túc xá):
@@ -250,6 +271,7 @@ class Engine:
             "ref_hub": cnt["ref_shared"] >= 5 or cnt["ref_device_strangers"] >= 2,
             "device_hub": cnt["device_shared"] >= 5 or cnt["identity_reuse"] >= 2,
             "ip_block": cnt["ip_block"] >= 2,
+            "home_ip_burst": cnt["home_ip_burst"] >= 4,
             "sim_block": cnt["sim_block"] >= 2,
             "emulator": cnt["emulator"] >= 2,
             "ekyc": cnt["ekyc"] >= max(2, n // 2),

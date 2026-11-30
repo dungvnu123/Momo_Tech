@@ -238,6 +238,77 @@ Luật cũ trượt vì 2 lỗ kinh điển: **chia nhỏ tiền** (A chuyển 2
 
 ---
 
+### 8b. AI vs luật — đo thật (30/11/2026, DeepSeek `deepseek-flash`)
+
+**Phân vai rút ra từ số đo:** luật + đồ thị làm lõi **phát hiện đường dây** (tín hiệu cấu trúc đếm được); AI làm lõi
+**đọc hiểu chữ tự do** — tin nhắn lừa (Lá chắn), chat/ảnh chụp, lời giải thích vụ việc. Thám tử AI chỉ **gợi ý + giải thích**,
+không ghi đè kết luận chắc chắn của luật (`cases/repository.py`).
+
+**Lá chắn — 24 tin KIỂU MỚI không có trong bộ sinh dữ liệu** (giả công an, shipper QR, việc nhẹ lương cao, nâng hạn mức,
+đầu tư vàng, tin tiếng Anh, viết tắt/không dấu, tin chính thức thật, lời kể nạn nhân):
+
+| | Luật | DeepSeek |
+|---|---|---|
+| Bắt tin lừa | 9/12 | **12/12** |
+| Báo nhầm tin thật | 2/6 | **0/6** |
+| Nhận ra người gửi là nạn nhân | 2/6 | **6/6** |
+| Trích đúng tài khoản | 10/10 | 10/10 |
+
+Trên 105 tin báo của bộ dữ liệu (luật viết cùng bộ sinh nên khớp mẫu): cả hai bắt 75/75 tin lừa, 0/17 báo nhầm, không bị
+5 tin cài câu đánh lừa AI; nhận ra nạn nhân luật 7/13, DeepSeek 12/12 (+1 lỗi định dạng).
+
+**Thám tử AI trên 43 ca luật đã điều tra** (sau khi sửa: max_tokens 8192, chờ 90 giây/lượt, nộp kết luận kèm tool khác
+không huỷ phiên, mã bản ghi tự đặt bị lọc thay vì bác cả kết luận):
+
+| | Luật | AI (cụm "đáng điều tra") |
+|---|---|---|
+| Kẻ gian bắt được | **58/58** | 25/58 (trước sửa: 0) |
+| Báo nhầm vô hại | 33 | 20 |
+| Nạn nhân bị coi là kẻ gian | **0** | 7 |
+| Nạn nhân nhận ra | **24/28** | 2/28 |
+
+AI bắt trọn trại SIM/VPN (12/12) và chiếm ví (6/6), sót đường dây chung tham chiếu/nhiều CCCD/ví thuê; 18/43 ca vẫn hết
+12 lượt gọi tool. Kết luận: chưa đủ tin cậy để quyết định — dùng cho giải thích, không dùng làm phán quyết.
+
+### 8c. Phòng ngừa, báo nhầm, kiểu đường dây mới — và giới hạn (30/11/2026)
+
+**Thời gian phát hiện + phòng ngừa** (`/api/metrics` → `time_to_alert`, `prevention`; trang Tổng quan). Một hồ sơ gian lận
+"chặn kịp" nếu tới lúc cảnh báo đầu tiên của đường dây nó **chưa giải ngân**:
+
+| Đường dây | D | F | A | E | H | B | G | C |
+|---|---|---|---|---|---|---|---|---|
+| Giờ tới cảnh báo đầu | 0 | 0 | 0,3 | 0,7 | 0,8 | 2,8 | 25,6 | 137,6 |
+
+Tổng: **77/86 hồ sơ gian lận chặn kịp, 960 triệu đồng** chưa rời ví khi cảnh báo bật.
+
+**Báo nhầm có khoảng tin cậy:** 33/199.914 hồ sơ vô hại bị gắn cờ = **0,0165%**, cận trên 95% (Wilson) **0,0232%**.
+
+**Tin báo đọc bằng AI thay luật** (`build.py --ai-reports`, DeepSeek đọc 104/105 tin): đường dây, thời gian phát hiện và
+phòng ngừa **giống hệt** bản luật — 105 tin báo mô phỏng đều đúng khuôn nên luật đã trích đủ. Lợi thế của AI chỉ hiện trên
+tin kiểu mới (mục 8b), nên bản dựng mặc định vẫn dùng luật (nhanh, ổn định, không tốn API). Đồ thị chi tiết cảnh báo vẽ
+**tin báo → tài khoản nhận → hồ sơ** (27 cảnh báo có node tin báo).
+
+**Kiểu đường dây chưa từng có trong bộ sinh dữ liệu** — bơm 8 hồ sơ vào 200k hồ sơ thật, chạy engine as-of:
+
+| Kịch bản | Trước | Sau khi thêm tín hiệu `home_ip_burst` |
+|---|---|---|
+| O1 cùng IP nhà riêng, cách 6 phút, máy/SĐT/tham chiếu khác, tiền ra 8 tài khoản khác nhau | **0/8** | 8/8 |
+| O2 như O1, tiền dồn về 1 tài khoản | 8/8 | 8/8 |
+| O3 như O1 + 1 nạn nhân báo đúng 1 tài khoản | 1/8 | 8/8 |
+| O4 khác IP, rải 3 ngày/hồ sơ, tiền dồn về 1 tài khoản | 5/8 | 5/8 |
+
+Tín hiệu mới: ≥ 4 máy, ≥ 3 họ khác nhau nộp từ cùng 1 IP nhà riêng trong 1 giờ — là tín hiệu **yếu**, cần thêm tín hiệu thứ
+hai (vd rút tiền cho người lạ) mới thành cảnh báo; IP di động bỏ qua (CGNAT). Không làm đổi kết quả trên bộ dữ liệu chính
+(vẫn 213 cảnh báo).
+
+**Giới hạn — nói thẳng:**
+- Mọi con số trên là **dữ liệu mô phỏng**; quy tắc được hiệu chỉnh trên chính bộ sinh này. Bộ chấm chéo seed7 là cùng bộ sinh
+  khác hạt giống, không phải dữ liệu độc lập.
+- O1 không còn là phép thử mù: tín hiệu `home_ip_burst` được viết **sau khi** thấy O1 lọt. Dữ liệu mô phỏng **không có IP nhà
+  riêng nào dùng chung**, nên chưa đo được báo nhầm của tín hiệu này — cần dữ liệu thật để chỉnh ngưỡng.
+- O4 (đường dây nộp chậm, khác IP) chỉ bắt được từ khi ≥ 2 người cùng chuyển vào một tài khoản — 3 hồ sơ đầu lọt.
+- Kiểu đường dây không để lại dấu vết chung nào (máy, tham chiếu, IP, SIM, nơi nhận tiền, tin báo) thì đồ thị không thấy.
+
 ## 9. Bảo mật (đã rà soát và sửa — `app/security/`)
 
 | Lớp | Biện pháp | Đã kiểm tra |

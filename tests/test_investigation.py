@@ -152,14 +152,23 @@ class InvestigationTests(unittest.IsolatedAsyncioTestCase):
         tool_messages = [message for message in client.history[-1] if message.role == "tool"]
         self.assertEqual([message.tool_call_id for message in tool_messages], ["read-1", "read-2"])
 
-    async def test_duplicate_ids_and_mixed_terminal_batch_fail_closed(self):
-        for batch in ([ToolCall(id="same", name="neighbors", arguments={"node_id": "app:A"})] * 2,
-                      [ToolCall(id="end", name="submit_case", arguments=submission()),
-                       ToolCall(id="read", name="get_application", arguments={"app_id": "A"})]):
-            result = await self.agent(ScriptedClient(ModelTurn(tool_calls=batch))).investigate("A")
-            self.assertEqual(result.status, "failed")
-            self.assertEqual(result.case.verdict, "inconclusive")
-            self.assertEqual(result.steps, [])
+    async def test_duplicate_ids_fail_closed(self):
+        batch = [ToolCall(id="same", name="neighbors", arguments={"node_id": "app:A"})] * 2
+        result = await self.agent(ScriptedClient(ModelTurn(tool_calls=batch))).investigate("A")
+        self.assertEqual(result.status, "failed")
+        self.assertEqual(result.case.verdict, "inconclusive")
+        self.assertEqual(result.steps, [])
+
+    async def test_mixed_terminal_batch_rejects_submission_but_keeps_reads(self):
+        """Nộp kết luận kèm tool khác: tool đọc vẫn chạy, lần nộp bị từ chối; model nộp lại riêng thì được nhận
+        (trước đây huỷ cả phiên — Gemini/DeepSeek hay gộp lượt nên mất trắng nhiều phiên)."""
+        batch = [ToolCall(id="end", name="submit_case", arguments=submission()),
+                 ToolCall(id="read-1", name="get_application", arguments={"app_id": "A"})]
+        client = ScriptedClient(ModelTurn(tool_calls=batch), turn("finish", "submit_case", submission()))
+        result = await self.agent(client).investigate("A")
+        self.assertEqual([s.name for s in result.steps], ["submit_case", "get_application", "submit_case"])
+        self.assertEqual(result.steps[0].result["error"]["code"], "submit_must_be_alone")
+        self.assertEqual((result.status, result.case.verdict), ("completed", "benign"))
 
     async def test_reused_id_across_turns_fails(self):
         response = turn("same", "get_application", {"app_id": "A"})

@@ -29,7 +29,8 @@ async def investigate(self, alert):
             },
         }
         return
-    agent = InvestigationAgent(self.client, tools_factory=lambda: tools, require_assessments=True, max_assessment_passes=3)
+    agent = InvestigationAgent(self.client, tools_factory=lambda: tools, require_assessments=True, max_assessment_passes=3,
+                               operation_timeout=90, timeout_seconds=420)   # chạy nền: kết luận cả cụm cần > 30 giây/lượt
     agent.prompt_file = Path(__file__).resolve().parents[1] / "investigation_prompt.md"
     context = AgentContext(metadata={"cluster_id": alert["cluster_id"]})
     async for event, data in agent._events(tools.ids[0], context):

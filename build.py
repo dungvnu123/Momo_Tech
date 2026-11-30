@@ -27,6 +27,8 @@ from app.backend.store import Tools
 ROOT = Path(__file__).resolve().parent
 ap = argparse.ArgumentParser()
 ap.add_argument("--data", default="data")
+ap.add_argument("--ai-reports", action="store_true",
+                help="AI (DeepSeek, LLM_API_KEY) đọc tin báo thay bản luật — trích chỉ báo có ngân hàng, nạn nhân/kẻ gian")
 args = ap.parse_args()
 DATA = ROOT / args.data
 t0 = time.time()
@@ -41,6 +43,26 @@ apps, transfers, reports = read("applications.csv"), read("wallet_transfers.csv"
 ekyc, schedule, repayments = read("ekyc_sessions.csv"), read("repayment_schedule.csv"), read("repayments.csv")
 DATA_END = max(a["applied_at"] for a in apps)[:10] + "T23:59:59"
 analysis = {r["report_id"]: ai.analyze_report(r["raw_text"]) for r in reports}
+if args.ai_reports:   # AI là "đôi mắt": đọc tin báo → chỉ báo có cấu trúc; lỗi/thiếu key → giữ bản luật cho tin đó
+    import asyncio
+    from app.ai.service import AIService
+    from app.backend.integration import BackendAI
+    from app.services.llm_factory import configured_tool_client
+
+    async def _read_all():
+        client = configured_tool_client()
+        client.ensure_ready()
+        adapter, gate = BackendAI(AIService(client), client, None), asyncio.Semaphore(4)
+
+        async def one(r):
+            async with gate:
+                try:
+                    analysis[r["report_id"]] = await adapter.analyze_report(r["raw_text"])
+                    return 1
+                except Exception:
+                    return 0
+        return sum(await asyncio.gather(*(one(r) for r in reports)))
+    print(f"AI đọc tin báo: {asyncio.run(_read_all())}/{len(reports)} tin ({time.time() - t0:.0f}s)")
 
 # ── Bộ máy realtime chạy qua mọi sự kiện theo thời gian ─────────────────────────────────
 eng = Engine()

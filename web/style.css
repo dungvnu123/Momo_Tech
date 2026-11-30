@@ -7,3 +7,5 @@
 @import url("styles/investigation.css");
 @import url("styles/responsive.css");
 @import url("styles/workbench.css");
+
+.prevention { margin: 0 0 10px; }

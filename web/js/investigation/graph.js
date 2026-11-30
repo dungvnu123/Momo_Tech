@@ -4,7 +4,8 @@ const COLOR = {
   ref: "#2f80c0",
   rcv: "#d6334f",
   ip: "#c77700",
-  sim: "#c77700"
+  sim: "#c77700",
+  rpt: "#1f9d55"
 };
 async function openAlert(id, btn, preferredVersion = null) {
   alertSelectionVersion++;
@@ -80,6 +81,12 @@ async function openAlert(id, btn, preferredVersion = null) {
         "line-color": "#e8b5cf",
         "curve-style": "bezier"
       }
+    }, {
+      selector: "node[kind='rpt']",
+      style: { shape: "round-rectangle", width: 20, height: 14 }
+    }, {
+      selector: "edge[kind='rpt']",
+      style: { "line-color": "#1f9d55", "line-style": "dashed", "target-arrow-shape": "triangle", "target-arrow-color": "#1f9d55" }
     }, {
       selector: ".hl",
       style: {

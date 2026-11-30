@@ -8,6 +8,7 @@ from flows.registry import BUILDERS
 OUT = Path(__file__).resolve().parents[1] / "docs" / "flows"
 
 DOC = Path(__file__).resolve().parents[1] / "docs" / "flows.md"
+INTRO = Path(__file__).resolve().parent / "gioi_thieu.md"   # đoạn giới thiệu đề tài — sửa ở đây, không sửa docs/flows.md
 
 
 def write_doc(flows):
@@ -15,6 +16,7 @@ def write_doc(flows):
     lines = ["# Tài liệu flow Thiên La", "",
              "Sinh tự động bởi `uv run python -X utf8 flows/build_flows.py` từ định nghĩa trong `flows/` — đừng sửa tay.",
              "Xem trình chiếu: mở `/flows/`, chọn nhóm **Thiên La**, bấm ▶ Trình chiếu.", "",
+             INTRO.read_text(encoding="utf-8").strip(), "", "## Danh sách flow", "",
              "| # | Flow | Chủ đề | Thời lượng | Tóm tắt |", "|---|---|---|---|---|"]
     for i, f in enumerate(flows, 1):
         lines.append(f"| {i} | [{f.title}](#{f.id}) | {f.level} | {f.duration} | {f.subtitle} |")

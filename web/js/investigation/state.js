@@ -1,6 +1,7 @@
 const SIG = {
   ref_hub: "tham chiếu chung",
   ip_block: "dải IP VPN",
+  home_ip_burst: "cùng IP nhà riêng",
   sim_block: "lô SIM mới",
   emulator: "giả lập",
   ekyc: "eKYC bất thường",

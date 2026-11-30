@@ -69,7 +69,8 @@ class DeepSeekToolClient(DeepSeekChatCapabilities):
         payload = {
             "model": self.model,
             "messages": to_deepseek_messages(messages),
-            "max_tokens": 4096,
+            # kết luận cả cụm (đánh giá từng hồ sơ + bằng chứng) vượt 4096 token → bị cắt (finish_reason=length) → phiên lỗi
+            "max_tokens": 8192,
             "thinking": {"type": "disabled"},
         }
         if tools:

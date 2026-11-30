@@ -10,6 +10,12 @@ from .versions import save_version
 def persist_case(store, alert, case):
     with store.transaction():
         save_version(store, alert["alert_id"], case)
+        # Phát hiện đường dây là việc của luật/đồ thị (đo: 58/58 kẻ gian); Thám tử AI hay trả "chưa đủ dữ liệu".
+        # AI inconclusive KHÔNG ghi đè kết luận chắc chắn đã có — bản AI vẫn lưu ở case_versions để nhân viên xem/xác minh.
+        if case["verdict"] == "inconclusive":
+            old = store.q("SELECT verdict FROM cases WHERE alert_id=?", alert["alert_id"])
+            if old and old[0]["verdict"] in ("fraud_ring", "victims", "benign"):
+                return
         store.run(
             "INSERT OR REPLACE INTO cases VALUES (?,?,?,?,?,?)",
             alert["alert_id"],

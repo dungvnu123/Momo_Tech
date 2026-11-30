@@ -23,6 +23,7 @@ class InvestigationState(TypedDict):
     case: CaseSubmission | None
     reason: str | None
     events: list[dict]
+    mixed_submit: bool
 
 
 def known_applications(steps: list[ToolStep]) -> set[str]:
@@ -85,8 +86,6 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
             reason = "model_did_not_call_tool"
         elif len(set(ids)) != len(ids) or previous.intersection(ids):
             reason = "reused_tool_call_id"
-        elif any(call.name == "submit_case" for call in response.tool_calls) and len(ids) != 1:
-            reason = "terminal_tool_must_be_alone"
         elif len(state["steps"]) + len(ids) > max_tool_calls:
             reason = "max_tool_calls_reached"
         elif remaining == 1 and any(call.name != "submit_case" for call in response.tool_calls):
@@ -96,6 +95,8 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
                                                        tool_calls=response.tool_calls,
                                                        provider_content=response.provider_content)],
             "calls": response.tool_calls, "turns": state["turns"] + 1, "reason": reason,
+            # nộp kết luận kèm tool khác: vẫn chạy các tool kia, lần nộp nhận lỗi để nộp lại riêng (không huỷ cả phiên)
+            "mixed_submit": len(ids) > 1 and any(call.name == "submit_case" for call in response.tool_calls),
             "events": [{"event": "model_step", "data": {"turn": state["turns"] + 1,
                         "requested_tools": [call.name for call in response.tool_calls]}}],
         }
@@ -104,7 +105,10 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
         messages, steps, events = list(state["messages"]), list(state["steps"]), []
         case = None
         call = state["calls"][0]
-        if call.name == "submit_case":
+        if call.name == "submit_case" and state.get("mixed_submit"):
+            result = {"ok": False, "tool": call.name, "error": {"code": "submit_must_be_alone",
+                      "message": "Gọi submit_case RIÊNG ở lượt sau, sau khi đã đọc kết quả các tool vừa gọi."}}
+        elif call.name == "submit_case":
             try:
                 candidate = validate_submission(call.arguments, steps)
                 scope = state["tools"].assessment_scope(state["app_id"], state.get("cluster_id")) if require_assessments else known_applications(steps)

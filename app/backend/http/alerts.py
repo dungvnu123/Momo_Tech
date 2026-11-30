@@ -86,7 +86,7 @@ def register(app, tools, adapter, META):
         return [by.get(h, {"h": h, "n": 0, "khan": 0, "cao": 0, "tb": 0}) for h in range(24)]
 
 
-    LABEL = {"dev": "Thiết bị", "ref": "SĐT tham chiếu", "ip": "Dải IP", "sim": "Lô SIM", "rcv": "Nơi nhận tiền"}
+    LABEL = {"dev": "Thiết bị", "ref": "SĐT tham chiếu", "ip": "Dải IP", "sim": "Lô SIM", "rcv": "Nơi nhận tiền", "rpt": "Tin báo"}
 
 
     @app.get("/api/alerts/{aid}")
@@ -110,15 +110,30 @@ def register(app, tools, adapter, META):
         from app.backend.agent_tools import BackendAgentTools
         from app.backend.evidence.transactions import money_flow
         snapshot = BackendAgentTools(tools,a)
-        flows = money_flow(snapshot,a["app_ids"],snapshot.reports())
+        reports = snapshot.reports()
+        flows = money_flow(snapshot, a["app_ids"], reports, limit=10**6)
         for to_id, senders in flows["shared_recipients"].items():
             keys[("rcv", to_id)] = set(senders)
+        # Tin báo → tài khoản nhận → hồ sơ: tài khoản bị tố thì hiện, dù chỉ 1 hồ sơ chuyển vào
+        reported = {}
+        for t in flows["transfers"]:
+            for rid in t["report_ids"]:
+                keys.setdefault(("rcv", t["recipient_node_id"]), set()).add(t["app_id"])
+                reported.setdefault(rid, set()).add(f"rcv:{t['recipient_node_id']}")
+        for r in reports:   # người báo là nạn nhân và có hồ sơ trong cụm → nối thẳng tới hồ sơ đó
+            if r["reporter_is_victim"]:
+                reported.setdefault(r["report_id"], set()).update(set(r["reporter_app_ids"]) & set(a["app_ids"]))
+        hit = set().union(*reported.values()) if reported else set()
         for (kind, val), members in keys.items():
-            if len(members) < 2:
-                continue
             nid = f"{kind}:{val}"
+            if len(members) < 2 and nid not in hit:
+                continue
             nodes.append({"data": {"id": nid, "label": f"{LABEL[kind]}\n{mask(val) if kind in ('ref', 'rcv') else val[-8:]}", "kind": kind}})
             edges += [{"data": {"id": f"{nid}>{m}", "source": m, "target": nid}} for m in members]
+        for rid, targets in reported.items():
+            if targets:
+                nodes.append({"data": {"id": f"rpt:{rid}", "label": f"{LABEL['rpt']}\n{rid}", "kind": "rpt"}})
+                edges += [{"data": {"id": f"rpt:{rid}>{t}", "source": f"rpt:{rid}", "target": t, "kind": "rpt"}} for t in sorted(targets)]
         case = tools.q("SELECT body FROM cases WHERE alert_id=?", aid)
         return {"alert": {k: v for k, v in a.items() if k != "wallets"}, "graph": nodes + edges, "money_flow": flows["summary"],
                 "history": hist, "case": json.loads(case[0]["body"]) if case else None}

@@ -90,3 +90,13 @@ class RunAndPagingTests(RealtimeFixture):
         jobs.finish(self.store, b, {"by": "B"})
         row = self.store.q("SELECT status, result FROM ai_events WHERE event_id='E1'")[0]
         self.assertEqual((row["status"], row["result"]), ("completed", '{"by": "B"}'))
+
+    def test_inconclusive_ai_result_keeps_existing_definitive_verdict(self):
+        from app.backend.cases.repository import persist_case
+        alert = self.store.alert("AL1")
+        self.store.run("INSERT OR REPLACE INTO cases VALUES ('AL1','C1','fraud_ring','[\"A\"]','[]','{}')")
+        persist_case(self.store, alert, {"verdict": "inconclusive", "confidence": 0, "members": [], "victims": [], "run_id": "r-ai"})
+        self.assertEqual(self.store.q("SELECT verdict FROM cases WHERE alert_id='AL1'")[0]["verdict"], "fraud_ring")
+        self.assertEqual(self.store.q("SELECT COUNT(*) AS n FROM case_versions WHERE alert_id='AL1'")[0]["n"] >= 1, True)   # bản AI vẫn lưu
+        persist_case(self.store, alert, {"verdict": "benign", "confidence": 0.8, "members": [], "victims": [], "run_id": "r-ai-2"})
+        self.assertEqual(self.store.q("SELECT verdict FROM cases WHERE alert_id='AL1'")[0]["verdict"], "benign")   # kết luận chắc chắn thì cập nhật

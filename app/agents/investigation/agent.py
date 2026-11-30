@@ -71,7 +71,7 @@ class InvestigationAgent(BaseAgent):
                          ToolMessage(role="user", content=instruction)],
             "tools": tools if tools is not None else self.tools_factory() if self.tools_factory else GraphTools(self.database),
             "calls": [], "steps": [], "turns": 0,
-            "case": None, "reason": None, "events": [],
+            "case": None, "reason": None, "events": [], "mixed_submit": False,
         }
         yield "started", {"run_id": run_id, "app_id": request.app_id}
         try:
