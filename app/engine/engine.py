@@ -5,6 +5,13 @@ from app.backend import mock_ai as ai
 from .titles import _title
 
 SEV_W = {"khan": 3, "cao": 2, "tb": 1}
+
+
+def at_stake(apps, ts):
+    """Tiền còn chặn kịp: tổng khoản vay của hồ sơ CHƯA giải ngân tại ts (chưa duyệt, hoặc đã duyệt mà chưa giải ngân)."""
+    return sum(int(a.get("amount") or 0) for a in apps
+               if (not a.get("decided_at") or a["decided_at"] > ts)
+               or (a.get("decision") == "APPROVED" and (a.get("disbursed_at") or "9") > ts))
 # Người nhận "công cộng" (trường, chủ trọ, cửa hàng trả góp): nhận tiền từ nhiều người không liên quan, đều đặn nhiều tuần.
 # Tài khoản gom của đường dây thì ngược lại: vài người gửi, dồn trong vài ngày–2 tuần, ngay sau giải ngân.
 # Chỉ dùng dữ liệu TỚI thời điểm giao dịch (không nhìn trước). ponytail: ngưỡng cố định, hiệu chỉnh khi có dữ liệu thật.
@@ -351,7 +358,7 @@ class Engine:
             SEV_W[al["severity"]] * 10
             + al["confidence"] * 10
             + min(al["size"], 10)
-            + 2 * al["n_pending"],
+            + min(at_stake([self.apps[x] for x in al["app_ids"] if x in self.apps], al["ts"]) / 2_000_000, 20),
             2,
         )
         self.alerts.append(al)

@@ -116,7 +116,8 @@ def commit_transfer(
             + chk["reasons"],
             "message_for_customer": "Rủi ro rất cao. Ngân hàng, công an, FinVay KHÔNG BAO GIỜ hướng dẫn bạn chuyển tiền qua điện thoại hay mạng xã hội. Chúng tôi khuyên bạn HUỶ giao dịch này.",
         }
-    chk = {**chk, "risk_score": ai.risk_score(chk["decision"], chk["reasons"])}
+    chk = {**chk, "risk_score": ai.risk_score(chk["decision"], chk["reasons"]),
+           "scenario_checks": ai.scenario_checks(ctx) if chk["decision"] != "allow" else []}
     if chk["decision"] in ("warn", "hold") and (not body.confirm):   # khuyến nghị → khách tự quyết
         intent = writes.create_intent(wallet.tools, acc, body, ctx["to_id"]) if source == "app" else None
         return {**chk, "needs_confirm": True, "intent_id": intent, "context": ctx}

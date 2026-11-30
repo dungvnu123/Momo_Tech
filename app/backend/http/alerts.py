@@ -66,6 +66,12 @@ def register(app, tools, adapter, META):
         nxt = base64.urlsafe_b64encode(json.dumps([rows[-1][f"_k{i}"] for i in range(len(keys))]).encode()).decode() \
             if more and rows else None
         items = [alert_row({k: v for k, v in r.items() if not k.startswith("_k")}) for r in rows]
+        from app.engine.engine import at_stake
+        ids = sorted({x for it in items for x in it["app_ids"]})
+        by_id = {a["app_id"]: a for a in tools.q(
+            "SELECT * FROM apps WHERE app_id = ANY(?)", ids)} if ids else {}
+        for it in items:   # người duyệt thấy ngay vụ nào còn cứu được nhiều tiền nhất
+            it["at_stake"] = at_stake([by_id[x] for x in it["app_ids"] if x in by_id], it["ts"])
         return {"total": total, "items": items, "has_more": more, "next_cursor": nxt}
 
 

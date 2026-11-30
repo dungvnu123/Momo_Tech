@@ -68,6 +68,7 @@
       <li><b>Người nhận công cộng</b> (trường, chủ trọ, cửa hàng trả góp — nhận tiền từ ≥ 5 người khác nhau, kéo dài ≥ 14 ngày) <b>không</b> được dùng để nối người lạ thành cụm. Trên dữ liệu mô phỏng: báo nhầm giảm 298 → 33, vẫn bắt đủ 58/58 kẻ gian (kiểm chéo bộ dữ liệu khác cho kết quả tương tự).</li>
       <li><b>Cảnh báo sớm</b>: hồ sơ đơn lẻ có tổ hợp kỹ thuật rủi ro cao (trại SIM/VPN) hoặc dấu hiệu chiếm ví (ví cũ + máy lạ vừa gắn + eKYC bất thường + nửa đêm) được cảnh báo ngay lúc nộp; người lạ dùng chung cả SĐT tham chiếu lẫn thiết bị, hoặc 1 người nhiều CCCD (trùng ngày sinh, tên viết lệch) thành cụm từ hồ sơ thứ 2. Lọc "Hồ sơ đơn lẻ rủi ro kỹ thuật" trên hàng đợi.</li>
       <li><b>Nạn nhân</b>: tự kể bị lừa, hoặc chuyển gần hết tiền vay cho tài khoản bị SIMO gắn cờ mà hồ sơ không có dấu hiệu kỹ thuật xấu → xếp là nạn nhân cần hỗ trợ, không vào danh sách đen (nhận ra 24/28).</li>
+      <li><b>Nhiều người lạ cùng 1 IP nhà riêng</b> (≥ 4 máy, ≥ 3 họ trong 1 giờ — kiểu "gom người đi vay tại một điểm") là tín hiệu yếu, chỉ thành cảnh báo khi có thêm tín hiệu khác (vd rút tiền cho người lạ). IP di động bỏ qua.</li>
       <li>Mọi quyết định chỉ dùng dữ liệu tới thời điểm sự kiện — không nhìn trước tương lai.</li>
     </ul>
   </section>
@@ -76,6 +77,8 @@
     <h2>4. Lá chắn (kiểm tra tin nhắn)</h2>
     <ol>
       <li>Dán tin nhắn / link / số tài khoản nghi ngờ (hoặc bấm 1 tin mẫu) → <b>Phân tích thử</b>: ra Lừa đảo / Đáng ngờ / An toàn, lý do, dấu vết trích được, số người đã báo cùng dấu vết. <b>Không lưu gì.</b></li>
+      <li><b>Hệ thống đã biết số này</b>: số tài khoản/ví trong tin được tra trong đồ thị — đã nhận tiền từ bao nhiêu hồ sơ vay của một đường dây đang điều tra, có trong SIMO, đã được nhân viên xác minh. Tin nghe vô hại mà số đã có tiền sử → nâng lên <i>Đáng ngờ</i>.</li>
+      <li>AI tạm không phản hồi → vẫn có kết quả từ bộ luật dự phòng (ghi rõ dưới kết quả).</li>
       <li>Muốn đưa vào hệ thống: <b>Gửi báo tin</b> (cần đăng nhập nhân viên — người duyệt / quản trị). Nhập mã hồ sơ liên quan (vd <code>HS000123</code>) thì AI điều tra tiếp; không nhập thì chỉ lưu nguồn tin vào kho chỉ báo. Bấm lặp không tạo báo tin trùng.</li>
     </ol>
   </section>
@@ -83,13 +86,14 @@
   <section id="chuyentien">
     <h2>5. Chuyển tiền (đội rủi ro xem lại giao dịch)</h2>
     <p>Chọn giao dịch mẫu → xem quyết định <b>cho qua / cảnh báo / rủi ro cao</b> với ngữ cảnh: vừa giải ngân bao lâu, người nhận có trong danh bạ, đã từng chuyển, SIMO, số tin báo, thuộc đường dây đã điều tra. Người nhận được xác định theo <b>loại + ngân hàng + số</b> — cùng số ở ACB và VCB là 2 người khác nhau.</p>
+    <p>Khi cảnh báo, khách thấy thêm mục <b>Bạn nên biết</b> đúng theo kịch bản lừa: giả công an, phí giải ngân, thu nợ qua tài khoản cá nhân, người thân mượn gấp, việc nhẹ lương cao, hoặc "vay rồi chuyển đi". Người nhận quen (đã chuyển, có trong danh bạ) dính cờ SIMO chỉ bị <i>cảnh báo</i>, không bị đánh dấu rủi ro cao.</p>
   </section>
 
   <section id="luoi">
     <h2>6. Lưới &amp; Thám tử (hàng đợi điều tra)</h2>
     <ol>
-      <li><b>Lọc</b>: theo ngày (thanh cột), khung giờ, mức độ, loại, kết luận, độ tin cậy, tìm mã cụm/hồ sơ; sắp xếp theo ưu tiên / mới nhất / tin cậy / cụm lớn. Danh sách tải 100 dòng mỗi lần — bấm <b>Xem thêm cảnh báo</b> để xem tiếp (không trùng, không sót khi có cảnh báo mới chen vào).</li>
-      <li>Bấm 1 cảnh báo: đồ thị cụm (hồ sơ – thiết bị – SĐT tham chiếu – nơi nhận tiền – dải IP/lô SIM), diễn biến cụm. Bấm 1 hồ sơ → dòng thời gian (nộp, eKYC, giải ngân, chuyển tiền, trả nợ, tin báo) tới đúng thời điểm cảnh báo. <b>⤢ Vừa khung</b> / bấm đúp nền để căn lại.</li>
+      <li><b>Lọc</b>: theo ngày (thanh cột), khung giờ, mức độ, loại, kết luận, độ tin cậy, tìm mã cụm/hồ sơ; sắp xếp theo ưu tiên / mới nhất / tin cậy / cụm lớn. Điểm ưu tiên tính theo <b>số tiền còn chặn kịp</b> (khoản vay chưa giải ngân lúc cảnh báo), hiện ngay trên từng dòng. Danh sách tải 100 dòng mỗi lần — bấm <b>Xem thêm cảnh báo</b> để xem tiếp (không trùng, không sót khi có cảnh báo mới chen vào).</li>
+      <li>Bấm 1 cảnh báo: đồ thị cụm (hồ sơ – thiết bị – SĐT tham chiếu – nơi nhận tiền – dải IP/lô SIM – <b>tin báo</b>, nét đứt xanh: tin báo → tài khoản bị tố → hồ sơ), diễn biến cụm. Bấm 1 hồ sơ → dòng thời gian (nộp, eKYC, giải ngân, chuyển tiền, trả nợ, tin báo) tới đúng thời điểm cảnh báo. <b>⤢ Vừa khung</b> / bấm đúp nền để căn lại.</li>
       <li><b>Điều tra</b>: tạo 1 <b>phiên điều tra</b> chạy nền trên máy chủ, hiện từng bước tool và kết luận. Mất mạng / tải lại trang: màn tự nối lại đúng phiên, <b>không gọi AI lần 2</b>. Hai người bấm cùng lúc → cùng 1 phiên. Phiên lỗi không ghi đè kết luận tốt trước đó.</li>
       <li><b>Các lần điều tra</b>: dòng chip dưới tiêu đề — bấm để xem lại kết quả từng lần.</li>
       <li>Đổi sang cảnh báo khác khi đang điều tra: kết quả cảnh báo cũ không bao giờ hiện nhầm sang cảnh báo mới.</li>

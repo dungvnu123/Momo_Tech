@@ -1,0 +1,239 @@
+{
+  "id": "thienla-do-that-tha",
+  "title": "Đo thật thà: phòng ngừa, báo nhầm, đường dây kiểu mới",
+  "kind": "flow",
+  "look": "flat",
+  "visibility": "private",
+  "doc_md": "",
+  "group": "Thiên La",
+  "subtitle": "Không chỉ 'bắt được bao nhiêu' — mà chặn kịp bao nhiêu tiền, nhầm bao nhiêu, và hỏng ở đâu.",
+  "duration": "3 phút",
+  "level": "Đánh giá",
+  "learn": [
+    "Chỉ số là tiền chặn kịp, không chỉ số ca",
+    "Báo nhầm kèm khoảng tin cậy",
+    "Nói rõ chỗ hệ thống chưa thấy"
+  ],
+  "notes": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "start",
+      "label": "",
+      "explain": "",
+      "step": 0,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p2",
+      "type": "process",
+      "label": "Chặn kịp trước giải ngân",
+      "explain": "Một hồ sơ gian lận 'chặn kịp' nếu tới cảnh báo đầu tiên của đường dây nó CHƯA giải ngân: 77/86 hồ sơ, 960 triệu đồng. 9 hồ sơ lọt là hồ sơ đầu dây (chưa có gì để nối) và ví nuôi sạch chỉ lộ khi tài khoản gom nhận người thứ 2.",
+      "step": 1,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p3",
+      "type": "process",
+      "label": "Thời gian phát hiện",
+      "explain": "Giờ từ hồ sơ đầu tới cảnh báo đầu: trại SIM/VPN và chiếm ví 0 giờ; ví thuê 0,3; chung tham chiếu 2,8; ví nuôi 25,6; nhiều danh tính 137,6.",
+      "step": 2,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p4",
+      "type": "process",
+      "label": "Báo nhầm có khoảng tin cậy",
+      "explain": "33/199.914 hồ sơ vô hại bị gắn cờ = 0,0165%; cận trên 95% (Wilson) 0,0232%. Khi chạy mô phỏng liên tục: 0/349 giao dịch khách thường bị cảnh báo oan.",
+      "step": 3,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p5",
+      "type": "process",
+      "label": "Đường dây chưa từng gặp",
+      "explain": "Bơm 8 hồ sơ kiểu mới vào 200k hồ sơ, chạy engine theo thời gian: gom người cùng IP nhà riêng + tiền tản ra 8 tài khoản LỌT 0/8 → thêm tín hiệu → 8/8; nộp rải 3 ngày/hồ sơ + dồn tiền 1 tài khoản chỉ bắt 5/8 — chưa giải quyết.",
+      "step": 4,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p6",
+      "type": "process",
+      "label": "Thám tử AI: thử rồi bỏ",
+      "explain": "Thử đưa giả thuyết của luật làm điểm xuất phát cho Thám tử AI (43 ca, DeepSeek): ít ca hết lượt hơn nhưng chỉ bắt 9/58 kẻ gian, coi nhầm 8 nạn nhân — không tốt hơn bản không có giả thuyết (25/58) → bỏ. Thám tử AI giữ vai trò gợi ý + giải thích; kết luận 'chưa đủ dữ liệu' của AI không ghi đè kết luận chắc chắn đã có.",
+      "step": 5,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p7",
+      "type": "process",
+      "label": "AI đọc tin báo thay luật",
+      "explain": "build.py --ai-reports: DeepSeek đọc 105 tin báo. Kết quả phát hiện GIỐNG HỆT bản luật — tin báo mô phỏng đúng khuôn nên luật đã đủ; lợi thế của AI chỉ hiện ở tin kiểu mới, nên bản dựng mặc định dùng luật.",
+      "step": 6,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p8",
+      "type": "process",
+      "label": "Giới hạn nói thẳng",
+      "explain": "Mọi số đo trên dữ liệu mô phỏng; luật được hiệu chỉnh trên chính bộ sinh này (bộ chấm chéo cùng bộ sinh). Tín hiệu IP nhà riêng viết SAU khi thấy lọt và chưa đo được báo nhầm (dữ liệu không có IP nhà dùng chung). Đường dây không để lại dấu vết chung nào thì đồ thị không thấy.",
+      "step": 7,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e9",
+      "type": "end",
+      "label": "",
+      "explain": "",
+      "step": 9,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "s1",
+      "target": "p2",
+      "label": ""
+    },
+    {
+      "source": "p2",
+      "target": "p3",
+      "label": ""
+    },
+    {
+      "source": "p3",
+      "target": "p4",
+      "label": ""
+    },
+    {
+      "source": "p4",
+      "target": "p5",
+      "label": ""
+    },
+    {
+      "source": "p5",
+      "target": "p6",
+      "label": ""
+    },
+    {
+      "source": "p6",
+      "target": "p7",
+      "label": ""
+    },
+    {
+      "source": "p7",
+      "target": "p8",
+      "label": ""
+    },
+    {
+      "source": "p8",
+      "target": "e9",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Chặn kịp trước giải ngân",
+      "body": "Một hồ sơ gian lận 'chặn kịp' nếu tới cảnh báo đầu tiên của đường dây nó CHƯA giải ngân: 77/86 hồ sơ, 960 triệu đồng. 9 hồ sơ lọt là hồ sơ đầu dây (chưa có gì để nối) và ví nuôi sạch chỉ lộ khi tài khoản gom nhận người thứ 2.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 2,
+      "title": "Thời gian phát hiện",
+      "body": "Giờ từ hồ sơ đầu tới cảnh báo đầu: trại SIM/VPN và chiếm ví 0 giờ; ví thuê 0,3; chung tham chiếu 2,8; ví nuôi 25,6; nhiều danh tính 137,6.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 3,
+      "title": "Báo nhầm có khoảng tin cậy",
+      "body": "33/199.914 hồ sơ vô hại bị gắn cờ = 0,0165%; cận trên 95% (Wilson) 0,0232%. Khi chạy mô phỏng liên tục: 0/349 giao dịch khách thường bị cảnh báo oan.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 4,
+      "title": "Đường dây chưa từng gặp",
+      "body": "Bơm 8 hồ sơ kiểu mới vào 200k hồ sơ, chạy engine theo thời gian: gom người cùng IP nhà riêng + tiền tản ra 8 tài khoản LỌT 0/8 → thêm tín hiệu → 8/8; nộp rải 3 ngày/hồ sơ + dồn tiền 1 tài khoản chỉ bắt 5/8 — chưa giải quyết.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 5,
+      "title": "Thám tử AI: thử rồi bỏ",
+      "body": "Thử đưa giả thuyết của luật làm điểm xuất phát cho Thám tử AI (43 ca, DeepSeek): ít ca hết lượt hơn nhưng chỉ bắt 9/58 kẻ gian, coi nhầm 8 nạn nhân — không tốt hơn bản không có giả thuyết (25/58) → bỏ. Thám tử AI giữ vai trò gợi ý + giải thích; kết luận 'chưa đủ dữ liệu' của AI không ghi đè kết luận chắc chắn đã có.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 6,
+      "title": "AI đọc tin báo thay luật",
+      "body": "build.py --ai-reports: DeepSeek đọc 105 tin báo. Kết quả phát hiện GIỐNG HỆT bản luật — tin báo mô phỏng đúng khuôn nên luật đã đủ; lợi thế của AI chỉ hiện ở tin kiểu mới, nên bản dựng mặc định dùng luật.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 7,
+      "title": "Giới hạn nói thẳng",
+      "body": "Mọi số đo trên dữ liệu mô phỏng; luật được hiệu chỉnh trên chính bộ sinh này (bộ chấm chéo cùng bộ sinh). Tín hiệu IP nhà riêng viết SAU khi thấy lọt và chưa đo được báo nhầm (dữ liệu không có IP nhà dùng chung). Đường dây không để lại dấu vết chung nào thì đồ thị không thấy.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    }
+  ],
+  "arrows": [],
+  "groups": []
+}

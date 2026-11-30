@@ -136,7 +136,7 @@ function alertItem(a, fresh) {
     <div class="row"><span class="t">${fmtTs(a.ts)}</span><span class="sev-b sev-${a.severity}">${SEV[a.severity]}</span></div>
     <div class="ttl">${esc(a.title)}</div>
     ${a.verdict === "inconclusive" ? "" : `<div class="bar" title="${confidenceText}"><i style="width:${Math.round(a.conf * 100)}%"></i></div>`}
-    <small>${a.cid || "giao dịch"} · ${a.size} hồ sơ${a.n_pending ? ` · <b>${a.n_pending} chờ giải ngân</b>` : ""}${a.n_reports ? ` · ${a.n_reports} tin báo` : ""} · ${confidenceText}</small>
+    <small>${a.cid || "giao dịch"} · ${a.size} hồ sơ${a.n_pending ? ` · <b>${a.n_pending} chờ giải ngân${a.at_stake ? ` (${(a.at_stake / 1e6).toLocaleString("vi-VN")} tr còn chặn kịp)` : ""}</b>` : ""}${a.n_reports ? ` · ${a.n_reports} tin báo` : ""} · ${confidenceText}</small>
     <div>${v ? `<span class="tag ${v[1]}">${v[0]}</span>` : `<span class="tag">Chưa điều tra</span>`}${a.signals.slice(0, 3).map((k) => `<span class="tag">${SIG[k] || k}</span>`).join("")}</div></button>`;
 }
 let alertCursor = "";

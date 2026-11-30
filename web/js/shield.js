@@ -45,6 +45,8 @@ async function runShield() {
     const ind = r.indicators, all = [...ind.accounts.map((x) => "TK " + x), ...ind.phones.map((x) => "SĐT/ví " + x), ...ind.urls.map((x) => "Link " + x)];
     out.innerHTML = `<div class="verdict v-${r.verdict}">${t}<small>${sub}${r.reporter_is_victim ? " · người gửi có vẻ là nạn nhân" : ""}</small></div>
       ${r.times_reported ? `<p><span class="tag hot">Đã có ${r.times_reported} người báo cùng dấu vết</span></p>` : ""}
+      ${(r.graph_memory || []).length ? `<h3>Hệ thống đã biết số này</h3><ul class="reasons">${r.graph_memory.map((m) => `<li><b>${esc(m.id)}</b>: ${m.labels.map(esc).join(" · ")}</li>`).join("")}</ul>` : ""}
+      ${r.mode === "rules_fallback" ? `<p class="muted">AI tạm không phản hồi — kết quả từ bộ luật dự phòng.</p>` : ""}
       <h3>Vì sao</h3><ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       ${all.length ? `<h3>Dấu vết trích được</h3><p>${all.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</p>` : ""}
       <div class="advice">${esc(r.advice)}</div>`;

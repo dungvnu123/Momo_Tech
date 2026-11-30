@@ -84,8 +84,8 @@
     {
       "id": "p6",
       "type": "process",
-      "label": "Xác nhận đúng nội dung",
-      "explain": "Xác nhận phải kèm intent_id; đổi người nhận/số tiền/nội dung → 409, chấm lại. Một intent chỉ thực thi 1 lần.",
+      "label": "Bạn nên biết — đúng kịch bản lừa",
+      "explain": "Thay 1 câu chung chung, khách thấy tối đa 2 sự thật đúng kịch bản đang gặp: giả công an/toà án, phí giải ngân/bảo hiểm, thu nợ qua tài khoản cá nhân, người thân mượn gấp, việc nhẹ lương cao, hoặc 'vay rồi chuyển đi'.",
       "step": 5,
       "color": "",
       "x": null,
@@ -97,8 +97,8 @@
     {
       "id": "p7",
       "type": "process",
-      "label": "Chống gửi lặp",
-      "explain": "Idempotency-Key ghi cùng transaction với giao dịch: gửi lại cùng nội dung → trả kết quả cũ; 2 request đồng thời chỉ trừ tiền 1 lần.",
+      "label": "SIMO không đánh đồng người quen",
+      "explain": "SIMO là danh sách NGHI NGỜ. Người nhận quen (đã chuyển, có trong danh bạ) dính SIMO → chỉ cảnh báo; người lạ dính SIMO → rủi ro cao. Đo trên 77.783 giao dịch: khách thường bị đánh dấu cao 23 → 18, nạn nhân vẫn được cảnh báo 28/28.",
       "step": 6,
       "color": "",
       "x": null,
@@ -110,8 +110,8 @@
     {
       "id": "p8",
       "type": "process",
-      "label": "Đánh dấu và cảnh báo đội rủi ro",
-      "explain": "Thiên La là trợ lý, không tự giữ tiền: khách vẫn chuyển giao dịch rủi ro cao → giao dịch thực hiện và được ĐÁNH DẤU; tin chính thức hướng dẫn vào hộp tin, cảnh báo LV… lên hàng đợi, việc AI cho worker.",
+      "label": "Xác nhận đúng nội dung",
+      "explain": "Xác nhận phải kèm intent_id; đổi người nhận/số tiền/nội dung → 409, chấm lại. Một intent chỉ thực thi 1 lần.",
       "step": 7,
       "color": "",
       "x": null,
@@ -121,11 +121,37 @@
       "badge": ""
     },
     {
-      "id": "e9",
+      "id": "p9",
+      "type": "process",
+      "label": "Chống gửi lặp",
+      "explain": "Idempotency-Key ghi cùng transaction với giao dịch: gửi lại cùng nội dung → trả kết quả cũ; 2 request đồng thời chỉ trừ tiền 1 lần.",
+      "step": 8,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p10",
+      "type": "process",
+      "label": "Đánh dấu và cảnh báo đội rủi ro",
+      "explain": "Thiên La là trợ lý, không tự giữ tiền: khách vẫn chuyển giao dịch rủi ro cao → giao dịch thực hiện và được ĐÁNH DẤU; tin chính thức hướng dẫn vào hộp tin, cảnh báo LV… lên hàng đợi, việc AI cho worker.",
+      "step": 9,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e11",
       "type": "end",
       "label": "",
       "explain": "",
-      "step": 9,
+      "step": 11,
       "color": "",
       "x": null,
       "y": null,
@@ -172,7 +198,17 @@
     },
     {
       "source": "p8",
-      "target": "e9",
+      "target": "p9",
+      "label": ""
+    },
+    {
+      "source": "p9",
+      "target": "p10",
+      "label": ""
+    },
+    {
+      "source": "p10",
+      "target": "e11",
       "label": ""
     }
   ],
@@ -211,6 +247,22 @@
     },
     {
       "n": 5,
+      "title": "Bạn nên biết — đúng kịch bản lừa",
+      "body": "Thay 1 câu chung chung, khách thấy tối đa 2 sự thật đúng kịch bản đang gặp: giả công an/toà án, phí giải ngân/bảo hiểm, thu nợ qua tài khoản cá nhân, người thân mượn gấp, việc nhẹ lương cao, hoặc 'vay rồi chuyển đi'.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 6,
+      "title": "SIMO không đánh đồng người quen",
+      "body": "SIMO là danh sách NGHI NGỜ. Người nhận quen (đã chuyển, có trong danh bạ) dính SIMO → chỉ cảnh báo; người lạ dính SIMO → rủi ro cao. Đo trên 77.783 giao dịch: khách thường bị đánh dấu cao 23 → 18, nạn nhân vẫn được cảnh báo 28/28.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 7,
       "title": "Xác nhận đúng nội dung",
       "body": "Xác nhận phải kèm intent_id; đổi người nhận/số tiền/nội dung → 409, chấm lại. Một intent chỉ thực thi 1 lần.",
       "note": "",
@@ -218,7 +270,7 @@
       "badge": ""
     },
     {
-      "n": 6,
+      "n": 8,
       "title": "Chống gửi lặp",
       "body": "Idempotency-Key ghi cùng transaction với giao dịch: gửi lại cùng nội dung → trả kết quả cũ; 2 request đồng thời chỉ trừ tiền 1 lần.",
       "note": "",
@@ -226,7 +278,7 @@
       "badge": ""
     },
     {
-      "n": 7,
+      "n": 9,
       "title": "Đánh dấu và cảnh báo đội rủi ro",
       "body": "Thiên La là trợ lý, không tự giữ tiền: khách vẫn chuyển giao dịch rủi ro cao → giao dịch thực hiện và được ĐÁNH DẤU; tin chính thức hướng dẫn vào hộp tin, cảnh báo LV… lên hàng đợi, việc AI cho worker.",
       "note": "",

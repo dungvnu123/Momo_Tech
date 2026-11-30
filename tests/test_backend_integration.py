@@ -89,6 +89,14 @@ class BackendIntegrationTests(unittest.TestCase):
         self.assertEqual(response.json()["mode"], "deepseek")
         self.assertEqual(model.offered_tools[0], ["report_verdict"])
 
+    def test_shield_falls_back_to_rules_and_remembers_reported_numbers(self):
+        response = self.client(ScriptedClient()).post("/api/shield/analyze", json={"text": "Chuyen 2tr vao ACB 001234567890 nhe"})
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["mode"], "rules_fallback")
+        self.assertEqual(body["times_reported"], 2)
+        self.assertNotEqual(body["verdict"], "safe")   # đã có 2 tin báo cùng số → không được nói "an toàn"
+
     def test_shield_samples_load_without_calling_the_model(self):
         model = ScriptedClient()
         response = self.client(model).get("/api/shield/samples")

@@ -309,6 +309,15 @@ hai (vd rút tiền cho người lạ) mới thành cảnh báo; IP di động b
 - O4 (đường dây nộp chậm, khác IP) chỉ bắt được từ khi ≥ 2 người cùng chuyển vào một tài khoản — 3 hồ sơ đầu lọt.
 - Kiểu đường dây không để lại dấu vết chung nào (máy, tham chiếu, IP, SIM, nơi nhận tiền, tin báo) thì đồ thị không thấy.
 
+### 8d. Nâng cấp 4 chức năng chính — đo trước/sau (30/11/2026)
+
+| Chức năng | Nâng cấp | Số đo |
+|---|---|---|
+| Lá chắn | Số tài khoản/ví trích được tra trong đồ thị (đường dây đang điều tra, SIMO, đã xác minh); tin nghe vô hại mà số có tiền sử → Đáng ngờ; AI lỗi → luật dự phòng thay vì 502/504 | Tài khoản gom của đường dây ví nuôi hiện "đã nhận tiền từ 4 hồ sơ vay của một đường dây đang điều tra" |
+| Chuyển tiền an toàn | SIMO + người nhận quen → chỉ cảnh báo; mục "Bạn nên biết" đúng kịch bản lừa (giả công an, phí giải ngân, thu nợ cá nhân, người thân mượn gấp, việc nhẹ lương cao, vay rồi chuyển đi) | 77.783 giao dịch: khách thường bị đánh dấu cao 23 → 18; nạn nhân vẫn được cảnh báo 28/28 |
+| Lưới + hàng đợi xác minh | Ưu tiên theo số tiền còn chặn kịp (khoản vay chưa giải ngân lúc cảnh báo), hiện trên từng dòng | Top-10 hàng đợi giữ 206 tr thay vì 191 tr (tổng 379 tr còn chặn kịp); 58/58, báo nhầm 33, nạn nhân 24/28 giữ nguyên |
+| Thám tử AI | Thử đưa giả thuyết của luật làm điểm xuất phát | 9/58 kẻ gian, 8 nạn nhân bị coi là gian (bản không giả thuyết lần trước 25/58) → **không giữ** |
+
 ## 9. Bảo mật (đã rà soát và sửa — `app/security/`)
 
 | Lớp | Biện pháp | Đã kiểm tra |

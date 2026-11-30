@@ -110,8 +110,8 @@
     {
       "id": "p8",
       "type": "process",
-      "label": "Cảnh báo cụm",
-      "explain": "Cụm vượt ngưỡng hoặc có bằng chứng mới → cảnh báo có mức độ, độ ưu tiên, tiêu đề dễ đọc; cùng cụm cập nhật thay vì sinh trùng.",
+      "label": "Nhiều người lạ cùng 1 IP nhà riêng",
+      "explain": "Kiểu 'gom người đi vay tại một điểm' — tìm ra khi thử đường dây chưa từng có trong dữ liệu (lọt 0/8). ≥ 4 máy, ≥ 3 họ nộp từ cùng IP nhà riêng trong 1 giờ = tín hiệu YẾU: chỉ thành cảnh báo khi có thêm tín hiệu khác (rút tiền cho người lạ) → 8/8. IP di động bỏ qua (CGNAT).",
       "step": 7,
       "color": "",
       "x": null,
@@ -123,8 +123,8 @@
     {
       "id": "p9",
       "type": "process",
-      "label": "Nạn nhân, không phải kẻ gian",
-      "explain": "Tự kể bị lừa, hoặc chuyển gần hết tiền vay vào tài khoản SIMO gắn cờ mà hồ sơ sạch → nạn nhân cần hỗ trợ, không vào danh sách đen. Nhận ra 24/28; 4 ca còn lại không tách được khỏi khách thường, được lớp chuyển tiền bảo vệ.",
+      "label": "Cảnh báo cụm",
+      "explain": "Cụm vượt ngưỡng hoặc có bằng chứng mới → cảnh báo có mức độ, tiêu đề dễ đọc; cùng cụm cập nhật thay vì sinh trùng. Độ ưu tiên tính theo SỐ TIỀN còn chặn kịp (khoản vay chưa giải ngân lúc cảnh báo): top-10 hàng đợi giữ 206 tr thay vì 191 tr khi chỉ đếm hồ sơ.",
       "step": 8,
       "color": "",
       "x": null,
@@ -136,8 +136,8 @@
     {
       "id": "p10",
       "type": "process",
-      "label": "Đo bằng số",
-      "explain": "Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu. Mọi đường dây giờ được cảnh báo ở thời điểm sớm nhất dữ liệu cho phép; ví ngủ đông (25,6 giờ) chỉ lộ khi tài khoản gom nhận người gửi thứ 2 — trước đó là ví sạch, lớp chuyển tiền chặn từng giao dịch.",
+      "label": "Tin báo trên đồ thị",
+      "explain": "Đồ thị chi tiết cảnh báo vẽ tin báo → tài khoản bị tố → hồ sơ đã chuyển tiền vào (nét đứt xanh), và tin báo → hồ sơ của chính người báo nếu họ là nạn nhân trong cụm. Một tin báo làm lộ cả đường dây — nhìn thấy được.",
       "step": 9,
       "color": "",
       "x": null,
@@ -147,11 +147,37 @@
       "badge": ""
     },
     {
-      "id": "e11",
+      "id": "p11",
+      "type": "process",
+      "label": "Nạn nhân, không phải kẻ gian",
+      "explain": "Tự kể bị lừa, hoặc chuyển gần hết tiền vay vào tài khoản SIMO gắn cờ mà hồ sơ sạch → nạn nhân cần hỗ trợ, không vào danh sách đen. Nhận ra 24/28; 4 ca còn lại không tách được khỏi khách thường, được lớp chuyển tiền bảo vệ.",
+      "step": 10,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p12",
+      "type": "process",
+      "label": "Đo bằng số",
+      "explain": "Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu. Mọi đường dây giờ được cảnh báo ở thời điểm sớm nhất dữ liệu cho phép; ví ngủ đông (25,6 giờ) chỉ lộ khi tài khoản gom nhận người gửi thứ 2 — trước đó là ví sạch, lớp chuyển tiền chặn từng giao dịch.",
+      "step": 11,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e13",
       "type": "end",
       "label": "",
       "explain": "",
-      "step": 11,
+      "step": 13,
       "color": "",
       "x": null,
       "y": null,
@@ -208,7 +234,17 @@
     },
     {
       "source": "p10",
-      "target": "e11",
+      "target": "p11",
+      "label": ""
+    },
+    {
+      "source": "p11",
+      "target": "p12",
+      "label": ""
+    },
+    {
+      "source": "p12",
+      "target": "e13",
       "label": ""
     }
   ],
@@ -263,14 +299,30 @@
     },
     {
       "n": 7,
-      "title": "Cảnh báo cụm",
-      "body": "Cụm vượt ngưỡng hoặc có bằng chứng mới → cảnh báo có mức độ, độ ưu tiên, tiêu đề dễ đọc; cùng cụm cập nhật thay vì sinh trùng.",
+      "title": "Nhiều người lạ cùng 1 IP nhà riêng",
+      "body": "Kiểu 'gom người đi vay tại một điểm' — tìm ra khi thử đường dây chưa từng có trong dữ liệu (lọt 0/8). ≥ 4 máy, ≥ 3 họ nộp từ cùng IP nhà riêng trong 1 giờ = tín hiệu YẾU: chỉ thành cảnh báo khi có thêm tín hiệu khác (rút tiền cho người lạ) → 8/8. IP di động bỏ qua (CGNAT).",
       "note": "",
       "note_type": "info",
       "badge": ""
     },
     {
       "n": 8,
+      "title": "Cảnh báo cụm",
+      "body": "Cụm vượt ngưỡng hoặc có bằng chứng mới → cảnh báo có mức độ, tiêu đề dễ đọc; cùng cụm cập nhật thay vì sinh trùng. Độ ưu tiên tính theo SỐ TIỀN còn chặn kịp (khoản vay chưa giải ngân lúc cảnh báo): top-10 hàng đợi giữ 206 tr thay vì 191 tr khi chỉ đếm hồ sơ.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 9,
+      "title": "Tin báo trên đồ thị",
+      "body": "Đồ thị chi tiết cảnh báo vẽ tin báo → tài khoản bị tố → hồ sơ đã chuyển tiền vào (nét đứt xanh), và tin báo → hồ sơ của chính người báo nếu họ là nạn nhân trong cụm. Một tin báo làm lộ cả đường dây — nhìn thấy được.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 10,
       "title": "Nạn nhân, không phải kẻ gian",
       "body": "Tự kể bị lừa, hoặc chuyển gần hết tiền vay vào tài khoản SIMO gắn cờ mà hồ sơ sạch → nạn nhân cần hỗ trợ, không vào danh sách đen. Nhận ra 24/28; 4 ca còn lại không tách được khỏi khách thường, được lớp chuyển tiền bảo vệ.",
       "note": "",
@@ -278,7 +330,7 @@
       "badge": ""
     },
     {
-      "n": 9,
+      "n": 11,
       "title": "Đo bằng số",
       "body": "Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu. Mọi đường dây giờ được cảnh báo ở thời điểm sớm nhất dữ liệu cho phép; ví ngủ đông (25,6 giờ) chỉ lộ khi tài khoản gom nhận người gửi thứ 2 — trước đó là ví sạch, lớp chuyển tiền chặn từng giao dịch.",
       "note": "",

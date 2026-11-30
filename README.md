@@ -108,7 +108,7 @@ Các test adapter DeepSeek dùng phản hồi giả lập, không gọi API th�
 
 ## Luồng trình chiếu
 
-**Tài liệu flow đầy đủ (19 luồng, sinh tự động từ định nghĩa):** [docs/flows.md](docs/flows.md).
+**Tài liệu flow đầy đủ (21 luồng, sinh tự động từ định nghĩa):** [docs/flows.md](docs/flows.md).
 
 Dựng lại bằng `uv run python -X utf8 flows/build_flows.py`, mở `/flows/`, chọn nhóm **Thiên La**, bấm ▶ Trình chiếu:
 - `thienla-kien-truc`: từ 200.000 hồ sơ tới đường dây (khối 3D).

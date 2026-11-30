@@ -15,6 +15,7 @@ async function sendTx(body, btn) {
                 : r.flagged ? "Đã chuyển · đánh dấu rủi ro cao" : "Chuyển thành công";
     $("#r-box").innerHTML = `<div class="verdict ${r.status === "done" && !r.flagged ? "v-allow" : cls}"><h2>${title}</h2>
         ${r.message_for_customer ? `<p>${esc(r.message_for_customer)}</p>` : ""}
+        ${(r.scenario_checks || []).length ? `<div class="card"><b>Bạn nên biết</b><ul class="reasons">${r.scenario_checks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
         ${r.reasons.length ? `<ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
         ${r.flagged ? "<p><b>Giao dịch đã được đánh dấu rủi ro cao.</b> Đội rủi ro đã nhận cảnh báo. Nếu bạn bị lừa, liên hệ ngay tổng đài chính thức và ngân hàng nhận.</p>" : ""}
         <p class="score">Thiên La chấm rủi ro <b>${r.risk_score}/100</b> trong ${r.latency_ms} ms · ${esc(r.mode || "")}</p></div>
