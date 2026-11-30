@@ -26,8 +26,10 @@ function chatSource(source) {
 
 function chatAnswer(answer) {
   const [label, tone] = CHAT_STATUS[answer.status] || CHAT_STATUS.not_enough_information;
+  const greeting = answer.intent === 'greeting' && answer.status === 'not_enough_information' &&
+    !answer.sources?.length && !answer.reasons?.length && !answer.limitations?.length;
   const list = (heading, items, ordered = false) => items?.length ? `<h4>${heading}</h4><${ordered ? 'ol' : 'ul'}>${items.map(item => `<li>${chatProse(item)}</li>`).join('')}</${ordered ? 'ol' : 'ul'}>` : '';
-  return `<span class="chat-verdict ${tone}">${label}</span><p class="chat-prose">${chatProse(answer.message)}</p>
+  return `${greeting ? '' : `<span class="chat-verdict ${tone}">${label}</span>`}<p class="chat-prose">${chatProse(answer.message)}</p>
     ${list('Căn cứ đánh giá', answer.reasons)}${list('Bạn nên làm', answer.next_steps, true)}
     ${answer.follow_up ? `<p class="chat-follow-up">${esc(answer.follow_up)}</p>` : ''}
     ${list('Giới hạn cần lưu ý', answer.limitations)}

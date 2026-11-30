@@ -40,6 +40,7 @@ class ChatTools:
         self.user_messages = user_messages
         self.web_enabled = web_enabled
         self.has_image = has_image
+        self.intent = None
         self.require_source = False
         self.web_requested = False
         self.web_error = None
@@ -248,6 +249,7 @@ class ChatTools:
             )
         return {
             **answer.model_dump(),
+            "intent": self.intent,
             "limitations": list(dict.fromkeys(limitations)),
             "sources": sources,
             "steps": self.steps,
