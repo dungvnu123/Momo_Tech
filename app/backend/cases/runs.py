@@ -23,7 +23,7 @@ def mark_interrupted(store):
 
 
 def get_run(store, run_id):
-    rows = store.q("SELECT run_id, alert_id, status, mode, error_code, created_at::text AS created_at, "
+    rows = store.q("SELECT run_id, alert_id, status, mode, error_code, version_id, created_at::text AS created_at, "
                    "finished_at::text AS finished_at, result FROM investigation_runs WHERE run_id=?", run_id)
     if not rows:
         return None
@@ -33,8 +33,9 @@ def get_run(store, run_id):
 
 
 def list_runs(store, alert_id):
-    return store.q("SELECT run_id, status, mode, error_code, created_at::text AS created_at, finished_at::text AS finished_at "
-                   "FROM investigation_runs WHERE alert_id=? ORDER BY created_at DESC LIMIT 20", alert_id)
+    return store.q("SELECT run_id, status, mode, error_code, version_id, created_at::text AS created_at, "
+                   "finished_at::text AS finished_at FROM investigation_runs WHERE alert_id=? ORDER BY created_at DESC LIMIT 20",
+                   alert_id)
 
 
 def events_after(store, run_id, after):
@@ -57,8 +58,9 @@ async def _execute(store, adapter, alert, run_id):
         error = type(exc).__name__
     if result is None and error is None:
         error = "no_result"
-    store.run("UPDATE investigation_runs SET status=?, mode=?, error_code=?, result=?, finished_at=now() WHERE run_id=?",
-              status, mode, error, json.dumps(result, ensure_ascii=False) if result else None, run_id)
+    store.run("UPDATE investigation_runs SET status=?, mode=?, error_code=?, result=?, version_id=?, finished_at=now() "
+              "WHERE run_id=?", status, mode, error, json.dumps(result, ensure_ascii=False) if result else None,
+              (result or {}).get("version_id"), run_id)   # version_id: phiên bản đã lưu để nhân viên xác minh
 
 
 def start_run(store, adapter, alert):

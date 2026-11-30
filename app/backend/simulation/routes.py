@@ -14,11 +14,15 @@ def register(app, simulator):
 
     @app.post("/api/sim/start")
     async def sim_start(body: SimIn, request: Request):
+        from app.backend.staff.sessions import actor
+        actor(request, app.state.backend_tools, "investigator")   # người chỉ xem không bật/tắt mô phỏng
         simulator.start(body.interval)
         return simulator.status()
 
     @app.post("/api/sim/stop")
     def sim_stop(request: Request):
+        from app.backend.staff.sessions import actor
+        actor(request, app.state.backend_tools, "investigator")
         simulator.stop()
         return simulator.status()
 

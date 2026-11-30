@@ -21,6 +21,18 @@ def register(router, wallet):
         )
         return {"ok": True}
 
+    @router.get("/demo")
+    def demo_accounts():
+        """Tài khoản khách dùng thử — CHỈ khi bật DEMO_AUTOFILL=1 (thi/trình diễn, dữ liệu mô phỏng).
+        Không bật → 404: không lộ tên, SĐT hay PIN khách nào."""
+        import os
+        if not security.DEMO_AUTOFILL:
+            raise HTTPException(404, "Not Found")
+        pin = os.environ.get("DEMO_PIN", "")
+        rows = wallet.tools.q("SELECT * FROM khach_accounts ORDER BY balance")
+        return [{"phone": r["phone"], "name": r["display_name"], "scenario": r.get("scenario"), **({"pin": pin} if pin else {})}
+                for r in rows]
+
     @router.post("/logout")
     def logout(response: Response):
         response.delete_cookie(security.KHACH_COOKIE)

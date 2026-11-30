@@ -9,9 +9,9 @@ from app.security import check_pin, hash_pin
 
 def create_user(store, username, display_name, password, role="reviewer"):
     username = username.lower().strip()
-    if role not in {"viewer", "reviewer", "admin"} or not 12 <= len(password) <= 200:
+    if role not in {"viewer", "investigator", "reviewer", "admin"} or not 12 <= len(password) <= 200:
         raise ValueError(
-            "Role must be viewer/reviewer/admin; password needs at least 12 characters"
+            "Role must be viewer/investigator/reviewer/admin; password needs at least 12 characters"
         )
     if (
         not re.fullmatch(r"[a-z0-9_.-]{3,64}", username)

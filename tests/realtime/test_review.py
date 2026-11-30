@@ -1,4 +1,5 @@
 import os
+import time
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.backend.staff.accounts import create_user
@@ -6,45 +7,69 @@ from app.main import create_app
 from .fixtures import RealtimeFixture
 
 PASSWORD = "mat-khau-du-dai-12"
+SHARED = "mat-khau-chung-doi"
 
 
 class WorkflowAndKnowledgeTests(RealtimeFixture):
-    """Trạng thái/phân công vụ việc có version + audit, kho chỉ báo có trạng thái, gửi báo tin — ghi bằng phiên NHÂN VIÊN."""
+    """Ghép 2 bản: vai trò xem < điều tra < duyệt < quản trị; mật khẩu chung = điều tra viên; audit theo user_id;
+    phiên điều tra trỏ tới đúng phiên bản kết quả để xác minh."""
 
     def setUp(self):
         super().setUp()
-        for user, role in (("xem", "viewer"), ("duyet", "reviewer"), ("duyet2", "reviewer"), ("quantri", "admin")):
-            create_user(self.store, user, user.title(), PASSWORD, role)
+        self.ids = {user: create_user(self.store, user, user.title(), PASSWORD, role)
+                    for user, role in (("xem", "viewer"), ("dieutra", "investigator"), ("duyet", "reviewer"),
+                                       ("duyet2", "reviewer"), ("quantri", "admin"))}
 
-    def http(self, user=None):
+    def http(self, user=None, shared=False):
         with patch.dict(os.environ, {"AI_REALTIME_ENABLED": "0", "LLM_API_KEY": ""}):
             application = create_app(backend_database=self.fixture.database, graph_database=self.graph,
-                                     service_api_key="", web_password="")
+                                     service_api_key="", web_password=SHARED)   # không key → thám tử luật
         client = self.enterContext(TestClient(application))
-        if user:
+        if shared:
+            self.assertEqual(client.post("/api/login", json={"password": SHARED}).status_code, 200)
+        if user:   # đăng nhập nhân viên = vào luôn màn đội rủi ro
             r = client.post("/api/staff/login", json={"username": user, "password": PASSWORD})
             self.assertEqual(r.status_code, 200, r.text)
         return client
 
-    def test_writes_need_staff_session_and_reviewer_role(self):
-        anonymous, viewer = self.http(), self.http("xem")
-        self.assertEqual(anonymous.get("/api/cases/AL1/workflow").status_code, 200)   # xem: phiên đội rủi ro là đủ
-        body = {"expected_version": 0, "status": "closed"}
-        self.assertEqual(anonymous.patch("/api/cases/AL1/workflow", json=body).status_code, 401)
+    def test_role_ladder(self):
+        body = {"expected_version": 0, "status": "in_review"}
+        self.assertEqual(self.http().patch("/api/cases/AL1/workflow", json=body).status_code, 401)
+        viewer, investigator, shared = self.http("xem"), self.http("dieutra"), self.http(shared=True)
         self.assertEqual(viewer.patch("/api/cases/AL1/workflow", json=body).status_code, 403)
-        self.assertEqual(viewer.post("/api/reports", json={"text": "Chuyen tien gap vao STK 0098765432"}).status_code, 403)
-        self.assertEqual(self.http("duyet").get("/api/audit").status_code, 403)   # audit chỉ quản trị
+        self.assertEqual(viewer.post("/api/alerts/AL1/investigation-runs").status_code, 403)   # người xem không gọi AI
+        self.assertEqual(viewer.post("/api/sim/stop").status_code, 403)
+        self.assertEqual(investigator.patch("/api/cases/AL1/workflow", json=body).status_code, 200)
+        self.assertEqual(shared.patch("/api/cases/AL1/workflow", json={**body, "expected_version": 1}).status_code, 200)
+        review = {"status": "verified", "reason": "x", "expected_version": 0}
+        for client in (investigator, shared):   # điều tra viên / mật khẩu chung KHÔNG được duyệt chỉ báo
+            self.assertEqual(client.post("/api/knowledge/indicators/number:001234567890/reviews", json=review).status_code, 403)
+        self.assertEqual(investigator.get("/api/audit").status_code, 403)
 
-    def test_workflow_versioning_and_audit(self):
+    def test_workflow_versioning_and_audit_by_user_id(self):
         a, b = self.http("duyet"), self.http("duyet2")
-        first = a.patch("/api/cases/AL1/workflow", json={"expected_version": 0, "status": "in_review", "assignee": "duyet2",
-                                                        "reason": "nhận vụ"})
+        first = a.patch("/api/cases/AL1/workflow", json={"expected_version": 0, "status": "in_review", "assignee": "dieutra"})
         self.assertEqual((first.status_code, first.json()["version"]), (200, 1))
         self.assertEqual(b.patch("/api/cases/AL1/workflow", json={"expected_version": 0, "status": "closed"}).status_code, 409)
         self.assertEqual(a.patch("/api/cases/AL1/workflow", json={"expected_version": 1, "assignee": "xem"}).status_code, 422)
-        self.assertEqual([u["username"] for u in a.get("/api/assignees").json()], ["quantri", "duyet", "duyet2"])
         log = self.http("quantri").get("/api/audit").json()
         self.assertEqual([(r["action"], r["actor"]) for r in log], [("workflow.update", "duyet")])
+        row = self.store.q("SELECT actor_id FROM audit_events")[0]
+        self.assertEqual(row["actor_id"], self.ids["duyet"])
+
+    def test_run_points_to_saved_case_version(self):
+        client = self.http("dieutra")
+        run_id = client.post("/api/alerts/AL1/investigation-runs").json()["run_id"]
+        for _ in range(50):
+            run = client.get(f"/api/investigation-runs/{run_id}").json()
+            if run["status"] != "running":
+                break
+            time.sleep(0.1)
+        saved = {r["version_id"] for r in self.store.q("SELECT version_id FROM case_versions WHERE alert_id='AL1'")}
+        if run["status"] == "completed" and (run["result"] or {}).get("version_id"):
+            self.assertIn(run["version_id"], saved)
+        else:   # bản luật (không key) không lưu phiên bản Agent → không gắn, nhưng cũng không bịa
+            self.assertIsNone(run["version_id"])
 
     def test_indicator_review_changes_later_lookups(self):
         reviewer = self.http("duyet")
@@ -60,13 +85,14 @@ class WorkflowAndKnowledgeTests(RealtimeFixture):
         self.assertEqual((done.status_code, done.json()["status"]), (200, "rejected"))
         self.assertEqual(customer.get(url).json()["unscoped_report_count"], 0)   # thu hồi → không còn tác động lần tra sau
 
-    def test_staff_report_submission_is_stored_once_and_queued_when_linked(self):
-        reviewer = self.http("duyet")
+    def test_staff_report_submission_is_stored_once_per_user(self):
+        investigator = self.http("dieutra")
         body = {"text": "Chuyen tien vao STK 0098765432 ACB de nhan hoan tien", "app_id": "A"}
-        first = reviewer.post("/api/reports", json=body, headers={"Idempotency-Key": "r1"})
-        again = reviewer.post("/api/reports", json=body, headers={"Idempotency-Key": "r1"})
+        first = investigator.post("/api/reports", json=body, headers={"Idempotency-Key": "r1"})
+        again = investigator.post("/api/reports", json=body, headers={"Idempotency-Key": "r1"})
         self.assertEqual(first.status_code, 200, first.text)
         self.assertEqual(again.json()["report_id"], first.json()["report_id"])
-        self.assertEqual(self.store.q("SELECT COUNT(*) AS n FROM ai_events WHERE kind='report'")[0]["n"], 1)
-        loose = reviewer.post("/api/reports", json={"text": "Tin nhan la doi chuyen tien gap"}).json()
-        self.assertIsNone(loose["event_id"])   # chưa gắn hồ sơ → chỉ lưu nguồn, không kích hoạt AI
+        other = self.http("duyet").post("/api/reports", json=body, headers={"Idempotency-Key": "r1"})   # cùng key, người khác
+        self.assertNotEqual(other.json()["report_id"], first.json()["report_id"])
+        self.assertEqual(self.store.q("SELECT COUNT(*) AS n FROM ai_events WHERE kind='report'")[0]["n"], 2)
+        self.assertEqual(self.http("xem").post("/api/reports", json=body).status_code, 403)

@@ -354,3 +354,9 @@ input[type=checkbox] {
   font-size: 10px;
   margin-top: 15px;
 }
+
+#demo-phones { display: grid; gap: 9px; margin-top: 12px; }
+.persona { display: block; padding: 12px; border: 1px solid var(--line); border-radius: 9px; text-decoration: none; color: var(--ink); font-size: 11px; }
+.persona:hover { border-color: #d9accc; background: #fdf8fc; }
+.persona b { color: var(--pink); font-weight: 600; }
+.persona small { display: block; color: var(--muted); font-size: 10px; line-height: 1.8; margin-top: 4px; }

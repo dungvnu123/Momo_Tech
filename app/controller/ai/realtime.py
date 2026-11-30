@@ -37,11 +37,15 @@ def summary(request: Request):
 
 @router.post("/process")
 async def process(request: Request):
+    from app.backend.staff.sessions import actor
+    actor(request, request.app.state.backend_tools, "investigator")
     return {"processed": await runtime(request).process_one()}
 
 
 @router.post("/events/{event_id}/retry")
 def retry(event_id: str, request: Request):
+    from app.backend.staff.sessions import actor
+    actor(request, request.app.state.backend_tools, "investigator")
     runtime(request)
     rows = request.app.state.backend_tools.q(
         "UPDATE ai_events SET status='retry',attempts=0,available_at=now(),error_code=NULL "

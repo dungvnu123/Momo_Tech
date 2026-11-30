@@ -9,30 +9,24 @@ from .fixtures import RealtimeFixture
 
 
 class WalletTests(RealtimeFixture):
-    def test_wallet_never_exposes_demo_accounts(self):
-        with (
-            patch.dict(os.environ, {"AI_REALTIME_ENABLED": "0", "DEMO_AUTOFILL": "1"}),
-            patch("app.security.DEMO_AUTOFILL", True),
-        ):
-            application = create_app(
-                tool_llm_client=self.client,
-                backend_database=self.fixture.database,
-                graph_database=self.graph,
-                service_api_key="",
-                web_password="",
-            )
-            with TestClient(application) as client:
-                self.assertEqual(client.get("/api/khach/demo").status_code, 404)
-                html = client.get("/vi/").text
-                self.assertNotIn('id="demo-phones"', html)
-                self.assertNotIn("Tài khoản demo:", html)
-                self.assertNotIn("khach/demo", client.get("/vi/js/auth.js").text)
-                self.assertNotIn("khach/demo", client.get("/huong-dan.html").text)
-                login = client.post(
-                    "/api/khach/login", json={"phone": "0900000001", "pin": "123456"}
-                )
-                self.assertEqual(login.status_code, 200)
-                self.assertEqual(client.get("/api/khach/demo").status_code, 404)
+    def test_demo_accounts_only_when_demo_mode(self):
+        """Bản dự thi: DEMO_AUTOFILL=1 → ghi chú tài khoản khách dùng thử; không bật → 404, không lộ tên/SĐT/PIN."""
+        for demo in (False, True):
+            with (
+                patch.dict(os.environ, {"AI_REALTIME_ENABLED": "0", "DEMO_AUTOFILL": "1" if demo else "", "DEMO_PIN": "123456"}),
+                patch("app.security.DEMO_AUTOFILL", demo),
+            ):
+                application = create_app(tool_llm_client=self.client, backend_database=self.fixture.database,
+                                         graph_database=self.graph, service_api_key="", web_password="")
+                with TestClient(application) as client:
+                    response = client.get("/api/khach/demo")
+                    if demo:
+                        self.assertEqual(response.status_code, 200)
+                        self.assertEqual({(a["phone"], a["pin"]) for a in response.json()}, {("0900000001", "123456")})
+                    else:
+                        self.assertEqual(response.status_code, 404)
+                        self.assertNotIn("0900000001", response.text)
+                    self.assertEqual(client.post("/api/khach/login", json={"phone": "0900000001", "pin": "123456"}).status_code, 200)
 
     def test_reporting_same_inbox_message_twice_creates_one_event(self):
         text = "Please send money to ACB 001234567890"

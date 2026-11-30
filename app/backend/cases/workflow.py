@@ -13,8 +13,8 @@ STATUSES = ("open", "in_review", "needs_information", "closed")
 
 
 def audit(store, who, action, obj, **detail):
-    store.run("INSERT INTO audit_events (actor, role, action, object, detail) VALUES (?,?,?,?,?)",
-              who["user"], who["role"], action, obj, json.dumps(detail, ensure_ascii=False))
+    store.run("INSERT INTO audit_events (actor_id, actor, role, action, object, detail) VALUES (?,?,?,?,?,?)",
+              who.get("user_id"), who["user"], who["role"], action, obj, json.dumps(detail, ensure_ascii=False))
 
 
 def workflow(store, alert_id):

@@ -50,7 +50,7 @@ function followRun(id, rid) {
     } else if (ev.type === "case") {
       showCase(ev.case);
       selectCasePanel("assessment");
-      loadVerification(id);
+      loadVerification(id, ev.case.version_id || null);   // khung xác minh chọn sẵn đúng phiên bản của phiên điều tra này
       loadStaffWorkspace();
     }
   };
@@ -72,7 +72,7 @@ async function loadRuns(id) {
   const rs = await api(`alerts/${id}/investigation-runs`).catch(() => []);
   if (current !== id) return;
   $("#runs").innerHTML = rs.length ? "Các lần điều tra: " + rs.map((r) =>
-    `<button class="chip" data-run="${r.run_id}">${fmtTs(r.created_at.replace(" ", "T"))} · ${RUN_ST[r.status] || r.status}</button>`).join("") : "";
+    `<button class="chip" data-run="${r.run_id}" title="${r.version_id ? "Có phiên bản kết quả để xác minh" : ""}">${fmtTs(r.created_at.replace(" ", "T"))} · ${RUN_ST[r.status] || r.status}${r.version_id ? " ✓" : ""}</button>`).join("") : "";
   const running = rs.find((r) => r.status === "running");
   if (running && runId !== running.run_id) {
     $("#log").innerHTML = "";
@@ -92,5 +92,6 @@ $("#runs").onclick = async (e) => { // xem lại kết quả 1 lần điều tra
   } else if (r.result) {
     showCase(r.result);
     selectCasePanel("assessment");
+    loadVerification(id, r.version_id || null);   // xem lại lần cũ → xác minh đúng phiên bản của lần đó
   } else $("#run-state").textContent = `Phiên này ${RUN_ST[r.status] || r.status}${r.error_code ? " (" + r.error_code + ")" : ""}, không có kết luận.`;
 };

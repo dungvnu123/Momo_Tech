@@ -1,7 +1,7 @@
 """Trạng thái/phân công vụ việc (BE-05), kho chỉ báo + gửi báo tin (BE-06).
 
-Xem: phiên đội rủi ro (middleware). Ghi: phải đăng nhập NHÂN VIÊN (app/backend/staff) — reviewer/admin;
-tài khoản chỉ xem bị từ chối (403). Xác minh kết quả Agent nằm ở http/case_reviews.py (không lặp ở đây).
+Xem: phiên đội rủi ro (middleware). Ghi: staff/sessions.actor() theo vai trò — trạng thái vụ việc + gửi báo tin: điều tra
+viên trở lên; duyệt chỉ báo: người duyệt; audit: quản trị. Xác minh kết quả Agent ở http/case_reviews.py.
 """
 
 import json
@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from app.security import vntime_now
 from ..cases import workflow as wf
 from ..knowledge import indicators as kb
-from ..staff.sessions import current_user
+from ..staff.sessions import actor
 
 
 class WorkflowIn(BaseModel):
@@ -35,11 +35,8 @@ class ReportIn(BaseModel):
 
 
 def register(app, tools, adapter, META):
-    def staff(request, admin=False):
-        user = current_user(request, tools, reviewer=True)
-        if admin and user["role"] != "admin":
-            raise HTTPException(403, "Chỉ quản trị")
-        return {"user": user["username"], "role": user["role"]}
+    def staff(request, role):
+        return actor(request, tools, role)
 
     def alert_or_404(aid):
         if not tools.q("SELECT 1 FROM alerts WHERE alert_id=?", aid):
@@ -52,7 +49,7 @@ def register(app, tools, adapter, META):
 
     @app.patch("/api/cases/{aid}/workflow")
     def patch_workflow(aid: str, body: WorkflowIn, request: Request):
-        who = staff(request)
+        who = staff(request, "investigator")
         alert_or_404(aid)
         if body.assignee and not tools.q("SELECT 1 FROM staff_users WHERE username=? AND active AND role<>'viewer'", body.assignee):
             raise HTTPException(422, "Chỉ phân công được cho người duyệt / quản trị đang hoạt động")
@@ -65,7 +62,7 @@ def register(app, tools, adapter, META):
 
     @app.get("/api/audit")
     def audit_log(request: Request, object: str = "", limit: int = 50):
-        staff(request, admin=True)
+        staff(request, "admin")
         return tools.q("SELECT actor, role, action, object, detail, at::text AS at FROM audit_events "
                        "WHERE (?='' OR object=?) ORDER BY id DESC LIMIT ?", object, object, max(1, min(limit, 200)))
 
@@ -79,27 +76,27 @@ def register(app, tools, adapter, META):
 
     @app.post("/api/knowledge/indicators/{indicator:path}/reviews")
     def indicator_review(indicator: str, body: IndicatorReviewIn, request: Request):
-        return kb.review(tools, staff(request), indicator, body.status, body.reason, body.expected_version)
+        return kb.review(tools, staff(request, "reviewer"), indicator, body.status, body.reason, body.expected_version)
 
     @app.post("/api/reports")
     async def submit_report(body: ReportIn, request: Request,
                             idempotency_key: str | None = Header(default=None, max_length=100)):
         """GỬI báo tin (lưu nguồn + phát việc cho AI). Khác /api/shield/analyze = chỉ phân tích thử, không lưu."""
-        who = staff(request)
+        who = staff(request, "investigator")
         from app.backend.wallet import persistence as writes
         from app.backend.events import publish
         if body.app_id and not tools.apps([body.app_id]):
             raise HTTPException(422, "Không thấy hồ sơ")
-        actor = {"phone": "staff:" + who["user"]}   # khoá chống gửi lặp theo người gửi
+        sender = {"phone": "staff:" + who["user_id"]}   # khoá chống gửi lặp theo user_id người gửi
         payload = body.model_dump()
         if idempotency_key:
-            old = writes.stored(tools, actor, "report", idempotency_key, writes.request_hash(payload))
+            old = writes.stored(tools, sender, "report", idempotency_key, writes.request_hash(payload))
             if old:
                 return old
         analysis = await adapter.analyze_report(body.text)
         ts = vntime_now().isoformat(timespec="seconds")
         with tools.transaction():
-            old = writes.replay(tools, actor, "report", idempotency_key, payload)
+            old = writes.replay(tools, sender, "report", idempotency_key, payload)
             if old:
                 return old
             rid = "TBN" + uuid4().hex
@@ -109,4 +106,4 @@ def register(app, tools, adapter, META):
             wf.audit(tools, who, "report.submit", rid, app_id=body.app_id, verdict=analysis.get("verdict"))
             out = {"report_id": rid, "verdict": analysis.get("verdict"), "mode": analysis.get("mode"), "event_id": event,
                    "note": None if event else "Chưa gắn hồ sơ — đã lưu nguồn tin, chưa kích hoạt AI điều tra."}
-            return writes.remember(tools, actor, "report", idempotency_key, out)
+            return writes.remember(tools, sender, "report", idempotency_key, out)

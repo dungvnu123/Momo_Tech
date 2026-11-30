@@ -33,19 +33,20 @@
   <section id="taikhoan">
     <h2>1. Tài khoản dùng thử</h2>
     <div id="acc" class="acc">Đang tải…</div>
-    <p class="muted">Thông tin trình diễn của nhân viên chỉ hiện khi bật <code>DEMO_AUTOFILL=1</code>. App ví không công khai tên, SĐT hoặc PIN khách; liên hệ quản trị để được cấp tài khoản.</p>
+    <p class="muted">Tài khoản dùng thử (nhân viên + khách ví) chỉ hiện khi máy chủ bật <code>DEMO_AUTOFILL=1</code> — bản dự thi, dữ liệu mô phỏng. Không bật thì không lộ tên, SĐT hay PIN nào.</p>
   </section>
 
   <section id="vaitro">
     <h2>2. Hai lớp đăng nhập và vai trò</h2>
     <ol>
-      <li><b>Đăng nhập đội rủi ro</b> (mật khẩu chung <code>THIENLA_PASSWORD</code>) — mở các màn có dữ liệu khách: hàng đợi, hồ sơ, chuyển tiền, kho chỉ báo; bấm <b>Điều tra</b>. Chế độ demo tự đăng nhập.</li>
+      <li><b>Đăng nhập đội rủi ro</b> (mật khẩu chung <code>THIENLA_PASSWORD</code>) — mở các màn có dữ liệu khách. Phiên mật khẩu chung được tính là <b>điều tra viên</b> (chạy điều tra, xử lý việc AI, trạng thái vụ việc, gửi báo tin) nhưng KHÔNG xác minh/duyệt. Chế độ demo tự đăng nhập.</li>
       <li><b>Đăng nhập nhân viên</b> (nút <b>Nhân viên xác minh</b> ở góc trên) — tài khoản riêng từng người, dùng cho mọi thao tác GHI cần biết ai làm: xác minh kết quả Agent, đổi trạng thái/phân công vụ việc, duyệt chỉ báo, gửi báo tin. Hộp đăng nhập nhân viên có sẵn nút điền tài khoản dùng thử (chế độ demo).</li>
     </ol>
     <table>
       <tr><th>Vai trò nhân viên</th><th>Được làm</th></tr>
-      <tr><td><b>Người xem</b> (<code>xem</code>)</td><td>Xem lịch sử xác minh. Không ghi gì (máy chủ trả 403).</td></tr>
-      <tr><td><b>Người duyệt</b> (<code>duyet</code>)</td><td>Xác minh kết quả Agent theo từng phiên bản; đổi trạng thái + phân công vụ việc; duyệt / bác bỏ / thu hồi chỉ báo; gửi báo tin.</td></tr>
+      <tr><td><b>Người xem</b> (<code>xem</code>)</td><td>Chỉ xem. Không chạy AI, không ghi gì (máy chủ trả 403).</td></tr>
+      <tr><td><b>Điều tra viên</b> (<code>dieutra</code>)</td><td>Bấm <b>Điều tra</b>, thử lại việc AI, bật/tắt mô phỏng, đổi trạng thái + phân công vụ việc, gửi báo tin. Không xác minh, không duyệt chỉ báo.</td></tr>
+      <tr><td><b>Người duyệt</b> (<code>duyet</code>)</td><td>Như điều tra viên + <b>xác minh kết quả Agent</b> theo đúng phiên bản của từng lần điều tra (chip có ✓ = lần đó có phiên bản để xác minh); duyệt / bác bỏ / thu hồi chỉ báo.</td></tr>
       <tr><td><b>Quản trị</b> (<code>quantri</code>)</td><td>Như người duyệt + xem nhật ký audit (<code>/api/audit</code>).</td></tr>
     </table>
     <p>Quyền được <b>kiểm tra ở máy chủ</b>. Tạo tài khoản thật: <code>uv run python -m app.backend.staff &lt;tên&gt; --name "&lt;Tên&gt;" --role reviewer</code> (mật khẩu ≥ 12 ký tự).</p>
@@ -110,7 +111,7 @@
   <section id="vi">
     <h2>10. App ví khách (<a href="vi/">/vi/</a>)</h2>
     <ol>
-      <li>Đăng nhập: nhập SĐT và PIN được cấp riêng. Giao diện không liệt kê tài khoản khách.</li>
+      <li>Đăng nhập: chế độ demo bấm 1 khách dùng thử (tự điền SĐT + PIN); không bật demo thì nhập SĐT + PIN được cấp.</li>
       <li><b>Hộp tin</b>: tin chính thức FinVay và tin lạ; mở tin → <b>Báo lừa đảo</b> (AI phân tích, tin chính thức đã xác thực không bị báo nhầm). Báo 2 lần cùng tin vẫn chỉ 1 báo tin.</li>
       <li><b>Vay nhanh</b> → tiền về ví. <b>Chuyển tiền</b>: chọn ngân hàng/ví, <b>Kiểm tra người nhận</b> trước (nhãn: đường dây đang điều tra, SIMO, số tin báo, đã xác minh), rồi chuyển.</li>
       <li>Kết quả: <b>Chuyển thành công</b> / <b>Khoan đã!</b> (cảnh báo — trả lời "có ai đang hướng dẫn bạn chuyển không?": <i>Có</i> → tạm giữ; <i>Không, tôi tự chuyển</i> → thực hiện) / <b>Tạm giữ</b> (tiền chưa rời ví, đội rủi ro nhận cảnh báo <code>LV…</code>). Kèm điểm rủi ro 0–100, thời gian xử lý, chế độ (Gemini / luật / đường nhanh).</li>
@@ -141,9 +142,9 @@
       <tr><th>Việc</th><th>Lệnh / địa chỉ</th></tr>
       <tr><td>Dựng lại dữ liệu demo (XOÁ SẠCH)</td><td><code>uv run python build.py</code> — kèm tài khoản nhân viên demo khi có <code>THIENLA_PASSWORD</code></td></tr>
       <tr><td>Nâng cấp DB đang có dữ liệu</td><td>Tự chạy khi khởi động, hoặc <code>uv run python -m app.backend.events.schema</code> (migration có phiên bản, chạy lại an toàn)</td></tr>
-      <tr><td>Tạo tài khoản nhân viên</td><td><code>uv run python -m app.backend.staff &lt;tên&gt; --name "&lt;Tên&gt;" --role viewer|reviewer|admin</code></td></tr>
+      <tr><td>Tạo tài khoản nhân viên</td><td><code>uv run python -m app.backend.staff &lt;tên&gt; --name "&lt;Tên&gt;" --role viewer|investigator|reviewer|admin</code></td></tr>
       <tr><td>Kiểm tra sống / sẵn sàng</td><td><code>/health</code> (tiến trình) · <code>/ready</code> (DB + bảng bắt buộc, 503 nếu chưa)</td></tr>
-      <tr><td>Nhật ký thao tác</td><td><code>/api/audit</code> (quản trị) — ai làm gì, lúc nào</td></tr>
+      <tr><td>Nhật ký thao tác</td><td><code>/api/audit</code> (quản trị) — ai làm gì, lúc nào (ghi theo mã người dùng)</td></tr>
       <tr><td>Luồng trình chiếu · API</td><td><a href="flows/">/flows/</a> · <code>/docs</code> (tắt khi đặt mật khẩu)</td></tr>
     </table>
   </section>
@@ -151,12 +152,16 @@
 <script>
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ROLE = { viewer: "người xem", investigator: "điều tra viên", reviewer: "người duyệt", admin: "quản trị" };
-  fetch("api/me").then((r) => r.json()).catch(() => ({})).then((m) => {
+  Promise.all([fetch("api/me").then((r) => r.json()).catch(() => ({})), fetch("api/khach/demo").then((r) => (r.ok ? r.json() : [])).catch(() => [])]).then(([m, k]) => {
     let html = "";
     if (m.demo_accounts) {
       html += `<b>Màn đội rủi ro</b> (<a href="./">trang chính</a>) — mật khẩu chung: <code>${esc(m.demo_password)}</code> (chế độ demo tự đăng nhập)<br>`
         + `<b>Nhân viên xác minh</b> (nút góc trên) — cùng mật khẩu:<ul>`
         + m.demo_accounts.map((a) => `<li><code>${esc(a.user)}</code> — ${ROLE[a.role]}</li>`).join("") + "</ul>";
+    }
+    if (k.length) {
+      html += `<b>App ví khách</b> (<a href="vi/">/vi/</a>)${k[0].pin ? ` — PIN: <code>${esc(k[0].pin)}</code>` : ""}<ul>`
+        + k.map((x) => `<li><code>${esc(x.phone)}</code> · ${esc(x.name)}${x.scenario ? ` — <small>${esc(x.scenario)}</small>` : ""}</li>`).join("") + "</ul>";
     }
     document.getElementById("acc").innerHTML = html || "Máy chủ không ở chế độ demo — hỏi quản trị để được cấp tài khoản.";
   });

@@ -13,7 +13,7 @@ def main():
     )
     parser.add_argument("username")
     parser.add_argument("--name", required=True)
-    parser.add_argument("--role", choices=("viewer", "reviewer", "admin"), default="reviewer")
+    parser.add_argument("--role", choices=("viewer", "investigator", "reviewer", "admin"), default="reviewer")
     args = parser.parse_args()
     password = getpass.getpass("Password (at least 12 characters): ")
     if password != getpass.getpass("Confirm password: "):

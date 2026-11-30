@@ -142,6 +142,8 @@ def register(app, tools, adapter, META):
 
     @app.post("/api/alerts/{aid}/investigation-runs")
     async def create_run(aid: str, request: Request):
+        from ..staff.sessions import actor
+        actor(request, tools, "investigator")
         """Tạo phiên điều tra (chạy nền). Đang có phiên chạy cho cảnh báo này → trả lại phiên đó (200), không gọi model lần 2."""
         a = tools.alert(aid)
         if not a:
@@ -172,8 +174,10 @@ def register(app, tools, adapter, META):
         return StreamingResponse(runs.stream(tools, run_id, start), media_type="text/event-stream", headers=SSE)
 
     @app.get("/api/alerts/{aid}/investigate")
-    async def investigate(aid: str):
+    async def investigate(aid: str, request: Request):
         """Tương thích ngược: tạo (hoặc nối vào) phiên chạy rồi stream nó — kết quả vẫn được lưu như phiên thường."""
+        from ..staff.sessions import actor
+        actor(request, tools, "investigator")
         a = tools.alert(aid)
         if not a:
             raise HTTPException(404, "Không thấy cảnh báo")
