@@ -81,7 +81,7 @@ Trên giao diện:
 5. Lịch sử giữ người xử lý, thời gian Việt Nam, phiên bản và thứ tự review.
 
 Nếu chưa có kết quả Agent thật, khu vực này giải thích rõ trạng thái trống và có
-nút **Điều tra cảnh báo đang chọn**. Chọn cảnh báo rồi chạy Agent; kết quả Gemini
+nút **Điều tra cảnh báo đang chọn**. Chọn cảnh báo rồi chạy Agent; kết quả DeepSeek
 hoàn thành được lưu và tự xuất hiện trong danh sách. Đăng nhập không tự gọi LLM.
 Danh sách tính phiên bản hiện tại của mỗi cảnh báo; xác minh phiên bản cũ không
 làm mất trạng thái chờ của phiên bản mới. `needs_information` vẫn thuộc danh sách chờ.
@@ -188,7 +188,7 @@ uv run python -m unittest discover -s tests -q
 uv run python tests/browser_case_verification.py
 ```
 
-Browser test dùng fixture/schema riêng, model giả lập; không gọi Gemini thật,
+Browser test dùng fixture/schema riêng, model giả lập; không gọi DeepSeek thật,
 không reset DB demo. Playwright thuộc dependency dev, quản lý bằng uv. Các lượt
 thử này xác nhận chức năng tích hợp, không đo mức tăng độ chính xác phát hiện lừa đảo.
 Kiểm thử bao gồm tự mở khu vực nhân viên sau đăng nhập, chọn phiên bản cũ/mới,

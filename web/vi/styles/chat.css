@@ -274,17 +274,6 @@
   margin: 4px 0;
 }
 
-.chat-search-suggestions:empty {
-  display: none;
-}
-
-.chat-search-suggestions iframe {
-  width: 100%;
-  border: 0;
-  height: 130px;
-  margin-top: 14px;
-}
-
 .chat-turn-error {
   font-size: 11px;
   color: var(--red);

@@ -59,7 +59,7 @@ def run():
             "members": [],
             "victims": [],
             "summary": "First result <img src=x onerror=alert(1)>",
-            "mode": "gemini",
+            "mode": "deepseek",
             "status": "completed",
             "run_id": "first",
             "evidence": [],

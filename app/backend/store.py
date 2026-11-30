@@ -1,4 +1,4 @@
-"""Tool trên PostgreSQL (schema public) — agent Thám tử (giả lập hay Gemini) đều gọi qua đây.
+"""Tool trên PostgreSQL (schema public) — agent Thám tử (giả lập hay LLM) đều gọi qua đây.
 Mọi CCCD/SĐT trả ra đều đã che bớt (mask)."""
 import json
 import threading

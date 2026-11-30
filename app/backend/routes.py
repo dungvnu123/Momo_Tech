@@ -79,8 +79,8 @@ def mount_backend(app, database):
             if db.has_table(tools.db, "ai_events") else {}
         return {
             **metadata,
-            # chế độ THỰC THI hiện tại: chưa cấu hình Gemini → luật; có key chưa chắc provider đang chạy → xem last_success_at
-            "ai_mode": "gemini" if configured else "rules",
+            # chế độ THỰC THI hiện tại: chưa cấu hình model → luật; xem last_success_at để biết lần gọi thành công
+            "ai_mode": "deepseek" if configured else "rules",
             "ai": {"configured": configured, "last_success_at": adapter.last_success_at, "worker": worker},
             "cached_cases_mode": metadata.get("ai_mode", "mock"),
         }

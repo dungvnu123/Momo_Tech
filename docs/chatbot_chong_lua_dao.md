@@ -18,11 +18,11 @@ App → phiên khách hàng → API chat → lịch sử do server quản lý �
   ├─ plan_chat → phân loại câu hỏi trước khi tạo câu trả lời
   ├─ analyze_message → dịch vụ Lá chắn hiện tại
   ├─ lookup_indicator → số tin báo + trạng thái xác minh trong kho chỉ báo
-  ├─ search_public_web → Google Search grounding → nguồn có grounding support
+  ├─ search_public_web → DeepSeek web search → đoạn trả lời có citation hợp lệ
   └─ submit_answer → kiểm tra source_ids → lưu kết quả → giao diện chat
 ```
 
-`ChatAgent` kế thừa `BaseAgent`, dùng cùng Gemini client với AI hiện tại.
+`ChatAgent` kế thừa `BaseAgent`, dùng cùng DeepSeek client với các chức năng AI khác.
 Luồng kiểm tra tin nhắn lấy bằng chứng trước rồi mới sinh câu trả lời. Không cho
 model né bước dẫn nguồn bằng cách đổi nhãn thành “chưa xác minh được”. Lời chào
 và câu hỏi hướng dẫn chung không cần phân tích như một tin báo.
@@ -37,7 +37,7 @@ ghi tin báo hay tự nâng trạng thái xác minh. Muốn báo cáo dùng lu�
 | `app/agents/chat/` | Agent, prompt và schema câu trả lời |
 | `app/agents/chat/prompts/` | File `.md` riêng cho hội thoại, phân luồng, đọc ảnh và tra web; không nhúng system prompt trong Python |
 | `app/backend/chat/` | API, lưu hội thoại, tool, kiểm tra ảnh và URL |
-| `app/services/gemini_chat.py` | Đọc chữ trong ảnh và Google Search grounding |
+| `app/services/deepseek_chat.py` | Đọc chữ trong ảnh và tra cứu web có trích dẫn bằng DeepSeek Flash |
 | `web/vi/js/chat/` | Trạng thái, hiển thị, chọn hội thoại và gửi tin |
 | `web/vi/styles/chat.css` | Giao diện chat |
 
@@ -65,17 +65,18 @@ tải lại; lease hết hạn chuyển thành lỗi để không kẹt hội th
 ## Cấu hình và giới hạn
 
 - Quản lý thư viện bằng `uv`; sử dụng dependencies hiện có, không thêm framework.
-- `LLM_API_KEY`, `LLM_MODEL_NAME`: dùng cùng cấu hình AI hiện tại.
+- `LLM_API_KEY`, `LLM_MODEL_NAME`, `LLM_BASE_URL`: dùng cùng cấu hình DeepSeek;
+  model mặc định `deepseek-flash`, endpoint mặc định `https://api.deepseek.com`.
 - `CHAT_WEB_SEARCH_ENABLED=1`: cho phép tra cứu công khai; đặt `0` để tắt.
-- Search/image tùy khả năng model. Provider không hỗ trợ hoặc thiếu nguồn thì
+- Đọc ảnh/tra cứu web hỗ trợ DeepSeek Flash; Pro dùng cho chữ và gọi công cụ.
+  Model không hỗ trợ hoặc thiếu nguồn thì
   trả giới hạn rõ ràng; không giả lập thành đã tra Internet.
-- Google Search trả 429 thì dừng thử lại trong lượt đó, hiển thị chưa xác minh;
+- Tra cứu trả 429 thì hiển thị chưa xác minh và không gọi lại tool trong lượt đó;
   nhận định nội dung không được biến thành xác nhận thông báo thật/giả. Cần còn
-  hạn mức/billing cho Google Search để sử dụng kiểm chứng Internet.
+  hạn mức API DeepSeek để sử dụng kiểm chứng Internet.
 - Search ưu tiên nguồn chính thức. Có chương trình thật chưa xác thực người gửi;
   thời điểm đối chiếu không phải ngày đăng bài. Chỉ đưa URL HTTPS từ metadata
-  nguồn; không tự mở đường link trong tin nhắn. Gợi ý Search của Google hiển thị
-  trong iframe sandbox, không cho chạy script.
+  nguồn gắn với đoạn nội dung được trích dẫn; không tự mở đường link trong tin nhắn.
 - Tool có giới hạn, tổng lượt chat tối đa 90 giây; toàn request gồm OCR tối đa
   125 giây. Ngữ cảnh model dùng tối đa 6 lượt hoàn thành gần nhất, có giới hạn độ
   dài. Mỗi hội thoại tối đa 100 lượt; dữ liệu hội thoại không tự huấn luyện model.
@@ -88,14 +89,15 @@ Docker bằng `docker compose --profile app up -d --build app`; không cần res
 
 ## Kiểm tra
 
-`tests/test_chat.py`: biên ảnh/URL/truy vấn và adapter Gemini có phản hồi giả lập.
+`tests/test_chat.py`: biên ảnh/URL/truy vấn và kế hoạch kiểm tra tin nhắn.
+`tests/test_deepseek.py`, `tests/test_deepseek_chat.py`: adapter, đọc ảnh và trích dẫn web với phản hồi giả lập.
 `tests/realtime/test_chat.py`: API, lịch sử, chủ sở hữu, nguồn, gửi lặp, retry và lease.
 `tests/browser_chat.py`: luồng chat trong app bằng Edge và model giả lập.
 
 Chạy trên database kiểm thử riêng với `TEST_DATABASE_URL`; không dùng database demo
-để chạy tests. Các bài kiểm tra này không gọi Gemini hoặc Google Search thật.
+để chạy tests. Các bài kiểm tra này không gọi API DeepSeek thật.
 
 Tài liệu API đối chiếu khi triển khai:
-[Google Gen AI Python SDK](https://googleapis.github.io/python-genai/),
-[Google Search grounding](https://aistudio.google.com/docs/google-search),
-[đọc ảnh](https://aistudio.google.com/docs/image-understanding).
+[DeepSeek Chat Completions](https://api-docs.deepseek.com/api/create-chat-completion/),
+[tra cứu web](https://api-docs.deepseek.com/guides/web_tools/),
+[đọc ảnh](https://api-docs.deepseek.com/guides/vision/).

@@ -35,7 +35,7 @@ def batch_ai_pipeline():
         ),
         (
             "AI phân tích tin báo",
-            "Ưu tiên tin liên quan người báo/nơi nhận của cụm; blocking chỉ là chọn sơ bộ. Gemini phân tích và trích dấu vết có thật trong nguồn. Ghi ai_report_analysis và cạnh MENTIONS. Tin lỗi được ghi riêng, độ phủ luôn nêu indexed/total.",
+            "Ưu tiên tin liên quan người báo/nơi nhận của cụm; blocking chỉ là chọn sơ bộ. DeepSeek phân tích và trích dấu vết có thật trong nguồn. Ghi ai_report_analysis và cạnh MENTIONS. Tin lỗi được ghi riêng, độ phủ luôn nêu indexed/total.",
             "mail",
         ),
         (
@@ -45,7 +45,7 @@ def batch_ai_pipeline():
         ),
         (
             "AI sàng lọc cụm",
-            "Tính đặc trưng từ graph vừa bổ sung: thiết bị/tham chiếu chung, dòng tiền, tin báo, định danh và phần dữ liệu còn thiếu. Gemini trả skip/investigate. Skip không tự trở thành benign.",
+            "Tính đặc trưng từ graph vừa bổ sung: thiết bị/tham chiếu chung, dòng tiền, tin báo, định danh và phần dữ liệu còn thiếu. DeepSeek trả skip/investigate. Skip không tự trở thành benign.",
             "gear",
         ),
         (

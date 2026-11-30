@@ -8,7 +8,7 @@ async def run_ai(operation):
     try:
         return await operation
     except LLMNotConfiguredError:
-        raise HTTPException(503, "Gemini client is not configured") from None
+        raise HTTPException(503, "LLM client is not configured") from None
     except TimeoutError:
         raise HTTPException(504, "AI request timed out") from None
     except Exception:

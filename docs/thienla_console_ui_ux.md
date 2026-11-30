@@ -44,4 +44,4 @@ Trên mobile, các vùng xếp dọc và có nút đi thẳng tới cảnh báo 
 
 Chỉnh `web/index.html`, các module giao diện đội rủi ro và CSS tương ứng. Giữ API
 nghiệp vụ hiện tại; không thay giao diện FinVay. Kiểm tra local bằng phản hồi mô
-phỏng cho các thao tác AI; không gửi dữ liệu tới domain hoặc Gemini khi kiểm tra UI.
+phỏng cho các thao tác AI; không gửi dữ liệu tới domain hoặc DeepSeek khi kiểm tra UI.

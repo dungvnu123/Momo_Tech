@@ -17,7 +17,7 @@ async def run_pipeline(body: PipelineRequest, request: Request):
     except PipelineBusyError:
         raise HTTPException(409, "A pipeline run is already active") from None
     except LLMNotConfiguredError:
-        raise HTTPException(503, "Gemini client is not configured") from None
+        raise HTTPException(503, "LLM client is not configured") from None
     except FileNotFoundError:
         raise HTTPException(503, "Build the backend database first") from None
 

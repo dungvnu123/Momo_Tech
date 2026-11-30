@@ -10,7 +10,7 @@ def ai_ready(wallet) -> bool:
 
 
 async def ai_report(wallet, text: str, verified: bool) -> dict:
-    """Tin từ kênh chính thức đã xác thực → không cần AI. Còn lại: Gemini nếu đã cấu hình, lỗi/chưa có → luật giả lập."""
+    """Tin từ kênh chính thức đã xác thực → không cần AI. Còn lại: model nếu đã cấu hình, lỗi/chưa có → luật giả lập."""
     if verified or wallet.adapter is None or (not ai_ready(wallet)):
         return {
             **ai.analyze_report(text, sender_verified=verified),
@@ -18,13 +18,13 @@ async def ai_report(wallet, text: str, verified: bool) -> dict:
         }
     try:
         res = await wallet.adapter.analyze_report(text)
-        return {**res, "mode": "gemini"}
+        return res
     except Exception:
         return {**ai.analyze_report(text), "mode": "luật (AI lỗi)"}
 
 
 async def ai_transfer(wallet, ctx: dict) -> dict:
-    """Gemini quyết định chính; luật chỉ được NÂNG mức (allow < warn < hold), không bao giờ hạ — vì đầu vào của AI
+    """Model quyết định chính; luật chỉ được NÂNG mức (allow < warn < hold), không bao giờ hạ — vì đầu vào của AI
     chưa có nội dung chuyển khoản/số dư (giả thu nợ, phần lớn số dư). Chưa cấu hình/AI lỗi → luật giả lập."""
     rule = ai.check_transfer(ctx)
     if ctx.get("unverified_case_count") and rule["decision"] == "allow":
@@ -70,5 +70,5 @@ async def ai_transfer(wallet, ctx: dict) -> dict:
         "message_for_customer": rule["message_for_customer"]
         if stricter
         else g["message_for_customer"],
-        "mode": "gemini + luật nâng mức" if stricter else "gemini",
+        "mode": "deepseek + luật nâng mức" if stricter else "deepseek",
     }

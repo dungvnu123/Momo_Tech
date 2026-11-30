@@ -73,7 +73,7 @@ def chuyen_tien_an_toan():
          ("Ngữ cảnh thật lúc chuyển",
           "Khoản vay vừa nhận, danh bạ + lúc lưu số, đã từng chuyển chưa, SIMO, tin báo, đường dây đã điều tra — tất cả theo (loại, ngân hàng, số)."),
          ("Chấm rủi ro",
-          "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại Gemini quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách."),
+          "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại DeepSeek quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách."),
          ("Cảnh báo và câu hỏi dừng lại",
           "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → tạm giữ."),
          ("Xác nhận đúng nội dung",

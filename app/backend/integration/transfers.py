@@ -25,4 +25,4 @@ async def check_transfer(self, ctx):
         customer_says_coached=bool(ctx.get("coached")),
     )
     result = await self.service.check_transfer(request)
-    return {**result.model_dump(), "message_for_customer": result.advice, "mode": "gemini"}
+    return {**result.model_dump(), "message_for_customer": result.advice, "mode": "deepseek"}

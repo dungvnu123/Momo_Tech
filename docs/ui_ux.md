@@ -57,7 +57,7 @@ và bộ định dạng. Icon SVG đặt tại `web/assets/icons.svg`, không th
 
 Kiểm tra trên Edge ở desktop và mobile: điều hướng, đăng nhập hai cách, mở bằng
 chứng, lưu review, tìm hồ sơ, trạng thái trống và cuộn bảng. Dùng dữ liệu local;
-các phép kiểm tra giao diện không gọi Gemini hoặc tạo giao dịch thật.
+các phép kiểm tra giao diện không gọi DeepSeek hoặc tạo giao dịch thật.
 
 ## Chuẩn hóa mã giao diện
 

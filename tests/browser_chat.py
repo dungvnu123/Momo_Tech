@@ -99,14 +99,11 @@ def run():
                 page.locator("#chat-send").click()
                 expect(page.locator(".chat-assistant")).to_have_count(1)
                 expect(page.locator(".chat-assistant")).to_contain_text("Cần thận trọng")
-                expect(page.locator(".chat-assistant img")).to_have_count(0)
+                expect(page.locator(".chat-assistant .chat-prose img")).to_have_count(0)
                 expect(page.locator(".chat-assistant")).to_contain_text("<img src=x")
                 page.locator(".chat-sources summary").click()
                 expect(page.locator(".chat-sources a")).to_have_attribute(
                     "href", "https://example.com/notice"
-                )
-                expect(page.locator(".chat-search-suggestions iframe")).to_have_attribute(
-                    "sandbox", "allow-popups allow-popups-to-escape-sandbox"
                 )
                 expect(page.locator("#chat-send")).to_be_enabled()
                 conversation_id = page.locator("#chat-conversation").input_value()
@@ -226,7 +223,6 @@ def run():
                                 "multi-turn chat",
                                 "sources",
                                 "HTML escaping",
-                                "sandboxed search suggestions",
                                 "reload history",
                                 "image input and transcription",
                                 "new conversation",

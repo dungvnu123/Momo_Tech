@@ -1,5 +1,5 @@
 # path: .github/workflows/ci.yml
-# CI: cài đúng uv.lock, PostgreSQL test riêng, unittest (Gemini được giả lập/không cấu hình — không gọi model thật).
+# CI: cài đúng uv.lock, PostgreSQL test riêng, unittest (DeepSeek được giả lập/không cấu hình — không gọi model thật).
 name: ci
 on: [push, pull_request]
 jobs:

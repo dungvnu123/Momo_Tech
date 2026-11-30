@@ -2,6 +2,8 @@
 
 Ngày rà soát: **28/11/2026**. Mốc code: `4c86b5e`.
 
+Đây là kế hoạch theo mốc code lịch sử, trước khi chuyển sang DeepSeek. Các quan sát về Gemini dưới đây mô tả bản cũ; cấu hình vận hành hiện tại xem [README](../README.md).
+
 **Cập nhật triển khai:** đợt 1 đã có trong `484ca6e`. Luồng nhân viên xác minh kết
 quả Agent, lịch sử phiên bản và tool đọc review được bổ sung tiếp, xem
 [hướng dẫn xác minh](xac_minh_ket_qua_agent.md). Đây là một phần BE-05/FE-05;

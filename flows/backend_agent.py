@@ -8,7 +8,7 @@ def backend_agent_pipeline():
     f = Flow("thienla-backend-agent-pipeline", "Backend → Full Agent → Kết quả")
     f.group, f.look = "Thiên La", "flat"
     f.meta(
-        subtitle="Theo code đang chạy: snapshot cảnh báo → Gemini + tool → kiểm chứng → lưu case → SSE về giao diện.",
+        subtitle="Theo code đang chạy: snapshot cảnh báo → DeepSeek + tool → kiểm chứng → lưu case → SSE về giao diện.",
         duration="5 phút",
         level="Pipeline thực tế",
         learn=[
@@ -65,13 +65,13 @@ def backend_agent_pipeline():
         "request_id theo dõi HTTP; run_id theo dõi phiên điều tra. Không gửi toàn bộ dữ liệu cho model.",
     )
     model = f.process(
-        "Gemini chọn bước tiếp theo",
+        "DeepSeek chọn bước tiếp theo",
         step=6,
         icon="cloud",
         badge="model node",
-        explain="workflow.model_node → GeminiToolClient.complete(messages, definitions). "
+        explain="workflow.model_node → DeepSeekToolClient.complete(messages, definitions). "
         "Model nhận prompt + lịch sử các kết quả tool + schema tool. "
-        "SDK tắt tự chạy hàm: LLM chỉ đề nghị tool_call, code kiểm tra và thực thi. "
+        "LLM chỉ đề nghị tool_call, code kiểm tra và thực thi. "
         "Lượt cuối chỉ cung cấp submit_case. Tổng tối đa 12 call, gồm call sai và submit_case.",
     )
     protocol = f.decision(
@@ -179,7 +179,7 @@ def backend_agent_pipeline():
         icon="lock",
         badge="401 / 404 / cấu hình",
         explain="401 do khóa service, 404 do ID cảnh báo không tồn tại: chưa chạy Agent. "
-        "Thiếu cấu hình Gemini được phát hiện trước vòng lặp: request/stream có thể kết thúc lỗi, không có case mới để lưu.",
+        "Thiếu cấu hình DeepSeek được phát hiện trước vòng lặp: request/stream có thể kết thúc lỗi, không có case mới để lưu.",
     )
     response = f.process(
         "Backend trả kết quả qua SSE",
@@ -314,7 +314,7 @@ def backend_agent_pipeline():
         ),
         (
             "LLM chọn hành động",
-            "Gemini chỉ thấy dữ liệu đã đọc và schema tool. Nó chọn tool cần gọi; không tự chạy SQL, không nhận cả graph và không có quyền giữ tiền.",
+            "DeepSeek chỉ thấy dữ liệu đã đọc và schema tool. Nó chọn tool cần gọi; không tự chạy SQL, không nhận cả graph và không có quyền giữ tiền.",
         ),
         (
             "Code kiểm tra giao thức",

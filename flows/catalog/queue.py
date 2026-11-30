@@ -85,7 +85,7 @@ def hang_doi():
     f.narrate(
         5,
         "Điều tra",
-        "Cảnh báo dựng sẵn dùng luật mô phỏng. Khi bấm Điều tra, backend/integration/ gọi Agent và Gemini thật.",
+        "Cảnh báo dựng sẵn dùng luật mô phỏng. Khi bấm Điều tra, backend/integration/ gọi Agent và DeepSeek thật.",
         note="Bản luật hiện tại: 58/58 kẻ gian, 0 nạn nhân bị nhầm, nhầm 33 hồ sơ vô hại (trước khi lọc nơi nhận công cộng: 298) — AI cắt tiếp phần còn lại.",
         note_type="warn",
     )

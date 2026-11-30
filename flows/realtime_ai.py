@@ -24,7 +24,7 @@ def realtime_ai_pipeline():
         ),
         (
             "Tổng hợp và sàng lọc",
-            "Đọc cụm có giới hạn, cutoff và số thứ tự sự kiện. Tool tổng hợp theo khoản vay được gắn, không cộng held vào dòng tiền. Gemini triage quyết định skip/investigate; phần bị giới hạn được ghi rõ.",
+            "Đọc cụm có giới hạn, cutoff và số thứ tự sự kiện. Tool tổng hợp theo khoản vay được gắn, không cộng held vào dòng tiền. DeepSeek triage quyết định skip/investigate; phần bị giới hạn được ghi rõ.",
         ),
         (
             "Agent điều tra",

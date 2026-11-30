@@ -110,11 +110,13 @@ Chạy riêng bộ giao dịch, không cần dựng graph hoặc đọc dữ li�
 uv run python -m app.ai evaluate-transfers --no-cache --output data/ai-quality/transfers.json
 ```
 
-Lệnh cần cấu hình Gemini trong `.env`. `--no-cache` không đọc/ghi cache, dùng phản
+Lệnh hiện dùng cấu hình DeepSeek trong `.env`. `--no-cache` không đọc/ghi cache, dùng phản
 hồi mới; chạy lại sẽ gọi provider lại. Báo cáo có latency, lượt gọi logic, cache
 hits và manifest. Lệnh đánh giá đầy đủ `evaluate` cũng trả thêm các chỉ số này.
 
 ## 4. Kết quả Gemini thật đã đo
+
+Đây là kết quả lịch sử trước khi dự án chuyển sang DeepSeek, giữ nguyên model và số đo gốc.
 
 Model cấu hình: `gemini-3.5-flash-lite`. Lượt thử chỉ gửi 18 tình huống mô phỏng,
 không gửi hồ sơ, số tài khoản hay tin nhắn của khách. Không chỉnh prompt hoặc

@@ -86,6 +86,7 @@ class BackendIntegrationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["indicators"]["accounts"], ["001234567890"])
         self.assertEqual(response.json()["times_reported"], 2)
+        self.assertEqual(response.json()["mode"], "deepseek")
         self.assertEqual(model.offered_tools[0], ["report_verdict"])
 
     def test_shield_samples_load_without_calling_the_model(self):
@@ -103,6 +104,7 @@ class BackendIntegrationTests(unittest.TestCase):
         response = self.client(model).post("/api/transfer/check", json={"transfer_id": "CK00001"})
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["message_for_customer"], "Check recipient")
+        self.assertEqual(response.json()["mode"], "deepseek")
         payload = json.loads(model.history[0][1].content)
         self.assertEqual(payload["transfer_amount"], 900000)
         self.assertNotIn("PRIVATE", model.history[0][1].content)
@@ -154,5 +156,5 @@ class ReadinessTests(unittest.TestCase):
             ready = client.get("/ready")
             self.assertEqual(ready.status_code, 503)   # fixture thiếu bảng khach_accounts/ai_events → chưa sẵn sàng
             overview = client.get("/api/overview").json()
-            self.assertEqual(overview["ai_mode"], "rules")   # không có key → không được ghi là gemini
+            self.assertEqual(overview["ai_mode"], "rules")   # không có key → báo đang dùng luật
             self.assertFalse(overview["ai"]["configured"])

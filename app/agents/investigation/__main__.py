@@ -2,7 +2,7 @@ import argparse
 import asyncio
 import sys
 
-from app.services.gemini_client import configured_tool_client
+from app.services.llm_factory import configured_tool_client
 from app.types.schemas import AgentContext
 
 from .agent import InvestigationAgent

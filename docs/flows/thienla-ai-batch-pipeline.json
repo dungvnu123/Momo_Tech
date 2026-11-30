@@ -72,7 +72,7 @@
       "id": "p5",
       "type": "process",
       "label": "AI phân tích tin báo",
-      "explain": "Ưu tiên tin liên quan người báo/nơi nhận của cụm; blocking chỉ là chọn sơ bộ. Gemini phân tích và trích dấu vết có thật trong nguồn. Ghi ai_report_analysis và cạnh MENTIONS. Tin lỗi được ghi riêng, độ phủ luôn nêu indexed/total.",
+      "explain": "Ưu tiên tin liên quan người báo/nơi nhận của cụm; blocking chỉ là chọn sơ bộ. DeepSeek phân tích và trích dấu vết có thật trong nguồn. Ghi ai_report_analysis và cạnh MENTIONS. Tin lỗi được ghi riêng, độ phủ luôn nêu indexed/total.",
       "step": 4,
       "color": "",
       "x": null,
@@ -98,7 +98,7 @@
       "id": "p7",
       "type": "process",
       "label": "AI sàng lọc cụm",
-      "explain": "Tính đặc trưng từ graph vừa bổ sung: thiết bị/tham chiếu chung, dòng tiền, tin báo, định danh và phần dữ liệu còn thiếu. Gemini trả skip/investigate. Skip không tự trở thành benign.",
+      "explain": "Tính đặc trưng từ graph vừa bổ sung: thiết bị/tham chiếu chung, dòng tiền, tin báo, định danh và phần dữ liệu còn thiếu. DeepSeek trả skip/investigate. Skip không tự trở thành benign.",
       "step": 6,
       "color": "",
       "x": null,
@@ -222,7 +222,7 @@
     {
       "n": 4,
       "title": "AI phân tích tin báo",
-      "body": "Ưu tiên tin liên quan người báo/nơi nhận của cụm; blocking chỉ là chọn sơ bộ. Gemini phân tích và trích dấu vết có thật trong nguồn. Ghi ai_report_analysis và cạnh MENTIONS. Tin lỗi được ghi riêng, độ phủ luôn nêu indexed/total.",
+      "body": "Ưu tiên tin liên quan người báo/nơi nhận của cụm; blocking chỉ là chọn sơ bộ. DeepSeek phân tích và trích dấu vết có thật trong nguồn. Ghi ai_report_analysis và cạnh MENTIONS. Tin lỗi được ghi riêng, độ phủ luôn nêu indexed/total.",
       "note": "",
       "note_type": "info",
       "badge": ""
@@ -238,7 +238,7 @@
     {
       "n": 6,
       "title": "AI sàng lọc cụm",
-      "body": "Tính đặc trưng từ graph vừa bổ sung: thiết bị/tham chiếu chung, dòng tiền, tin báo, định danh và phần dữ liệu còn thiếu. Gemini trả skip/investigate. Skip không tự trở thành benign.",
+      "body": "Tính đặc trưng từ graph vừa bổ sung: thiết bị/tham chiếu chung, dòng tiền, tin báo, định danh và phần dữ liệu còn thiếu. DeepSeek trả skip/investigate. Skip không tự trở thành benign.",
       "note": "",
       "note_type": "info",
       "badge": ""

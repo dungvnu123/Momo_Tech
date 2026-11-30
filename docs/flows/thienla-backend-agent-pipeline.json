@@ -6,7 +6,7 @@
   "visibility": "private",
   "doc_md": "",
   "group": "Thiên La",
-  "subtitle": "Theo code đang chạy: snapshot cảnh báo → Gemini + tool → kiểm chứng → lưu case → SSE về giao diện.",
+  "subtitle": "Theo code đang chạy: snapshot cảnh báo → DeepSeek + tool → kiểm chứng → lưu case → SSE về giao diện.",
   "duration": "5 phút",
   "level": "Pipeline thực tế",
   "learn": [
@@ -98,8 +98,8 @@
     {
       "id": "p7",
       "type": "process",
-      "label": "Gemini chọn bước tiếp theo",
-      "explain": "workflow.model_node → GeminiToolClient.complete(messages, definitions). Model nhận prompt + lịch sử các kết quả tool + schema tool. SDK tắt tự chạy hàm: LLM chỉ đề nghị tool_call, code kiểm tra và thực thi. Lượt cuối chỉ cung cấp submit_case. Tổng tối đa 12 call, gồm call sai và submit_case.",
+      "label": "DeepSeek chọn bước tiếp theo",
+      "explain": "workflow.model_node → DeepSeekToolClient.complete(messages, definitions). Model nhận prompt + lịch sử các kết quả tool + schema tool. LLM chỉ đề nghị tool_call, code kiểm tra và thực thi. Lượt cuối chỉ cung cấp submit_case. Tổng tối đa 12 call, gồm call sai và submit_case.",
       "step": 6,
       "color": "#e5dcf5",
       "x": 440,
@@ -255,7 +255,7 @@
       "id": "p19",
       "type": "process",
       "label": "Dừng request hoặc stream",
-      "explain": "401 do khóa service, 404 do ID cảnh báo không tồn tại: chưa chạy Agent. Thiếu cấu hình Gemini được phát hiện trước vòng lặp: request/stream có thể kết thúc lỗi, không có case mới để lưu.",
+      "explain": "401 do khóa service, 404 do ID cảnh báo không tồn tại: chưa chạy Agent. Thiếu cấu hình DeepSeek được phát hiện trước vòng lặp: request/stream có thể kết thúc lỗi, không có case mới để lưu.",
       "step": 17,
       "color": "#f8d8cd",
       "x": 60,
@@ -510,7 +510,7 @@
     {
       "n": 6,
       "title": "LLM chọn hành động",
-      "body": "Gemini chỉ thấy dữ liệu đã đọc và schema tool. Nó chọn tool cần gọi; không tự chạy SQL, không nhận cả graph và không có quyền giữ tiền.",
+      "body": "DeepSeek chỉ thấy dữ liệu đã đọc và schema tool. Nó chọn tool cần gọi; không tự chạy SQL, không nhận cả graph và không có quyền giữ tiền.",
       "note": "",
       "note_type": "info",
       "badge": ""

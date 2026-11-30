@@ -114,6 +114,8 @@ class EvidenceTests(RealtimeFixture):
         tx = self.transfer(self.loan())
         self.event(tx)
         asyncio.run(self.service.process_one())
+        saved = json.loads(self.store.q("SELECT body FROM cases")[0]["body"])
+        self.assertEqual(saved["mode"], "deepseek")
         self.assertEqual(related_case_count(self.store, "bank", "ACB", "001234567890"), 1)
         self.assertEqual(related_case_count(self.store, "bank", "VCB", "001234567890"), 0)
 

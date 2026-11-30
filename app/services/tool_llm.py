@@ -1,8 +1,8 @@
-from typing import Literal, Protocol
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
-from .llm_client import LLMClient, UnconfiguredLLMClient
+from .llm_client import UnconfiguredLLMClient
 
 
 class ToolCall(BaseModel):
@@ -24,11 +24,6 @@ class ToolMessage(BaseModel):
     tool_calls: list[ToolCall] = Field(default_factory=list)
     tool_call_id: str | None = None
     provider_content: dict | None = None
-
-
-class ToolLLMClient(LLMClient, Protocol):
-    async def complete(self, messages: list[ToolMessage], tools: list[dict]) -> ModelTurn:
-        raise NotImplementedError
 
 
 class UnconfiguredToolLLMClient(UnconfiguredLLMClient):

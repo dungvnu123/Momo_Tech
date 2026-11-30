@@ -10,8 +10,8 @@ from app.controller.investigations import router as investigation_router
 from app.controller.ai import router as ai_router
 from app.ai.service import AIService
 from app.ai.pipeline.runner import PipelineService
-from app.services.gemini_client import configured_tool_client
-from app.services.llm_client import LLMClient, UnconfiguredLLMClient
+from app.services.llm_factory import configured_tool_client
+from app.services.llm_client import LLMClient
 from app.core.config import configured_service_key, load_environment
 from app.core.http import unhandled_error
 from app.core.logging import configure_request_logging
@@ -40,10 +40,10 @@ def create_app(llm_client: LLMClient | None = None, *, tool_llm_client=None,
     application.add_exception_handler(Exception, unhandled_error)
     if key:
         configure_service_security(application)
-    client = llm_client if llm_client is not None else UnconfiguredLLMClient()
+    tool_client = tool_llm_client if tool_llm_client is not None else configured_tool_client()
+    client = llm_client if llm_client is not None else tool_client
     application.state.agent_manager = AgentManager([DefaultAgent(client)])
     application.include_router(agent_router)
-    tool_client = tool_llm_client if tool_llm_client is not None else configured_tool_client()
     application.state.tool_llm_client = tool_client
     database_path = graph_database or os.environ.get("GRAPH_DATABASE", "data/graph.db")
     application.state.investigation_agent = InvestigationAgent(tool_client, database=database_path, require_assessments=True, max_assessment_passes=3)

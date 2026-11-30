@@ -11,7 +11,7 @@ BASE = """WITH latest AS (
         ORDER BY r.revision DESC LIMIT 1) AS review_outcome
     FROM latest l JOIN alerts a ON a.alert_id=l.alert_id
 ) """
-AI = "mode='gemini' AND status='completed'"
+AI = "mode='deepseek' AND status='completed'"
 PENDING = "(review_outcome IS NULL OR review_outcome='needs_information')"
 
 

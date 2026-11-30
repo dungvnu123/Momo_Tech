@@ -9,7 +9,7 @@ function readOverview() {
 
 function renderSystemStatus(data) {
   const mode = $("#mode");
-  mode.textContent = data.ai_mode === "gemini" ? "Gemini · đã cấu hình" : "AI · theo luật";
+  mode.textContent = data.ai?.configured ? "DeepSeek · đã cấu hình" : "AI · theo luật";
   mode.title = (data.ai?.last_success_at ? "Lần chạy thành công gần nhất: " + formatDateTime(data.ai.last_success_at) : "Chưa ghi nhận lượt gọi AI thành công.") +
     (data.cached_cases_mode === "mock" ? " Kết quả dựng sẵn là dữ liệu mô phỏng." : "");
 }
@@ -17,7 +17,7 @@ function renderSystemStatus(data) {
 async function overview() {
   const [o, m] = await Promise.all([readOverview(), api("metrics")]);
   renderSystemStatus(o);
-  $("#overview-ai-status").textContent = o.ai?.configured ? "Gemini đã cấu hình · kết quả cần được xác minh" : "Đang dùng luật · chưa cấu hình model";
+  $("#overview-ai-status").textContent = o.ai?.configured ? "DeepSeek đã cấu hình · kết quả cần được xác minh" : "Đang dùng luật · chưa cấu hình model";
   const worker = o.ai?.worker || {};
   $("#overview-worker-counts").innerHTML = [
     [(worker.pending || 0) + (worker.retry || 0), "Đang chờ"],

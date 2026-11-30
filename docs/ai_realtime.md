@@ -96,7 +96,7 @@ Các API dùng phiên đội rủi ro hoặc khóa service, không dùng cookie 
 ```powershell
 uv sync --locked
 docker compose up -d db
-# Cấu hình DATABASE_URL và Gemini trong .env; backend đã có dữ liệu.
+# Cấu hình DATABASE_URL và DeepSeek trong .env; backend đã có dữ liệu.
 uv run uvicorn app.main:app --host 127.0.0.1 --port 4420
 uv run python -m unittest discover -s tests -q
 ```
@@ -105,7 +105,7 @@ App khách ở `/vi/`. Vay → chuyển theo tình huống demo → sang Lưới
 xem cảnh báo/case và mở bằng chứng KT/KL. Giao diện tự đọc trạng thái công việc
 để cập nhật case. Feature Flow: `/flows/#/thienla-ai-realtime`.
 
-Kiểm thử PostgreSQL riêng bao gồm API đầu-cuối, held/done, gắn đúng khoản
+**Mốc kiểm thử lịch sử trước khi chuyển sang DeepSeek:** PostgreSQL riêng bao gồm API đầu-cuối, held/done, gắn đúng khoản
 vay, sự kiện cùng giây, rollback/outbox, phát lại, lease, thiếu model, xác
 thực và phân biệt ngân hàng; toàn bộ 175 test qua. Lượt Gemini mô phỏng ngày 28/11/2026 đã chạy
 triage → Agent completed sau 9 tool call ở lượt kiểm tra cuối: cụm suspicious, vai trò possible_victim

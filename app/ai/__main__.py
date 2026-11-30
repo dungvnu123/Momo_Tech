@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from app.graph.ai_store import AIStore
-from app.services.gemini_client import configured_tool_client
+from app.services.llm_factory import configured_tool_client
 from app.core.config import load_environment
 
 from .evaluation import evaluate

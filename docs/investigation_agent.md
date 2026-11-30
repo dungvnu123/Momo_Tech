@@ -15,11 +15,11 @@ app/agents/investigation/
 ├── schemas.py      # input, kết luận, sự kiện gọi tool và kết quả phiên
 ├── prompt.md       # hướng dẫn điều tra và phân biệt nạn nhân
 ├── demo.py         # model giả chỉ dùng khi chọn demo hoặc test
-└── __main__.py     # CLI chạy demo hoặc Gemini thật
+└── __main__.py     # CLI chạy demo hoặc DeepSeek thật
 ```
 
-Các tool đọc graph vẫn nằm ở `app/tools/`. Gemini adapter nằm tại
-`app/services/gemini_client.py`, hợp đồng model/tool tại `tool_llm.py`.
+Các tool đọc graph vẫn nằm ở `app/tools/`. DeepSeek adapter nằm tại
+`app/services/deepseek_client.py`, cấu hình tại `llm_factory.py`, hợp đồng model/tool tại `tool_llm.py`.
 
 ## Test không cần API key
 
@@ -37,19 +37,21 @@ quan hệ thiết bị, bằng chứng rồi submit. Model lựa chọn tool đ�
 kết luận luôn `inconclusive`; demo không đo chất lượng suy luận hoặc phát
 hiện gian lận và không gửi dữ liệu tới dịch vụ ngoài.
 
-## Gemini thật
+## DeepSeek thật
 
 Copy `.env.example` thành `.env`, điền key riêng của bạn:
 
 ```dotenv
 LLM_API_KEY=<your-key>
-LLM_MODEL_NAME=gemini-3.5-flash-lite
+LLM_MODEL_NAME=deepseek-flash
+LLM_BASE_URL=https://api.deepseek.com
 ```
 
 Ứng dụng tự đọc `.env` tại gốc repository, không ghi đè biến môi trường đã
 có. `.env` được Git bỏ qua. Không đưa key vào prompt, mã nguồn hoặc tài liệu.
-SDK dùng API Gemini mặc định của Google; dữ liệu tool đã lọc và che định danh
-được gửi tới model để điều tra. Chạy thật có thể phát sinh chi phí API.
+Client gọi HTTP API DeepSeek; dữ liệu tool đã lọc và che định danh được gửi tới
+model để điều tra. Model mặc định là `deepseek-flash`; endpoint mặc định là
+`https://api.deepseek.com`. Chạy thật có thể phát sinh chi phí API.
 
 ```powershell
 uv run python -m app.agents.investigation --app-id HS00001
@@ -80,9 +82,9 @@ verdict. Nếu thiếu client/model hoặc database, API trả `503` trước kh
 - Tối đa 12 lần gọi tool, tính cả `submit_case`, gồm cả lần gọi sai. Batch
   vượt ngân sách bị chặn trước khi thực thi. Terminal tool phải gọi riêng.
 - ID lần gọi tool phải duy nhất trong phiên. Kết quả trả về model giữ đúng
-  ID của lời gọi gốc. Gemini adapter giữ nguyên nội dung phản hồi của model,
-  gồm metadata chữ ký, khi gửi lịch sử ở lượt tiếp theo; tắt tự thực thi
-  function trong SDK để ngân sách luôn do workflow kiểm soát.
+  ID của lời gọi gốc. DeepSeek adapter gửi lại các tool call, kết quả và metadata
+  suy luận khi có trong lịch sử lượt tiếp theo. Workflow kiểm tra và thực thi
+  tool; ngân sách luôn do ứng dụng kiểm soát.
 - Mặc định timeout 30 giây cho một lần gọi và 180 giây cho toàn phiên. Hủy
   caller truyền xuống model; truy vấn PostgreSQL chạy trong thread chỉ đọc có
   thể hoàn tất sau khi caller hủy nhưng không có tác dụng ghi dữ liệu.
@@ -110,11 +112,11 @@ kiểm tra nền tảng; chưa phải luồng ra quyết định tự động tr
 uv run python -m unittest discover -s tests -v
 ```
 
-Các test dùng model giả và mock SDK, không gọi API và không cần key. Bao gồm
+Các test dùng model giả và HTTP transport giả, không gọi API và không cần key. Bao gồm
 tool loop, giới hạn ngân sách, bằng chứng giả hoặc từ tool lỗi, app_id chưa
-quan sát, timeout, cancellation, SSE, concurrency, API và metadata Gemini.
+quan sát, timeout, cancellation, SSE, concurrency, API và lịch sử tool DeepSeek.
 
-Đã kiểm tra riêng Gemini thật với một hồ sơ mô phỏng: phiên hoàn tất bằng
+**Kết quả lịch sử trước khi chuyển sang DeepSeek:** đã kiểm tra Gemini thật với một hồ sơ mô phỏng; phiên hoàn tất bằng
 `submit_case` sau 5 lần gọi tool, không có lần nộp kết luận bị từ chối trong
 lượt kiểm tra cuối. Kết quả local nằm ở `data/investigation-live.json` và
 không commit. Đây là xác nhận tích hợp, không phải chỉ số chất lượng mô hình.

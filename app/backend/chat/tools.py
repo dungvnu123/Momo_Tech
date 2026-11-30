@@ -48,7 +48,6 @@ class ChatTools:
         self.allowed_keys.update(
             key for source in sources for key in source.get("indicator_keys", [])
         )
-        self.search_entry_points = []
         self.steps = []
 
     @staticmethod
@@ -205,8 +204,6 @@ class ChatTools:
             for item in result.get("sources", [])[:8]
             if safe_source_url(item.get("url", ""))
         ]
-        if sources and result.get("search_entry_point"):
-            self.search_entry_points.append(result["search_entry_point"][:30000])
         return {
             "available": True,
             "sources": sources,
@@ -253,9 +250,8 @@ class ChatTools:
             **answer.model_dump(),
             "limitations": list(dict.fromkeys(limitations)),
             "sources": sources,
-            "search_entry_points": self.search_entry_points,
             "steps": self.steps,
-            "mode": "gemini",
+            "mode": "deepseek",
         }
 
     def fallback(self, reason):

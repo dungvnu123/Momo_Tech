@@ -114,7 +114,7 @@ def app_khach():
     f.narrate(
         5,
         "Bộ kiểm tra",
-        "Gemini quyết định chính; luật (app/backend/mock_ai/) chỉ được nâng mức, và thay thế khi chưa cấu hình AI.",
+        "DeepSeek quyết định chính; luật (app/backend/mock_ai/) chỉ được nâng mức, và thay thế khi chưa cấu hình AI.",
         badge="AI",
     )
     f.narrate(

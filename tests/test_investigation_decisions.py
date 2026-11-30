@@ -5,7 +5,6 @@ from pydantic import ValidationError
 
 import test_backend_integration as fixtures
 from app.agents.investigation.schemas import CaseSubmission, ToolStep, submit_definition
-from app.services.gemini_schema import tool_schema
 from app.agents.investigation.workflow import validate_submission
 from test_investigation import ScriptedClient, submission, detailed_submission, turn
 
@@ -143,14 +142,9 @@ class InvestigationDecisionTests(unittest.TestCase):
         self.assertNotEqual(first, second)
         self.assertEqual(len(tools.call("account_senders", {"node_id": first})["data"]["senders"]), 1)
 
-    def test_provider_schema_simplification_keeps_local_limits(self):
+    def test_transaction_assessment_limit_is_enforced_locally(self):
         original = submit_definition()["parameters"]
-        provider = tool_schema(original)
         self.assertEqual(original["properties"]["transaction_assessments"]["maxItems"], 50)
-        self.assertNotIn("maxItems", provider["properties"]["transaction_assessments"])
-        self.assertEqual(original["required"], provider["required"])
-        self.assertEqual(original["$defs"]["TransactionAssessment"]["required"],
-                         provider["$defs"]["TransactionAssessment"]["required"])
         args = self.case()
         args["transaction_assessments"] *= 51
         with self.assertRaises(ValidationError):

@@ -17,7 +17,7 @@ def source_record(store, event):
 
 async def report_analysis(service, client, row):
     saved = json.loads(row["analysis"])
-    if saved.get("mode") == "gemini" and saved.get("analysis"):
+    if saved.get("mode") == "deepseek" and saved.get("analysis"):
         return ReportAnalysis.model_validate(saved["analysis"])
     # Mock/error fallback remains evidence in backend, never silently promoted into AI knowledge.
     client.ensure_ready()

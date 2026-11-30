@@ -56,7 +56,7 @@ def add_review(store, alert_id, user, body):
         if not rows:
             raise HTTPException(404, "Không thấy phiên bản kết quả của cảnh báo này")
         case = json.loads(rows[0]["body"])
-        if case.get("mode") != "gemini" or case.get("status") != "completed":
+        if case.get("mode") != "deepseek" or case.get("status") != "completed":
             raise HTTPException(
                 409, "Chỉ xác minh kết quả Agent đã hoàn thành; bản demo/lỗi không phải kết quả AI"
             )

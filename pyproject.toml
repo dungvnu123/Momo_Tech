@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.165.0",
     "feature-flow[server]",
-    "google-genai>=3.6.1",
+    "httpx>=0.29.0",
     "langgraph>=1.2.24",
     "networkx>=3.7",
     "psycopg[binary]>=3.3.9",
@@ -25,7 +25,6 @@ max_line_length = 100
 
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
     "playwright>=1.65.2",
 ]
 

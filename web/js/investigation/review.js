@@ -91,7 +91,7 @@ async function loadVerification(alertId, preferredVersion = null) {
         $("#review-preview").querySelectorAll("[data-assessment-app]").forEach(button => {
           button.onclick = () => openDossier(button.dataset.assessmentApp, c.as_of);
         });
-        if (user.role === "viewer" || c.mode !== "gemini" || c.status !== "completed") {
+        if (user.role === "viewer" || c.mode !== "deepseek" || c.status !== "completed") {
           $("#review-form-container").textContent = user.role === "viewer" ? "Tài khoản chỉ xem." : "Chỉ xác minh kết quả Agent đã hoàn thành; bản mẫu luật/lỗi được giữ để tham khảo.";
           return;
         }

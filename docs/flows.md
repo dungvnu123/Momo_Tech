@@ -11,7 +11,7 @@ Xem trình chiếu: mở `/flows/`, chọn nhóm **Thiên La**, bấm ▶ Trình
 | 4 | [Vòng đời 1 hồ sơ vay — mỗi bước là 1 bảng có mốc thời gian](#thienla-vong-doi-ho-so) | Nền tảng | dữ liệu | Nộp → eKYC → duyệt → giải ngân → chuyển tiền → đến hạn → trả hoặc quá hạn. Quá hạn tính TẠI từng thời điểm. |
 | 5 | [Bộ máy realtime: từ 1 sự kiện tới 1 cảnh báo](#thienla-realtime) | Chi tiết | kỹ thuật | app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ rủi ro cao). |
 | 6 | [Đội rủi ro dùng hàng đợi điều tra](#thienla-hang-doi) | Hướng dẫn | 2 phút | Từ 213 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động. |
-| 7 | [Backend → Full Agent → Kết quả](#thienla-backend-agent-pipeline) | Pipeline thực tế | 5 phút | Theo code đang chạy: snapshot cảnh báo → Gemini + tool → kiểm chứng → lưu case → SSE về giao diện. |
+| 7 | [Backend → Full Agent → Kết quả](#thienla-backend-agent-pipeline) | Pipeline thực tế | 5 phút | Theo code đang chạy: snapshot cảnh báo → DeepSeek + tool → kiểm chứng → lưu case → SSE về giao diện. |
 | 8 | [Pipeline AI theo lô: backend → graph → Agent](#thienla-ai-batch-pipeline) | Chạy thử AI | 4 phút | Luồng thử nghiệm trên snapshot riêng; giữ nguyên dữ liệu đang phục vụ giao diện. |
 | 9 | [App ví khách: tin lừa → vay → chuyển → tạm giữ → đội rủi ro](#thienla-app-khach) | Ca demo | 3 phút | Kịch bản đầu-cuối trên /vi/ — mọi lần chuyển đi qua đúng 1 bộ kiểm tra với ngữ cảnh thật tại lúc chuyển. |
 | 10 | [Bộ mô phỏng hoạt động trực tiếp](#thienla-mo-phong) | Chi tiết | kỹ thuật | app/backend/simulation/ — tự sinh khoản vay + chuyển tiền ngẫu nhiên để hệ thống 'đang sống' khi demo. |
@@ -130,7 +130,7 @@ Từ 213 cảnh báo tới quyết định: lọc → chọn → xem đồ thị
 2. **Chọn** — Ưu tiên cảnh báo Khẩn có hồ sơ đang chờ — còn chặn kịp tiền.
 3. **Đồ thị** — Bấm đúp nền hoặc ⤢ Vừa khung để căn lại.
 4. **Dòng thời gian** — Xem đúng thứ tự: vay xong mấy phút thì tiền đi đâu.
-5. **Điều tra** — Cảnh báo dựng sẵn dùng luật mô phỏng. Khi bấm Điều tra, backend/integration/ gọi Agent và Gemini thật.
+5. **Điều tra** — Cảnh báo dựng sẵn dùng luật mô phỏng. Khi bấm Điều tra, backend/integration/ gọi Agent và DeepSeek thật.
 6. **Quyết định** — Agent chỉ đề xuất, không có quyền hành động thật.
 7. **Hành động + nhãn** — Mỗi quyết định thành nhãn để đo lại precision/recall.
 
@@ -139,7 +139,7 @@ Từ 213 cảnh báo tới quyết định: lọc → chọn → xem đồ thị
 
 `thienla-backend-agent-pipeline` · Pipeline thực tế · 5 phút
 
-Theo code đang chạy: snapshot cảnh báo → Gemini + tool → kiểm chứng → lưu case → SSE về giao diện.
+Theo code đang chạy: snapshot cảnh báo → DeepSeek + tool → kiểm chứng → lưu case → SSE về giao diện.
 
 **Điểm chính:** Backend tạo đầu vào; LLM chọn bước đọc; tool chỉ trả dữ liệu có nguồn · Giới hạn 12 tool call, tính cả submit_case; kết luận sai nguồn phải sửa · Tách đánh giá cụm, vai trò từng hồ sơ và đề xuất giao dịch; mọi vai trò chưa xác minh · Chỉ phiên completed được lưu; lỗi không ghi đè kết quả cũ
 
@@ -148,7 +148,7 @@ Theo code đang chạy: snapshot cảnh báo → Gemini + tool → kiểm chứn
 3. **Middleware làm phần chung** — Tạo request_id, ghi thời gian, giới hạn lượt gọi và kiểm tra cookie/khóa service nếu có cấu hình. Local mở khi chưa đặt mật khẩu. Middleware không đánh giá gian lận, không gom SSE.
 4. **Đóng phạm vi điều tra** — Backend đọc snapshot tại alert.ts. Những giao dịch hoặc tin báo xuất hiện sau thời điểm đó không được đưa vào phiên này.
 5. **Full Agent vẫn kế thừa BaseAgent** — BackendAI truyền bộ tool snapshot vào InvestigationAgent. Agent dựng LangGraph và dùng prompt riêng cho backend, không tạo một Agent nghiệp vụ khác.
-6. **LLM chọn hành động** — Gemini chỉ thấy dữ liệu đã đọc và schema tool. Nó chọn tool cần gọi; không tự chạy SQL, không nhận cả graph và không có quyền giữ tiền.
+6. **LLM chọn hành động** — DeepSeek chỉ thấy dữ liệu đã đọc và schema tool. Nó chọn tool cần gọi; không tự chạy SQL, không nhận cả graph và không có quyền giữ tiền.
 7. **Code kiểm tra giao thức** — Call ID phải duy nhất, batch trong ngân sách, submit_case gọi riêng. Lượt cuối chỉ được nộp kết luận; tổng tối đa 12 tool call.
 8. **Hai đường đi trong vòng lặp** — Cần thêm dữ liệu thì gọi tool đọc. Có thể tổng hợp thì gọi submit_case. Chưa đủ chứng cứ vẫn được nộp inconclusive, nhưng phải nêu thiếu gì.
 9. **Tool đọc và che dữ liệu** — get_transfer giữ SIMO và ngữ cảnh người nhận; reports_mentioning nối tin báo với token đúng người nhận. Dữ liệu có as_of, nguồn và giới hạn trang.
@@ -176,9 +176,9 @@ Luồng thử nghiệm trên snapshot riêng; giữ nguyên dữ liệu đang ph
 1. **Backend nhận yêu cầu chạy lô** — POST /api/ai/pipeline/run hoặc CLI app.ai pipeline. Mặc định: 8 tin báo, 10 cặp thực thể, 4 cụm, 2 phiên điều tra. Không cho HTTP caller chọn đường dẫn file. Khi bật mật khẩu, cần cookie hoặc khóa service.
 2. **Snapshot nguồn và chọn ứng viên** — Đọc backend trong transaction chỉ đọc, xuất apps/transfers/reports; bỏ signals và analysis giả lập. Chọn cụm latest theo ưu tiên và đa dạng tín hiệu. Không đọc cases, verdict hay ground_truth để chọn mẫu cho AI.
 3. **Dựng graph riêng cho phiên** — Thư mục theo run_id chứa CSV nguồn có hash và graph.db mới. Snapshot gồm toàn bộ dữ liệu backend hiện có; đây không phải quyết định tại thời điểm một cảnh báo lịch sử. Không ghi đè graph hay cases đang phục vụ web.
-4. **AI phân tích tin báo** — Ưu tiên tin liên quan người báo/nơi nhận của cụm; blocking chỉ là chọn sơ bộ. Gemini phân tích và trích dấu vết có thật trong nguồn. Ghi ai_report_analysis và cạnh MENTIONS. Tin lỗi được ghi riêng, độ phủ luôn nêu indexed/total.
+4. **AI phân tích tin báo** — Ưu tiên tin liên quan người báo/nơi nhận của cụm; blocking chỉ là chọn sơ bộ. DeepSeek phân tích và trích dấu vết có thật trong nguồn. Ghi ai_report_analysis và cạnh MENTIONS. Tin lỗi được ghi riêng, độ phủ luôn nêu indexed/total.
 5. **AI hợp nhất thực thể** — Sinh cặp có giới hạn trong các cụm đã chọn. Same mới tạo ResolvedPerson/RESOLVED_AS; same_household giữ khác người. Quyết định phải khớp dữ liệu gốc, không xóa Person gốc.
-6. **AI sàng lọc cụm** — Tính đặc trưng từ graph vừa bổ sung: thiết bị/tham chiếu chung, dòng tiền, tin báo, định danh và phần dữ liệu còn thiếu. Gemini trả skip/investigate. Skip không tự trở thành benign.
+6. **AI sàng lọc cụm** — Tính đặc trưng từ graph vừa bổ sung: thiết bị/tham chiếu chung, dòng tiền, tin báo, định danh và phần dữ liệu còn thiếu. DeepSeek trả skip/investigate. Skip không tự trở thành benign.
 7. **Agent điều tra cụm được giữ** — InvestigationAgent kế thừa BaseAgent dùng GraphTools trên graph riêng. cluster_money_flow tổng hợp toàn bộ giao dịch của cụm, kèm nguồn và độ phủ. Kết quả tách đánh giá cụm khỏi vai trò từng hồ sơ; mọi vai trò unverified và dẫn đúng app_id/record_id. Hồ sơ chưa đánh giá ghi rõ not_assessed. Vẫn tối đa 12 tool call/phiên. Cụm vượt ngân sách được ghi deferred_by_limit.
 8. **Lưu báo cáo và đánh giá sau chạy** — result.json giữ trạng thái stage, timing, coverage, cache hit, trace và kết quả từng cụm. GET /api/ai/pipeline/runs/{run_id}; thêm /traces/{cluster_id} để đối chiếu tool nguồn. Chấm riêng mức nghi vấn cụm, vai trò đã đánh giá/chưa đánh giá và verdict cũ. Chỉ module sau chạy đọc đáp án; không tuyên bố recall toàn bộ 200.000 hồ sơ.
 9. **Đọc giới hạn của kết quả** — Completed là hoàn thành lượt thử trong giới hạn. Partial có thể do tin lỗi hoặc cụm chưa chạy; failed là stage lỗi. Kết quả inconclusive phải được tính vào đánh giá, không sửa nhãn để làm đẹp số liệu. Đề xuất chỉ phục vụ người kiểm tra.
@@ -196,7 +196,7 @@ Kịch bản đầu-cuối trên /vi/ — mọi lần chuyển đi qua đúng 1 
 2. **Vay** — Kẻ lừa dụ vay — eKYC vẫn đạt vì chính chủ tự vay.
 3. **Làm theo** — Nút 'Làm theo hướng dẫn' để giám khảo tự đóng vai nạn nhân.
 4. **Ngữ cảnh** — Tất cả là dữ liệu tại ĐÚNG lúc chuyển — không biết tương lai.
-5. **Bộ kiểm tra** — Gemini quyết định chính; luật (app/backend/mock_ai/) chỉ được nâng mức, và thay thế khi chưa cấu hình AI.
+5. **Bộ kiểm tra** — DeepSeek quyết định chính; luật (app/backend/mock_ai/) chỉ được nâng mức, và thay thế khi chưa cấu hình AI.
 6. **3 kết quả** — Đã chạy thử: 5 ca lừa → tạm giữ, ca người thân nhờ gấp → cảnh báo, chuyển cho người thân quen → cho phép.
 7. **Báo lừa** — Báo nhầm tin chính thức vẫn ra An toàn — không làm phiền đội rủi ro.
 8. **Đội rủi ro** — Cảnh báo có mã LV…, mức Khẩn với giao dịch tạm giữ.
@@ -243,7 +243,7 @@ Luồng PostgreSQL trực tiếp; giữ nguồn, thời điểm và trạng thá
 1. **Backend ghi nghiệp vụ** — Khoản vay KL…, giao dịch KT… hoặc tin báo TBL… và ai_events được ghi cùng transaction. KT giữ loan_id/ngữ cảnh gốc; không suy đoán theo khoản vay mới nhất khi đọc lại.
 2. **Worker nhận sự kiện** — PostgreSQL lease + SKIP LOCKED, tối đa 3 lần thử, có khôi phục khi tiến trình dừng. Thiếu model giữ waiting_for_model; mô phỏng chỉ cập nhật graph, không gọi LLM.
 3. **Cập nhật graph có nguồn** — Chỉ ghi node/cạnh liên quan sự kiện. Receipt chống phát lại. Tin báo được kiểm tra trích đoạn và ngân hàng trước khi tạo MENTIONS. held là TRANSFER_ATTEMPT; chỉ done là SENT_TO.
-4. **Tổng hợp và sàng lọc** — Đọc cụm có giới hạn, cutoff và số thứ tự sự kiện. Tool tổng hợp theo khoản vay được gắn, không cộng held vào dòng tiền. Gemini triage quyết định skip/investigate; phần bị giới hạn được ghi rõ.
+4. **Tổng hợp và sàng lọc** — Đọc cụm có giới hạn, cutoff và số thứ tự sự kiện. Tool tổng hợp theo khoản vay được gắn, không cộng held vào dòng tiền. DeepSeek triage quyết định skip/investigate; phần bị giới hạn được ghi rõ.
 5. **Agent điều tra** — InvestigationAgent kế thừa BaseAgent, giữ workflow hiện tại và giới hạn 12 tool call. Đọc đúng KT…, KL… và tin báo; tách đánh giá cụm, vai trò cá nhân và đề xuất giao dịch.
 6. **Lưu kết quả về backend** — Chỉ case completed được lưu. Liên kết người nhận gắn ngân hàng và trạng thái unverified; không tự biến thành danh sách đen đã xác minh. Web đọc case/bằng chứng và tự cập nhật; worker không thực thi chặn tiền.
 
@@ -293,7 +293,7 @@ Mỗi giao dịch được chấm theo đúng người nhận (loại + ngân h�
 
 1. **Tra cứu người nhận** — Trước khi chuyển: nhãn đường dây đang điều tra, SIMO, số tin báo, đã được nhân viên xác minh; tin báo chưa rõ ngân hàng ghi rõ giới hạn.
 2. **Ngữ cảnh thật lúc chuyển** — Khoản vay vừa nhận, danh bạ + lúc lưu số, đã từng chuyển chưa, SIMO, tin báo, đường dây đã điều tra — tất cả theo (loại, ngân hàng, số).
-3. **Chấm rủi ro** — Đường nhanh cho người nhận quen/khoản nhỏ; còn lại Gemini quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.
+3. **Chấm rủi ro** — Đường nhanh cho người nhận quen/khoản nhỏ; còn lại DeepSeek quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.
 4. **Cảnh báo và câu hỏi dừng lại** — Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → tạm giữ.
 5. **Xác nhận đúng nội dung** — Xác nhận phải kèm intent_id; đổi người nhận/số tiền/nội dung → 409, chấm lại. Một intent chỉ thực thi 1 lần.
 6. **Chống gửi lặp** — Idempotency-Key ghi cùng transaction với giao dịch: gửi lại cùng nội dung → trả kết quả cũ; 2 request đồng thời chỉ trừ tiền 1 lần.

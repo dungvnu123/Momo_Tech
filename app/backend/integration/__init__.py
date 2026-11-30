@@ -9,10 +9,10 @@ from .investigation import investigate
 class BackendAI:
     def __init__(self, service, client, store):
         self.service, self.client, self.store = service, client, store
-        self.last_success_at = None   # lần Gemini trả kết quả hợp lệ gần nhất (có key ≠ provider đang chạy được)
+        self.last_success_at = None   # lần model trả kết quả hợp lệ gần nhất (có key ≠ provider đang chạy được)
 
     def _mark(self, result):
-        if result.get("mode") == "gemini" and result.get("status", "completed") == "completed":
+        if result.get("mode") == "deepseek" and result.get("status", "completed") == "completed":
             self.last_success_at = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).isoformat(timespec="seconds")
         return result
 

@@ -1,7 +1,5 @@
 from uuid import uuid4
 
-from app.graph.normalize import name_match
-
 APPLICATION_FIELDS = {
     "app_id", "applied_at", "disbursed_at", "status", "amount", "dpd", "carrier", "device_os",
     "ip_type", "ip_province", "sim_age_days", "is_emulator", "fill_time_sec", "wallet_age_days",

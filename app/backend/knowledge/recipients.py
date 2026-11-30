@@ -9,7 +9,7 @@ def related_case_count(store, kind, bank, number):
     key = account(kind, bank, number)
     return store.q(
         "SELECT COUNT(*) AS n FROM ai_case_recipients WHERE recipient_key=? "
-        "AND mode='gemini' AND assessment::jsonb->>'level'='suspicious'",
+        "AND mode='deepseek' AND assessment::jsonb->>'level'='suspicious'",
         key,
     )[0]["n"]
 

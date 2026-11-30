@@ -54,7 +54,7 @@ flowchart LR
 | Sinh dữ liệu | `gen_data.py` | 7 bảng có mốc thời gian, cài sẵn đường dây + nhiễu; tự kiểm tra + baseline luật; `--seed` cho bộ chấm chéo |
 | Dựng sẵn | `build.py` | Nạp **PostgreSQL** (COPY hàng loạt, ~1,3 triệu dòng) → cho bộ máy chạy qua **741.593 sự kiện** (~8 giây) → 213 cảnh báo → điều tra trước cảnh báo mới nhất của mỗi cụm |
 | Bộ máy realtime | `app/engine/engine.py` | Xử lý từng sự kiện, cập nhật dần đồ thị, sinh cảnh báo; không nhìn trước tương lai |
-| **AI** | `app/ai/`, `app/agents/investigation/`, `app/backend/integration/` | Gemini qua schema; Agent kế thừa BaseAgent, gọi tool và kiểm chứng nguồn; không đọc đáp án. Chưa có key → tự rơi về bản luật |
+| **AI** | `app/ai/`, `app/agents/investigation/`, `app/backend/integration/` | DeepSeek qua schema; Agent kế thừa BaseAgent, gọi tool và kiểm chứng nguồn; không đọc đáp án. Chưa có key → tự rơi về bản luật |
 | Bản luật | `app/backend/mock_ai/` | Build/engine/mô phỏng dùng luật để dựng cảnh báo, kết luận mẫu và kiểm tra chuyển tiền nhanh; ghi rõ `mode` |
 | Tool chỉ đọc | `app/backend/agent_tools.py`, `app/backend/store.py`, `app/tools/` | Tool backend có mốc `as_of`; tool graph đọc schema `graph`; dòng thời gian hồ sơ |
 | Bảo mật | `app/security/`, `app/middleware/`, `app/backend/http/auth.py` | Đăng nhập đội rủi ro + phiên khách, phiên ký HMAC, PIN băm scrypt, giới hạn lượt gọi, header bảo mật |
@@ -128,7 +128,7 @@ Luồng trực tiếp từ app khách nay có outbox PostgreSQL, cập nhật gr
 sự kiện, sàng lọc và tự gọi Agent. Tool đọc được khoản vay KL/giao dịch KT,
 tách held khỏi tiền đã chuyển. Chi tiết và giới hạn: [ai_realtime.md](ai_realtime.md).
 
-Các API tương tác dùng Gemini qua `LLM_API_KEY`/`LLM_MODEL_NAME` và **tool schema**.
+Các API tương tác dùng DeepSeek qua `LLM_API_KEY`/`LLM_MODEL_NAME` và **tool schema**.
 `backend/integration/` đổi hợp đồng web sang AIService và InvestigationAgent. Engine/build
 vẫn dùng `backend/mock_ai/` để dựng mẫu offline; chưa tự gọi AI entity resolution/triage
 trong mỗi lần phát lại toàn bộ sự kiện. Chi tiết triển khai: `docs/backend_integration.md`.
@@ -276,7 +276,7 @@ docker compose --profile app up -d --build                     # app ở 127.0.0
 ```
 thien-la/
 ├── gen_data.py · build.py · docker-compose.yml · Dockerfile · .env.example
-├── app/  main.py · engine.py · db.py · security.py · khach.py (app ví) · sim.py (mô phỏng) · middleware/ · backend/ · ai/ · agents/ · graph/ · tools/
+├── app/  main.py · engine/ · db/ · security/ · backend/wallet/ (app ví) · backend/simulation/ (mô phỏng) · middleware/ · backend/ · ai/ · agents/ · graph/ · tools/
 ├── web/  index.html · app.js · style.css (đội rủi ro)  ·  vi/ index.html · vi.js · vi.css (app khách)
 ├── flows/build_flows.py · flows/backend_agent.py · flows/batch_ai.py · flows/realtime_ai.py → docs/flows/*.json  (12 luồng trình chiếu)
 ├── tests/  176 test (unittest) · smoke.py (62 phép thử API đầu-cuối)

@@ -54,7 +54,7 @@ const SOURCE_VALUES = {
   allow: "Cho phép", warn: "Cảnh báo", hold: "Đề xuất tạm giữ", review: "Cần kiểm tra",
   confirmed: "Đồng ý với nhận định", rejected: "Bác bỏ nhận định", needs_information: "Cần thêm thông tin",
   unverified: "Chưa xác minh", verified: "Đã xác minh", unknown: "Chưa xác định", simulated: "Mô phỏng",
-  mock: "Mô phỏng theo luật", gemini: "Phân tích bằng Gemini", bank: "Tài khoản ngân hàng", wallet: "Ví điện tử",
+  mock: "Mô phỏng theo luật", deepseek: "Phân tích bằng DeepSeek", bank: "Tài khoản ngân hàng", wallet: "Ví điện tử",
   PASS: "Đạt", FAIL: "Không đạt", loan: "Khoản vay", transfer: "Chuyển tiền", cluster: "Cụm hồ sơ",
   invalid_snapshot_read: "Không đọc được dữ liệu trong phạm vi cảnh báo", invalid_case: "Nhận định cần được kiểm tra lại",
 };

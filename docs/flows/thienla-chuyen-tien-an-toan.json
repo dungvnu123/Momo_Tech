@@ -59,7 +59,7 @@
       "id": "p4",
       "type": "process",
       "label": "Chấm rủi ro",
-      "explain": "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại Gemini quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.",
+      "explain": "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại DeepSeek quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.",
       "step": 3,
       "color": "",
       "x": null,
@@ -196,7 +196,7 @@
     {
       "n": 3,
       "title": "Chấm rủi ro",
-      "body": "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại Gemini quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.",
+      "body": "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại DeepSeek quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.",
       "note": "",
       "note_type": "info",
       "badge": ""

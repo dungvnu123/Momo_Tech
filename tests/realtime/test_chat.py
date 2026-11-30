@@ -32,7 +32,6 @@ class ChatModel:
         return {
             "sources": [{"title": "Thông báo mẫu", "url": "https://example.com/notice"}],
             "summary": "Nguồn kiểm thử không xác thực người gửi",
-            "search_entry_point": "<p>Google Search</p>",
         }
 
     async def complete(self, messages, definitions):

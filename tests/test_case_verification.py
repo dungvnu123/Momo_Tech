@@ -27,6 +27,7 @@ class CaseVerificationTests(RealtimeFixture):
         data = response.json()
         self.assertEqual(data["counts"], {"ai_completed": 1, "pending": 1, "demo_only": 0})
         self.assertEqual(data["items"][0]["version_id"], self.case["version_id"])
+        self.assertEqual(data["items"][0]["mode"], "deepseek")
 
     def test_workspace_distinguishes_mock_only_from_reviewable_agent_result(self):
         self.login()
@@ -70,7 +71,7 @@ class CaseVerificationTests(RealtimeFixture):
             "members": [],
             "victims": [],
             "summary": "Source-linked AI assessment",
-            "mode": "gemini",
+            "mode": "deepseek",
             "status": "completed",
             "run_id": "first-run",
             "evidence": [],
@@ -215,7 +216,7 @@ class CaseVerificationTests(RealtimeFixture):
 
     def test_mock_or_failed_case_cannot_be_verified_as_agent_result(self):
         self.login()
-        for mode, status in (("mock", "completed"), ("gemini", "failed")):
+        for mode, status in (("mock", "completed"), ("unknown", "completed"), ("deepseek", "failed")):
             case = {**self.case, "run_id": mode + status, "mode": mode, "status": status}
             persist_case(self.store, self.alert, case)
             self.assertEqual(self.review(version_id=case["version_id"]).status_code, 409)

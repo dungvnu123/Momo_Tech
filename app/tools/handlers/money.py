@@ -1,7 +1,9 @@
 from app.graph import GraphStore
 
 from ..schemas import MoneyFlowInput
-from ..views import GraphViews, name_match
+from app.graph.normalize import name_match
+
+from ..views import GraphViews
 from .common import _app_id
 
 

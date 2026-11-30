@@ -2,11 +2,8 @@ import asyncio
 import copy
 import json
 import unittest
-from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
-from google.genai import errors, types
 
 import test_graph_tools
 from app.agents.base import BaseAgent
@@ -15,8 +12,7 @@ from app.agents.investigation.demo import DemoInvestigationClient
 from app.agents.investigation.schemas import ToolStep
 from app.agents.investigation.workflow import validate_submission
 from app.main import create_app
-from app.services.gemini_client import GeminiToolClient, to_gemini_messages
-from app.services.tool_llm import ModelTurn, ToolCall, ToolMessage, UnconfiguredToolLLMClient
+from app.services.tool_llm import ModelTurn, ToolCall, UnconfiguredToolLLMClient
 from app.types.schemas import AgentContext
 
 
@@ -263,60 +259,6 @@ class InvestigationHTTPTests(unittest.TestCase):
             with TestClient(create_app(tool_llm_client=client, graph_database=database)) as application:
                 response = application.post("/api/investigations", json={"app_id": "A", "streamResponse": True})
                 self.assertEqual(response.status_code, 503)
-
-
-class GeminiAdapterTests(unittest.IsolatedAsyncioTestCase):
-    async def test_transient_provider_error_is_retried_but_bad_request_is_not(self):
-        response = types.GenerateContentResponse(candidates=[types.Candidate(
-            content=types.Content(role="model", parts=[types.Part(text="OK")]), finish_reason="STOP",
-        )])
-        for failure, expected in [(errors.ServerError(503, {"error": {"message": "busy"}}), 2),
-                                  (errors.ClientError(400, {"error": {"message": "bad request"}}), 1)]:
-            api = SimpleNamespace(models=SimpleNamespace(generate_content=AsyncMock(side_effect=[failure, response])))
-            context = AsyncMock()
-            context.__aenter__.return_value = api
-            with patch("app.services.gemini_client.genai.Client", return_value=SimpleNamespace(aio=context)), \
-                 patch("app.services.gemini_client.asyncio.sleep", new_callable=AsyncMock):
-                client = GeminiToolClient(api_key="test", model="test", min_interval=0)
-                if expected == 1:
-                    with self.assertRaises(errors.ClientError):
-                        await client.complete([ToolMessage(role="user", content="test")], [])
-                else:
-                    self.assertEqual((await client.complete([ToolMessage(role="user", content="test")], [])).text, "OK")
-            self.assertEqual(api.models.generate_content.call_count, expected)
-
-    async def test_adapter_keeps_signatures_and_disables_automatic_execution(self):
-        content = types.Content(role="model", parts=[types.Part(
-            function_call=types.FunctionCall(id="call-1", name="get_application", args={"app_id": "A"}),
-            thought_signature=b"signature-bytes",
-        )])
-        response = types.GenerateContentResponse(candidates=[types.Candidate(content=content, finish_reason="STOP")])
-        api = SimpleNamespace(models=SimpleNamespace(generate_content=AsyncMock(return_value=response)))
-        context = AsyncMock()
-        context.__aenter__.return_value = api
-        with patch("app.services.gemini_client.genai.Client", return_value=SimpleNamespace(aio=context)):
-            client = GeminiToolClient(api_key="test-key", model="test-model")
-            result = await client.complete([ToolMessage(role="user", content="test")], [
-                {"name": "get_application", "description": "Read", "parameters": {"type": "object"}},
-            ])
-        config = api.models.generate_content.call_args.kwargs["config"]
-        self.assertTrue(config.automatic_function_calling.disable)
-        self.assertEqual(result.tool_calls[0].id, "call-1")
-        history = [ToolMessage(role="assistant", tool_calls=result.tool_calls, provider_content=result.provider_content),
-                   ToolMessage(role="tool", tool_call_id="call-1", content=json.dumps({"ok": True}))]
-        _, converted = to_gemini_messages(history)
-        self.assertEqual(converted[0].parts[0].thought_signature, b"signature-bytes")
-        self.assertEqual(converted[1].parts[0].function_response.id, "call-1")
-
-    async def test_parallel_results_share_one_user_message_and_preserve_ids(self):
-        calls = [ToolCall(id=str(index), name="neighbors", arguments={}) for index in range(2)]
-        history = [ToolMessage(role="system", content="instructions"),
-                   ToolMessage(role="assistant", tool_calls=calls),
-                   *(ToolMessage(role="tool", tool_call_id=call.id, content=json.dumps({"ok": False})) for call in calls)]
-        system, contents = to_gemini_messages(history)
-        self.assertEqual(system, "instructions")
-        self.assertEqual(len(contents), 2)
-        self.assertEqual([part.function_response.id for part in contents[1].parts], ["0", "1"])
 
 
 if __name__ == "__main__":

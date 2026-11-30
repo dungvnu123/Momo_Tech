@@ -1,5 +1,7 @@
 # Kiểm thử tổng hợp dòng tiền và đánh giá hai cấp
 
+Báo cáo lịch sử trước khi chuyển sang DeepSeek; tên model và kết quả dưới đây giữ nguyên theo lượt đo gốc.
+
 Ngày 27/11/2026. Toàn bộ dữ liệu mô phỏng; seed 20261129. Backend riêng có
 200.000 hồ sơ, 78.008 giao dịch, 105 tin báo; không thay dữ liệu giao diện.
 Không đọc đáp án để chọn ứng viên, gửi đầu vào hay xây prompt.

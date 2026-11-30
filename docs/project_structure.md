@@ -108,7 +108,7 @@ Middleware xử lý phần chung của HTTP, không chạy logic phân tích AI.
 - `RequestContextMiddleware`: nhận `X-Request-ID` hợp lệ hoặc tạo UUID,
   lưu vào `request.state.request_id` và trả cùng ID trong response header.
   Ghi log thời gian, mã trạng thái, method và tên operation. Không ghi body,
-  query string, key Gemini hay header xác thực. Route được ghi là template
+  query string, key DeepSeek hay header xác thực. Route được ghi là template
   do router cung cấp; operation là tên module/hàm để định vị code.
 - `ServiceKeyMiddleware`: nếu cấu hình `APP_API_KEY`, các đường dẫn
   `/api/*` yêu cầu `X-API-Key` đúng. Sai hoặc thiếu key trả `401` trước khi
@@ -139,7 +139,7 @@ Backend gửi header `X-API-Key` với khóa này. Trong Swagger, bấm **Author
 giá trị khóa. Để `APP_API_KEY` rỗng thì giữ chế độ local không yêu cầu key.
 
 `APP_API_KEY` bảo vệ đường gọi backend → AI. `LLM_API_KEY` dùng riêng cho AI
-→ Gemini; không dùng cùng một khóa cho hai mục đích. Cơ chế hiện tại không
+→ DeepSeek; không dùng cùng một khóa cho hai mục đích. Cơ chế hiện tại không
 thay thế đăng nhập, phân quyền người dùng hoặc giới hạn sử dụng ở backend.
 CORS cần cấu hình theo origin frontend khi tích hợp giao diện, không mở
 wildcard trong bản nền tảng này.
@@ -153,4 +153,4 @@ uv run python -m unittest discover -s tests -q
 Đã đối chiếu schema đầu vào/đầu ra, schema tool, nội dung prompt và hợp đồng
 request/response API với bản trước refactor. Đường dẫn API giữ nguyên;
 Swagger được chia nhóm theo chức năng. Kết quả AI hợp lệ trong cache vẫn
-đọc được sau khi chuyển folder. Lượt kiểm tra refactor không gọi Gemini.
+đọc được sau khi chuyển folder. Lượt kiểm tra refactor không gọi API model.

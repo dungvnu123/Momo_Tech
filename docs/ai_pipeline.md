@@ -1,6 +1,6 @@
 # Phần AI của Thiên La
 
-Các chức năng AI đã tách trong `app/ai/`, dùng chung client Gemini, output
+Các chức năng AI đã tách trong `app/ai/`, dùng chung client DeepSeek, output
 tool schema, validation và cache PostgreSQL (schema `ai_cache`). Không cần tạo thêm agent điều phối
 cho từng chức năng; Agent Thám tử vẫn kế thừa BaseAgent.
 
@@ -21,7 +21,7 @@ Cấu trúc controller, tool và middleware: [project_structure.md](project_stru
 ## API
 
 Chạy `uv run uvicorn app.main:app --reload`, cấu hình key/model trong `.env`
-theo [hướng dẫn Gemini](investigation_agent.md). Swagger tại `/docs`.
+theo [hướng dẫn DeepSeek](investigation_agent.md). Swagger tại `/docs`.
 
 | POST | Đầu vào | Đầu ra |
 |---|---|---|
@@ -114,7 +114,7 @@ phân biệt, không đo khả năng tự phát hiện nhóm từ 200.000 hồ s
 phải tập kiểm định độc lập. Không suy rộng accuracy trên mẫu thành precision/
 recall toàn bộ hệ thống. Chưa chạy chấm chéo seed khác trong phiên này.
 
-Lượt kiểm tra cuối trên dữ liệu seed `20261127` (Gemini thật, dùng lại cache
+**Kết quả lịch sử trước khi chuyển sang DeepSeek:** lượt kiểm tra trên dữ liệu seed `20261127` (Gemini thật, dùng lại cache
 hợp lệ của các bước đã chạy):
 
 | Phần | Số ca khớp đáp án |

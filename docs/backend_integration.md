@@ -11,10 +11,10 @@ mà file chưa tồn tại sẽ báo lỗi.
 | `POST /api/transfer/check` | Đọc giao dịch theo ID, tạo `TransferCheck` | Giữ decision, reasons và message_for_customer |
 | `GET /api/alerts/{aid}/investigate` | `InvestigationAgent` với `BackendAgentTools` | SSE step/case; lưu kết luận nếu Agent hoàn thành |
 
-| `POST /api/khach/transfer` (app ví khách) | `BackendAI.check_transfer` qua `khach.ai_transfer` | Gemini quyết định; luật chỉ được nâng mức; thêm `risk_score` 0–100, `latency_ms`, `mode` |
+| `POST /api/khach/transfer` (app ví khách) | `BackendAI.check_transfer` qua `khach.ai_transfer` | DeepSeek quyết định; luật chỉ được nâng mức; thêm `risk_score` 0–100, `latency_ms`, `mode` |
 | `POST /api/khach/report/{id}` (app ví khách) | `BackendAI.analyze_report` | Tin từ kênh chính thức đã xác thực không gọi AI |
 
-Chưa cấu hình Gemini (`LLM_API_KEY` trống) → `BackendAI` tự rơi về bản luật
+Chưa cấu hình DeepSeek (`LLM_API_KEY` trống) → `BackendAI` tự rơi về bản luật
 (`backend/mock_ai/`) cho cả 3 hàm `analyze_report` / `check_transfer` /
 `investigate`, ghi `mode = "luật (chưa cấu hình AI)"`. Riêng `POST /api/investigations`
 (đọc graph) vẫn trả `503`.
@@ -45,7 +45,8 @@ chỉ dùng ở `/api/metrics`, không đưa vào Agent hay tool.
 - `THIENLA_DB`: tên dữ liệu nghiệp vụ, mặc định `thienla.db` → schema `public` trong PostgreSQL (xem `app/db/`).
 - `THIENLA_DATA`: thư mục CSV và đáp án cho trang đánh giá.
 - `GRAPH_DATABASE`: graph PostgreSQL cho API điều tra độc lập; build từ cùng CSV.
-- `LLM_API_KEY`, `LLM_MODEL_NAME`: cấu hình Gemini, không commit `.env`.
+- `LLM_API_KEY`: key DeepSeek; `LLM_MODEL_NAME` mặc định `deepseek-flash`.
+- `LLM_BASE_URL`: endpoint DeepSeek, mặc định `https://api.deepseek.com`. Không commit `.env`.
 - `APP_API_KEY`: xác thực ứng dụng gọi API bằng `X-API-Key`.
 - `THIENLA_PASSWORD`, `THIENLA_SECRET`: bật đăng nhập đội rủi ro bằng cookie
   HttpOnly/SameSite=Strict có chữ ký và thời hạn 8 giờ. Khi bật mật khẩu,
@@ -105,9 +106,8 @@ hoàn thành, không giả thành nhận định thiếu dữ liệu.
 `backend/evidence/` chia việc dựng dữ liệu giao dịch, nối tin báo và kiểm tra
 đề xuất xử lý. Prompt cho snapshot backend nằm ở `backend/investigation_prompt.md`.
 Schema kết quả dùng chung ở `agents/investigation/schemas.py`; vòng lặp vẫn
-thuộc InvestigationAgent kế thừa BaseAgent. Khi gửi schema cho Gemini, bỏ
-giới hạn độ dài mảng trong schema provider để tránh vượt giới hạn bộ giải mã;
-Pydantic tiếp tục kiểm tra toàn bộ giới hạn và dẫn nguồn ở phía ứng dụng.
+thuộc InvestigationAgent kế thừa BaseAgent. Client gửi JSON schema của tool
+trực tiếp tới DeepSeek; Pydantic kiểm tra toàn bộ giới hạn và dẫn nguồn ở phía ứng dụng.
 
 ## Hợp đồng `TransferCheck` — tín hiệu backend gửi cho AI
 

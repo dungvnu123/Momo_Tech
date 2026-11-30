@@ -22,6 +22,6 @@ def report_view(result):
         "indicators": indicators,
         "canonical_indicators": canonical,
         "analysis": result.model_dump(),
-        "mode": "gemini",
+        "mode": "deepseek",
         "verification_status": "unverified",
     }

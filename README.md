@@ -9,7 +9,7 @@ Chủ đề dự thi: **Chống lừa đảo** (chính) · An ninh mạng · Tr�
 ## Tài liệu
 
 - [docs/ui_ux.md](docs/ui_ux.md) — thiết kế giao diện đội rủi ro và ví khách, hệ thống màu, định dạng và các luồng sử dụng.
-- [docs/cai_tien_ai_va_danh_gia.md](docs/cai_tien_ai_va_danh_gia.md) — eKYC/DPD theo snapshot, đánh giá tiếp cụm lớn và kết quả Gemini trên 18 tình huống mô phỏng.
+- [docs/cai_tien_ai_va_danh_gia.md](docs/cai_tien_ai_va_danh_gia.md) — eKYC/DPD theo snapshot, đánh giá tiếp cụm lớn và kết quả đo lịch sử trên 18 tình huống mô phỏng.
 - [docs/xac_minh_ket_qua_agent.md](docs/xac_minh_ket_qua_agent.md) — Agent tự điều tra, nhân viên xác minh theo phiên bản, lịch sử và tool đọc phản hồi.
 - [docs/project_structure.md](docs/project_structure.md) — cấu trúc theo chức năng và middleware.
 - [docs/ke_hoach_trien_khai_backend_frontend.md](docs/ke_hoach_trien_khai_backend_frontend.md) — đầu việc backend/frontend còn lại, thứ tự triển khai và tiêu chí nghiệm thu.
@@ -26,7 +26,7 @@ Mọi dữ liệu nằm trong Postgres: schema `public` (nghiệp vụ, cảnh b
 (bộ nhớ đệm AI). Lớp [app/db/](app/db/) ánh xạ tên "database" kiểu cũ (`thienla.db`, `data/graph.db`) sang schema.
 
 ```bash
-cp .env.example .env               # đổi POSTGRES_PASSWORD, THIENLA_PASSWORD, THIENLA_SECRET, DEMO_PIN; điền LLM_API_KEY nếu dùng Gemini
+cp .env.example .env               # đổi POSTGRES_PASSWORD, THIENLA_PASSWORD, THIENLA_SECRET, DEMO_PIN; điền LLM_API_KEY để dùng AI
 docker compose up -d db            # Postgres ở 127.0.0.1:5433
 uv sync --locked
 uv run python -X utf8 gen_data.py  # sinh dữ liệu mô phỏng → data/
@@ -48,10 +48,24 @@ Nâng cấp DB đang có dữ liệu thì **không** chạy build: server tự �
 | http://localhost:4420/flows/ | Luồng trình chiếu (Feature Flow) |
 | http://localhost:4420/docs | Swagger (tắt khi đặt mật khẩu) |
 
-**AI:** có `LLM_API_KEY` → Lá chắn, kiểm tra chuyển tiền và Thám tử gọi **Gemini** (Agent kế thừa `BaseAgent`, tối đa
-12 tool call, kiểm chứng nguồn). Chưa có key → các chức năng đó tự rơi về **bản luật** ([app/backend/mock_ai/](app/backend/mock_ai/)),
+**AI:** có `LLM_API_KEY` → Lá chắn, kiểm tra chuyển tiền, chatbot và Thám tử gọi **DeepSeek** (Agent kế thừa `BaseAgent`, tối đa
+12 tool call, kiểm chứng nguồn). Chưa có key → Lá chắn, kiểm tra chuyển tiền và điều tra cảnh báo tự rơi về **bản luật** ([app/backend/mock_ai/](app/backend/mock_ai/)),
 ghi rõ `mode` trên giao diện — demo vẫn chạy được. `build.py` luôn dựng cảnh báo và kết luận mẫu bằng luật (không gọi LLM);
-bấm **Điều tra** để chạy Gemini và thay kết luận mẫu. Chi tiết: [docs/backend_integration.md](docs/backend_integration.md).
+bấm **Điều tra** để chạy model đã cấu hình và thay kết luận mẫu. Chi tiết: [docs/backend_integration.md](docs/backend_integration.md).
+
+Cấu hình DeepSeek trong `.env`:
+
+```dotenv
+LLM_API_KEY=<API key DeepSeek của bạn>
+LLM_MODEL_NAME=deepseek-flash
+LLM_BASE_URL=https://api.deepseek.com
+```
+
+`LLM_MODEL_NAME` để trống dùng `deepseek-flash`; `LLM_BASE_URL` để trống dùng endpoint mặc định.
+Các model hiện có là `deepseek-flash` và `deepseek-v4-pro`;
+xem [tài liệu model DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/). Adapter DeepSeek hỗ trợ phân tích,
+chat và gọi công cụ. Với `deepseek-flash`, chatbot đọc được ảnh tin nhắn và tra cứu web với nguồn trích dẫn;
+`deepseek-v4-pro` chỉ dùng cho nội dung chữ và gọi công cụ trong tích hợp này.
 
 **Lúc chuyển tiền (app khách):** mỗi giao dịch được chấm điểm rủi ro 0–100 kèm thời gian xử lý. Người nhận nằm trong
 **đường dây đã điều tra** (bảng `ring_accounts`: nhận tiền từ ≥ 2 hồ sơ của cùng 1 vụ), trong SIMO hoặc đã bị báo → tạm giữ.
@@ -76,11 +90,12 @@ Luồng AI cho sự kiện mới từ app khách, cập nhật graph và tự đ
 `AI_REALTIME_ENABLED=0` để xử lý từng sự kiện qua API.
 
 ```bash
-uv run python -m unittest discover -s tests          # 233 test, chạy trên database <tên>_test riêng, tự dọn
+uv run python -m unittest discover -s tests          # chạy trên database <tên>_test riêng, tự dọn
 uv run python -X utf8 build.py && python tests/smoke.py .env   # server đang chạy ở :4420 — 62 phép thử API đầu-cuối
 ```
 
 Test đơn vị cần để trống `THIENLA_PASSWORD`, `DEMO_AUTOFILL`, `APP_API_KEY`, `LLM_API_KEY`, `STAFF_TEST_ENABLED` (đặt rỗng khi chạy).
+Các test adapter DeepSeek dùng phản hồi giả lập, không gọi API thật: `uv run python -m unittest discover -s tests -p test_deepseek.py -v`.
 
 ## Luồng trình chiếu
 
@@ -111,7 +126,7 @@ Chỉ bật `THIENLA_BEHIND_PROXY=1` khi chạy sau reverse proxy do mình quả
 
 - [x] BaseAgent + LangGraph, AgentManager và controller FastAPI
 - [x] Module graph dữ liệu riêng: PostgreSQL (schema `graph`), quan hệ có nguồn bằng chứng và graph con NetworkX
-- [x] Agent điều tra kế thừa BaseAgent, gọi tool có giới hạn và client Gemini
+- [x] Agent điều tra kế thừa BaseAgent, gọi tool có giới hạn và client DeepSeek
 - [x] AI phân tích tin báo, hợp nhất thực thể, sàng lọc cụm và đánh giá giao dịch
 - [x] Sinh dữ liệu mô phỏng + baseline luật
 - [x] Tài liệu thiết kế
@@ -134,11 +149,11 @@ uv run gen_data.py
 Thêm thư viện bằng `uv add <package>`, công cụ phát triển bằng
 `uv add --dev <package>`. Không dùng `requirements.txt` hoặc cài thư viện trực
 tiếp vào môi trường bằng pip. Phần nền tảng dùng FastAPI, Pydantic, LangGraph
-và uvicorn. Agent điều tra có Gemini SDK; xem hướng dẫn cấu hình bên dưới.
+và uvicorn. Agent điều tra dùng HTTP API DeepSeek; xem hướng dẫn cấu hình AI ở trên.
 
 Mở `http://127.0.0.1:8000/docs` để xem API. Điều tra bằng
 `POST /api/investigations` với `app_id`, không cần chọn agent. Ứng dụng khởi
-động được khi chưa có key: Lá chắn / kiểm tra chuyển tiền / điều tra cảnh báo rơi về bản luật; riêng `POST /api/investigations` trả `503` nếu thiếu cấu hình Gemini.
+động được khi chưa có key: Lá chắn / kiểm tra chuyển tiền / điều tra cảnh báo rơi về bản luật; riêng `POST /api/investigations` trả `503` nếu thiếu cấu hình LLM.
 API agent mặc định cũ vẫn dùng client được truyền vào `create_app()`.
 
 Nếu `uv` chưa có trong PATH, bản cục bộ của workspace này nằm tại
@@ -154,7 +169,7 @@ Tool truy vấn graph: [docs/graph_tools.md](docs/graph_tools.md).
 Tổng hợp dòng tiền, đánh giá cụm và vai trò từng hồ sơ có nguồn kiểm chứng:
 [docs/cluster_assessments.md](docs/cluster_assessments.md).
 
-Agent điều tra và cấu hình Gemini: [docs/investigation_agent.md](docs/investigation_agent.md).
+Agent điều tra và cấu hình DeepSeek: [docs/investigation_agent.md](docs/investigation_agent.md).
 
 Toàn bộ module AI và cách kiểm tra: [docs/ai_pipeline.md](docs/ai_pipeline.md).
 

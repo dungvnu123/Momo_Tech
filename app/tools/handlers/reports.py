@@ -1,6 +1,3 @@
-from app.ai.shield.indicators import redact_text
-
-
 def analysis_view(record):
     return {key: record[key] for key in ("report_id", "verdict", "confidence", "tactics", "reporter_is_victim")
             if key in record}
