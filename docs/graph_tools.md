@@ -55,6 +55,14 @@ result = tools.call("neighbors", {
 
 ## Phạm vi từng tool
 
+Agent backend còn có `related_applications(app_id, relation, limit?, offset?)`, với `relation`
+là `shared_device` hoặc `shared_reference`. Tool dùng cùng quan hệ nguồn trong PostgreSQL,
+trả các bản ghi `application_relations` có ID, hai hồ sơ và nguồn, giới hạn tới cutoff cảnh báo.
+Chỉ hồ sơ đã được phép đọc mới làm điểm xuất phát; mở rộng tối đa 100 hồ sơ được phép đọc,
+giữ nguyên phạm vi cần đánh giá. Không trả giá trị thiết bị/số tham chiếu thô. Quan hệ chung
+chỉ là đầu mối, có thể xuất hiện ở gia đình/công việc; không tự xác định vai trò người vay.
+`rule_leads` trong snapshot gợi ý nhánh cần kiểm tra; không cần thêm loại cạnh nghi phạm vào graph.
+
 - `cluster_money_flow(cluster_id? hoặc app_ids?, limit?, offset?)`: tổng hợp
   dòng tiền tối đa 100 hồ sơ, có thống kê từng hồ sơ, nơi nhận chung và nguồn.
   Tổng không phụ thuộc trang chi tiết. Xem [đánh giá cụm](cluster_assessments.md).

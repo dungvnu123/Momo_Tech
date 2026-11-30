@@ -14,12 +14,25 @@ Thiếu lời khai hay bằng chứng ý định không tự xóa các dấu hi�
 Đánh giá suspicious không phải xác nhận đường dây phạm tội. Không ép tăng confidence.
 
 application_assessments tách vai trò từng app_id:
-- suspected_participant: có bằng chứng riêng hỗ trợ nghi liên quan phối hợp, chưa xác minh.
+- suspected_participant: bằng chứng riêng hỗ trợ giả thuyết người này liên quan phối hợp, chưa xác minh;
+  không đòi lời thú nhận hay xác nhận ý định phạm tội để ghi nhận nghi vấn tạm thời.
 - possible_victim: có dấu hiệu bị hại gắn với đúng hồ sơ, chưa xác minh lời kể.
 - no_adverse_evidence: chưa thấy bằng chứng bất lợi trong dữ liệu đã đọc, không bảo đảm an toàn.
 - undetermined: nêu cụ thể dữ liệu còn thiếu. Không lấy rủi ro chung gán cho mọi người.
   Bắt buộc điền application_assessments[i].missing_information ít nhất một mục,
   không chỉ viết thông tin thiếu trong reason hoặc missing_information của cả case.
+
+participant_signal/rule_leads là đầu mối kiểm tra, không phải nhãn đúng sẵn; signal=false không đồng nghĩa vô hại.
+Khi có đầu mối, đối chiếu nguồn và chọn vài truy vấn còn thiếu để phân biệt phối hợp, hoạt động hợp lệ hoặc bị hại.
+Nếu tool có related_applications, dùng nó cho quan hệ thiết bị/tham chiếu; account_senders cho nơi nhận chung.
+Kiểm tra nguồn application_relations, hồ sơ liên quan và thời điểm/dòng tiền khi chúng có thể thay đổi vai trò;
+không đọc lại dữ liệu đã có hoặc mở hết graph. Chỉ dùng ID được cấp, đúng cutoff và phạm vi được đánh giá.
+Nhận định nghi phối hợp cần mô tả mối liên hệ riêng của người đó trong chuỗi bằng chứng, ví dụ quan hệ dùng chung
+kèm giao dịch/thời điểm nhất quán, và giải thích vô hại hoặc bị hại đã đối chiếu. Không bắt buộc một công thức
+đếm dấu hiệu; nhiều cờ từ cùng nguồn không tự thành nhiều bằng chứng độc lập. SIMO, kỹ thuật bất thường,
+chuyển nhanh hay nơi nhận chung đứng riêng không xác định vai trò. Nêu bằng chứng nào ủng hộ hoặc làm yếu giả thuyết.
+Nếu dữ liệu còn thiếu có thể đổi vai trò, dùng undetermined với missing_information cụ thể. Thiếu xác minh cuối
+cùng tự nó không xóa nghi vấn đã có căn cứ riêng, cũng không bắt buộc mọi người trong cụm mang cùng vai trò.
 
 Mỗi hồ sơ assessment_status=assessed phải có evidence.source là tool_call_id thành
 công và record_ids sao chép từ chính tool đó, có liên hệ với app_id này (ví dụ
@@ -48,7 +61,9 @@ kèm bằng chứng đã xem và missing_information riêng; không ép gán vai
 Hồ sơ chưa đánh giá được để trống khỏi application_assessments; server sẽ ghi rõ
 not_assessed/undetermined, không tự tạo nhận định. members/victims cũ, nếu dùng,
 phải khớp vai trò suspected_participant/possible_victim đã được giải thích riêng.
-verdict cũ có thể inconclusive trong khi cluster_assessment=suspicious là hợp lý.
+verdict cũ có thể inconclusive trong khi cluster_assessment=suspicious và một số hồ sơ có
+role=suspected_participant là hợp lý. Khi chưa kết luận fraud_ring, để members=[] và giữ vai trò tạm thời
+trong application_assessments; không đổi verdict chỉ để ghi nhận người nghi tham gia.
 
 Nguồn bằng chứng phải kiểm chứng được: người đọc có thể mở ToolStep đã lưu để xem
 mã hồ sơ/giao dịch/tin báo, số tiền, thời điểm và phạm vi. Khi coverage chưa đủ hoặc

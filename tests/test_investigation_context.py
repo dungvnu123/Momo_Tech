@@ -25,6 +25,19 @@ def read(source="read-1", *, value=900, extra=""):
 
 
 class InvestigationContextTests(unittest.TestCase):
+    def test_relation_evidence_is_attributed_to_endpoints_and_can_be_reopened(self):
+        record = {"record_id": "application_relation:shared_device:A:B", "app_ids": ["A", "B"],
+                  "relation_type": "shared_device", "source_refs": ["apps:A", "apps:B"]}
+        step = ToolStep(tool_call_id="relations", name="related_applications", result={
+            "ok": True, "data": {"application_relations": [record], "readable_app_ids": ["A", "B"]}})
+        memory = evidence_context([step])
+        self.assertEqual(observed_records(step.result["data"]), {record["record_id"]: {"A", "B"}})
+        self.assertIn(("relations", record["record_id"]), visible_record_sources(memory))
+        result = read_evidence([step], {"source": "relations", "record_type": "application_relations", "app_ids": ["B"]})
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["data"]["retrieved_records"][0]["record"], record)
+        self.assertFalse(read_evidence([step], {"source": "relations", "app_ids": ["C"]})["ok"])
+
     def test_duplicate_records_are_sent_once_without_changing_full_audit(self):
         steps = [read(), read("read-2")]
         original = copy.deepcopy(steps)

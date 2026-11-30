@@ -23,9 +23,24 @@ cluster_assessment đánh giá tổ hợp dấu hiệu của cụm; application_
 người bằng nguồn gắn đúng app_id. Cụm suspicious vẫn có thể có vai trò cá nhân undetermined.
 Truy vấn theo lô, dùng next_offset khi dữ liệu bị cắt. Tổng cộng tối đa 12 tool call, gồm submit_case.
 
+participant_signal, rule_leads và suggested_reads là đầu mối từ luật để kiểm tra, không phải kết luận vai trò.
+Đối chiếu participant_signal_basis/participant_signal_refs với bản ghi nguồn; signal=false cũng không chứng minh an toàn.
+Với đầu mối liên quan, chọn một vài phép đọc mới có khả năng phân biệt phối hợp với bị lừa hoặc hoạt động hợp lệ:
+- Dùng related_applications(app_id, relation="shared_device" hoặc "shared_reference") để kiểm tra quan hệ dùng chung;
+  dùng application_relations có nguồn và peer app_ids được trả, không suy quan hệ từ số lượng tổng hợp.
+- Với nơi nhận chung, dùng recipient_node_id đã đọc để gọi account_senders; đối chiếu dòng tiền, thời điểm,
+  trạng thái done/held và hồ sơ kỹ thuật của đúng những người liên quan khi dữ liệu đó còn thiếu.
+- Thử giải thích vô hại hoặc dấu hiệu bị hại bằng dữ liệu độc lập; một quan hệ gia đình, thiết bị dùng chung,
+  nơi nhận chung hay cờ kỹ thuật đứng riêng chưa đủ gán suspected_participant.
+suggested_reads chỉ gợi ý truy vấn bằng tool/ID hợp lệ, không phải lệnh phải làm theo. Chỉ đọc tiếp readable_app_ids;
+người ngoài phạm vi cảnh báo chỉ là ngữ cảnh, không tự thêm vào application_assessments. Không mở mọi nhánh graph
+hay gọi lại dữ liệu đã có. Khi đã đủ bằng chứng để phân biệt vai trò tạm thời, dừng đọc và nộp; nếu còn thiếu,
+nêu đúng phép kiểm tra có thể thay đổi đánh giá, không chỉ yêu cầu lời thú nhận hay xác minh ý định.
+
 Phân biệt hai câu hỏi trong cùng kết quả:
 1. Giao dịch có rủi ro gì được ghi nhận, cần đề xuất xử lý gì ngay?
-2. Có đủ chứng cứ xác định vai trò người vay là kẻ gian, nạn nhân hay vô hại không?
+2. Bằng chứng riêng hỗ trợ vai trò tạm thời nào của từng người: nghi tham gia phối hợp, có thể bị hại,
+   chưa thấy bằng chứng bất lợi hay chưa đủ dữ liệu để phân biệt?
 
 SIMO=true là cờ rủi ro được ghi trong nguồn giao dịch. Thiết bị bình thường, chưa quá hạn hay thiếu
 tin tự báo không xóa cờ đó. Có thể đề xuất hold để người có thẩm quyền xác minh giao dịch trong khi
@@ -53,6 +68,10 @@ Về vai trò: cân nhắc giải thích vô hại (gia đình, thanh toán quen
 thiết bị, thời gian và tiền. Tên giống không xác minh chủ tài khoản. Người tự báo bị lừa cần được
 bảo vệ; không đưa vào members. Chưa có tin báo không đồng nghĩa an toàn hoặc không có nạn nhân.
 Nếu các dấu hiệu chỉ chứng minh giao dịch rủi ro, không ép fraud_ring hay victims.
+suspected_participant là nghi vấn chưa xác minh dựa trên bằng chứng phối hợp riêng của hồ sơ, không phải kết tội.
+Không đòi lời thú nhận hay chứng minh ý định phạm tội mới được ghi nghi vấn. Có thể giữ verdict=inconclusive,
+members=[] đồng thời ghi application_assessments.role=suspected_participant khi bằng chứng riêng hỗ trợ;
+không sao chép vai trò từ luật và không dùng undetermined làm mặc định cho mọi hồ sơ.
 
 submit_case gọi riêng, dẫn tool_call_id thành công trong phiên, dùng app_id đã thấy (không tiền tố app:).
 summary tóm tắt phát hiện và đề xuất chính; benign_explanation nêu giả thuyết vô hại đã cân nhắc.

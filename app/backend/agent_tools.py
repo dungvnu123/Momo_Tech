@@ -1,5 +1,6 @@
 """Bounded, masked reads of the backend snapshot at the alert's timestamp."""
 from uuid import uuid4
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from .evidence.reports import report_views
@@ -8,6 +9,7 @@ from .evidence.validation import validate_case
 from .evidence.cluster_money import cluster_money_flow
 from .evidence.loans import application_at
 from .evidence.senders import account_senders
+from .evidence.relations import related_applications
 from .cases.context import snapshot_reviews
 from .evidence.credit import credit_profile, instant
 from .evidence.case_snapshot import protected_victim_ids, read_case_snapshot
@@ -20,6 +22,7 @@ class Arguments(BaseModel):
     cluster_id: str | None = Field(default=None, max_length=64)
     node_id: str | None = Field(default=None, max_length=64)
     transfer_id: str | None = Field(default=None, max_length=64)
+    relation: Literal["shared_device", "shared_reference"] | None = None
     offset: int = Field(default=0, ge=0)
     limit: int = Field(default=50, ge=1, le=50)
 
@@ -33,6 +36,7 @@ class BackendAgentTools:
         "get_cluster": ("cluster_id",), "get_application": ("app_id",),
         "tech_profile": ("app_ids",), "money_flow": ("app_ids", "offset", "limit"),
         "reports_mentioning": ("offset", "limit"), "account_senders": ("node_id", "offset", "limit"),
+        "related_applications": ("app_id", "relation", "offset", "limit"),
         "timeline": ("app_id",), "get_transfer": ("transfer_id",),
     }
     descriptions = {
@@ -46,6 +50,7 @@ class BackendAgentTools:
         "money_flow": "Read masked transfers up to the alert time for app_ids, or the snapshot by default.",
         "reports_mentioning": "Read report assessments and victim attribution for the snapshot, up to the alert time. No arguments needed.",
         "account_senders": "Read senders up to the alert time for an opaque recipient node_id from money_flow.",
+        "related_applications": "Follow a readable app_id to applications sharing a device or reference contact at the alert cutoff. Supply relation=shared_device or shared_reference; source-backed links are leads, not role verdicts. Paginate with offset/limit; the original assessment scope stays fixed.",
         "timeline": "Read event timestamps and types up to the alert time for app_id.",
         "get_transfer": "Read a transfer_id, especially triggering_transfer_id from get_cluster: SIMO, report links, recipient context and amount relative to loan.",
     }
@@ -76,6 +81,8 @@ class BackendAgentTools:
                 schema["properties"]["limit"]["default"] = 20
             if name in {"get_application", "timeline", "account_senders", "get_transfer"}:
                 schema["required"] = list(self.parameter_fields[name])
+            if name == "related_applications":
+                schema["required"] = ["app_id", "relation"]
             result.append({"name": name, "description": description, "parameters": schema})
         return result
 
@@ -178,6 +185,8 @@ class BackendAgentTools:
                         "truncated": len(rows) > args.limit,
                         "next_offset": args.offset + args.limit if len(rows) > args.limit else None,
                         "readable_app_ids": sorted(self.readable_ids)[:100]}
+            elif name == "related_applications":
+                data = related_applications(self, args.app_id, args.relation, args.offset, args.limit)
             else:
                 timeline = self.store.timeline(args.app_id, self.cutoff)
                 events = timeline["events"]

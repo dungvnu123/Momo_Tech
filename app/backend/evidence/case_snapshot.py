@@ -7,6 +7,8 @@ from app.tools.cluster_summary import summarize_money
 from .credit import LOCAL_TIME, credit_profile, instant
 from .loans import applications_at
 from .transactions import transaction_rows, transaction_view
+from .rule_leads import rule_leads
+from .relations import attach_coordination
 
 
 def _technical_profile(app, credit):
@@ -77,7 +79,7 @@ def evidence_inputs(context, ids):
     transfers = [transaction_view(context, row, reports) for row in transaction_rows(context, ids)]
     credit = credit_profile(context, ids)
     credits = {row["app_id"]: row for row in credit["credit_profiles"]}
-    technical = [_technical_profile(app, credits[app["app_id"]]) for app in apps]
+    technical = attach_coordination([_technical_profile(app, credits[app["app_id"]]) for app in apps], apps)
     return apps, transfers, reports, credit, technical
 
 
@@ -120,7 +122,7 @@ def victim_signals(apps, transfers, reports, technical):
 
 
 def participant_signals(transfers, technical, victims):
-    """Individual coordination facts; measured on the synthetic set: 34/58 fraud, 1/45 benign, 0 victims."""
+    """Rule screening signals; neither signal determines the borrower's role."""
     senders = defaultdict(set)
     for row in transfers:
         if row.get("status", "done") == "done" and row.get("recipient_node_id"):
@@ -181,6 +183,7 @@ def read_case_snapshot(context, ids, *, limit=20, offset=0):
         "alert_id": context.alert["alert_id"], "alert_kind": context.alert.get("kind"),
         "triggering_transfer_id": context.alert.get("transfer_id"),
         "signals": context.alert["signals"],
+        "rule_leads": rule_leads(apps, transfers, technical, signals),
         "technical_profiles": technical,
         "technical_summary": {"counts": dict(counts), "applications": len(apps),
                               "observations_complete": sum(profile["observations_complete"] for profile in technical),

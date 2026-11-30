@@ -130,14 +130,43 @@ thời điểm phân tích/phiên bản annotation. Chưa thể suy độ chính
 | Kẻ gian được gán `suspected_participant` | **0/43** (đều `undetermined`) | 43/43 (cấp cụm) |
 | Cụm báo nhầm của luật AI vẫn để `suspicious` | 32/33 | 33/33 |
 
-→ Mục tiêu nạn nhân **đạt**. Chỗ yếu còn lại: AI không chỉ đích danh kẻ gian, và không tách được cụm luật báo nhầm.
+→ Mẫu đo này ghi nhận bảo vệ nạn nhân tốt hơn; chưa chứng nhận toàn bộ tập. Chỗ yếu còn lại: AI không chỉ đích danh người nghi tham gia, và không tách được cụm luật báo nhầm.
 
 **`participant_signal` (mới, tính tất định trong `read_case_snapshot`):** ≥ 3 dấu hiệu kỹ thuật xấu, hoặc chuyển
 tới cùng nơi nhận với ≥ 3 hồ sơ; không bao giờ bật cho hồ sơ có `possible_victim_signal`. Trên 43 ca: **34/58 kẻ
 gian, 1/45 khách thường, 0/35 nạn nhân**. Đã thử thêm prompt "có participant_signal thì gán suspected_participant":
 AI chỉ gán 3/58 (1 khách thường bị gán nhầm) và 3 cụm lớn (8–15 hồ sơ) hết 12 lượt tool → **đã bỏ dòng prompt**,
-chỉ giữ trường dữ liệu. Hướng tiếp: hiển thị tín hiệu này như luật trên màn hình điều tra thay vì ép AI dùng; cụm lớn
-cần giảm số lượt (đánh giá theo nhóm tín hiệu thay vì từng hồ sơ).
+chỉ giữ trường dữ liệu. Đây là kết quả lịch sử của lần thử ép nhãn; hướng điều tra theo luật dưới đây thay thế đề xuất chỉ hiển thị tín hiệu.
+
+### AI dùng luật để điều tra sâu hơn
+
+`read_case_snapshot` bổ sung tối đa 6 `rule_leads`, gồm hồ sơ liên quan, nguồn và `suggested_reads`.
+Đầu mối được tạo từ bất thường kỹ thuật, nơi nhận chung, thiết bị hoặc tham chiếu chung;
+không đọc nhãn đáp án và không tự gán vai trò. Hồ sơ có tín hiệu nạn nhân không là mục tiêu của đầu mối nghi vấn.
+
+Agent dùng dữ liệu quan hệ đã có trong snapshot; khi còn thiếu, gọi `related_applications` để lần theo
+thiết bị/tham chiếu, hoặc `account_senders` để truy ngược nơi nhận. Các quan hệ trả nguồn `apps:...`,
+ID hồ sơ và thời điểm giới hạn, không đưa số điện thoại/thiết bị thô vào prompt. Không cần dựng lại graph
+hay lưu phỏng đoán của luật thành cạnh sự thật. Dữ liệu nguồn hồ sơ chưa có lịch sử sửa đổi;
+cutoff giới hạn thời điểm hồ sơ tồn tại, không phục dựng phiên bản cũ của trường đã bị sửa.
+
+Mỗi lần mở rộng có phân trang và trần 100 hồ sơ được phép đọc; phạm vi người cần đánh giá giữ theo cảnh báo.
+Chi tiết quan hệ đi qua cùng bộ nhớ khử trùng lặp và có thể mở lại bằng `get_read_evidence`.
+AI đối chiếu giải thích gia đình/công việc, người nhận hợp lệ và khả năng bị chiếm ví trước khi ghi nghi vấn.
+`suspected_participant` là vai trò tạm thời chưa xác minh, có thể đi cùng `verdict=inconclusive`, `members=[]`.
+Thay đổi công cụ và prompt tự nó chưa chứng minh tăng độ chính xác; cần báo riêng kết quả thử đối chứng nhỏ.
+
+Kiểm tra triển khai: 375 kiểm thử toàn bộ đạt, sau đó 50 kiểm thử liên quan đạt sau khi sửa thêm việc
+nối tin báo tới người nhận của hồ sơ mới phát hiện. Ca đối chứng cô lập gồm 5 hồ sơ/6 giao dịch/1 tin báo
+đạt preflight trên cả bản trước và sau. Lượt Gemini thật đầu tiên trả HTTP 503, không có usage;
+bộ đo giữ dự phòng 53.279 token, chặn lượt sau vì trần chung 100.000 và không retry.
+Đây không phải số token được xác nhận đã tiêu thụ và không phải kết quả đo chất lượng AI.
+Chưa có số đo trước–sau hợp lệ để công bố mức tăng độ chính xác hoặc tỷ lệ tiết kiệm.
+
+Chấm điểm phân biệt **khoản vay gian lận** và **vai trò chủ ví**: 58 hồ sơ trong các đường dây mô phỏng gồm
+6 chủ ví bị chiếm đoạt. Tập nhãn cá nhân có 52 người nghi tham gia và 34 nạn nhân, gồm 28 nạn nhân đã ghi riêng
+và 6 chủ ví này. Không coi việc bảo vệ chủ ví bị chiếm đoạt là AI bỏ sót người gian lận; khả năng nhận ra
+khoản vay/cụm đáng điều tra được đo riêng. Các số lịch sử phía trên chưa được chấm lại theo định nghĩa này.
 
 ## 1. Thám tử AI — ưu tiên cao nhất
 

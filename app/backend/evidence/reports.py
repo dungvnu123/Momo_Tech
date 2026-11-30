@@ -6,7 +6,7 @@ from app.graph.normalize import account
 
 def report_views(context):
     wallets = {r["phone"] for r in context.store.apps(sorted(context.readable_ids))}
-    recipients = {recipient_key(t) for t in transaction_rows(context)}
+    recipients = {recipient_key(t) for t in transaction_rows(context, sorted(context.readable_ids))}
     reports = []
     for row in context.store.q("SELECT * FROM reports WHERE reported_at <= ? ORDER BY reported_at,report_id", context.cutoff):
         cursor = context.alert.get("context", {}).get("event_sequence")

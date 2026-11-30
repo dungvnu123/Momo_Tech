@@ -9,7 +9,7 @@ from app.services.tool_llm import ToolMessage
 from .assessments import observed_records
 
 
-RECORD_ARRAYS = ("application_summaries", "technical_profiles", "credit_profiles", "transfers", "reports", "staff_reviews", "retrieved_records")
+RECORD_ARRAYS = ("application_summaries", "technical_profiles", "credit_profiles", "transfers", "reports", "staff_reviews", "application_relations", "retrieved_records")
 READ_EVIDENCE = {
     "name": "get_read_evidence",
     "description": "Retrieve exact records from a successful read already in this run. Use its source ID and record_ids or app_ids/record_type from evidence_context; no new or future data is queried. For an oversized omitted record, request only that record with limit=1.",
