@@ -60,3 +60,31 @@ class SingleApplicationRiskTests(unittest.TestCase):
         night_vpn_user = {**app(2, T0), "ip_type": "vpn", "applied_at": "2026-10-03T02:00:00", "sim_age_days": "400"}
         e.apply(night_vpn_user, night_vpn_user["applied_at"])   # chỉ 2/5 tín hiệu → không cảnh báo
         self.assertEqual(len(e.alerts), 1)
+
+
+class EarlyRingTests(unittest.TestCase):
+    """Cảnh báo từ hồ sơ thứ 2 (hoặc thứ 1) thay vì chờ đủ 5 — không bắt nhầm gia đình."""
+
+    def test_strangers_sharing_reference_and_device_from_second_application(self):
+        e = Engine()
+        for i, name in ((1, "NGUYEN VAN A"), (2, "TRAN THI B")):
+            e.apply({**app(i, T0), "full_name": name, "ref1_phone": "0854650086", "device_id": "dev-shared"}, T0.isoformat())
+        self.assertTrue(any(a["signals"] for a in e.alerts if a["kind"] == "cluster" and "ref_hub" in a["signals"]))
+
+    def test_one_person_many_identities_but_not_siblings(self):
+        e = Engine()
+        base = {"device_id": "dev-x", "wallet_age_days": "3", "dob": "1975-07-08"}
+        e.apply({**app(1, T0), **base, "full_name": "Nguyễn Văn Việt", "cccd": "001"}, T0.isoformat())
+        e.apply({**app(2, T0), **base, "full_name": "Ng V. Viet", "cccd": "002"}, T0.isoformat())
+        self.assertIn("identity_reuse", e.sig["HS1"])
+        sib = Engine()   # anh em: chung máy, ví mới, tên gần giống nhưng KHÁC ngày sinh → không phải 1 người
+        sib.apply({**app(3, T0), **base, "full_name": "Nguyen Van An", "cccd": "003"}, T0.isoformat())
+        sib.apply({**app(4, T0), **base, "full_name": "Nguyen Van Anh", "cccd": "004", "dob": "1979-01-01"}, T0.isoformat())
+        self.assertNotIn("identity_reuse", sib.sig["HS3"])
+
+    def test_account_takeover_alerts_on_first_application(self):
+        e = Engine()
+        ato = {**app(5, T0), "device_first_seen_hours": "2", "wallet_age_days": "900", "applied_at": "2026-10-15T01:32:02",
+               "is_rooted_or_hooked": "True"}
+        e.apply(ato, ato["applied_at"])
+        self.assertEqual([a["suspected_type"] for a in e.alerts], ["account_takeover_single"])

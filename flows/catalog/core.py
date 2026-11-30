@@ -29,7 +29,9 @@ def phat_hien():
          ("Tín hiệu từng hồ sơ",
           "IP VPN/datacenter, SIM mới, máy giả lập, eKYC bất thường, điền đơn nhanh, nộp lúc 0–5h; sau giải ngân: chuyển ≥ 80% tiền vay cho người lạ trong 2 giờ, SIMO."),
          ("Cảnh báo hồ sơ đơn lẻ",
-          "≥ 4/5 tín hiệu kỹ thuật mạnh cùng lúc → cảnh báo NGAY lúc nộp, đề nghị tạm dừng giải ngân + xác minh (không kết luận). Đường dây trại SIM/VPN: 24,6 giờ → 0 giờ; 200k hồ sơ mô phỏng không bắn nhầm ai."),
+          "Không chờ hồ sơ thứ 2: ≥ 4/5 tín hiệu kỹ thuật mạnh (trại SIM/VPN: 24,6 giờ → 0) hoặc ví cũ + máy lạ vừa gắn + eKYC bất thường + nửa đêm (chiếm ví: 96 giờ → 0; chủ ví là nạn nhân) → cảnh báo NGAY lúc nộp, đề nghị tạm dừng giải ngân + xác minh. 200k hồ sơ, 2 bộ dữ liệu: 18/18 trúng, 0 nhầm."),
+         ("Cụm từ hồ sơ thứ 2",
+          "Ngưỡng 'hub' cũ cần 5 hồ sơ (tránh gia đình/ký túc xá). Thêm 2 dấu hiệu đủ mạnh từ hồ sơ thứ 2: người lạ khác họ dùng chung CẢ SĐT tham chiếu LẪN thiết bị (24,7 → 2,8 giờ); cùng máy, ví mới, CCCD khác nhưng trùng ngày sinh VÀ tên viết lệch — 1 người nhiều danh tính (641 → 138 giờ). 'Hoặc' thì bắt nhầm anh chị em → dùng 'và'."),
          ("Nối cụm qua điểm dùng chung",
           "Thiết bị, SĐT tham chiếu, dải IP VPN, lô SIM, ví nhận mở từ cùng máy, tài khoản gom nhận phần lớn tiền vay ngay sau giải ngân (union-find tăng dần)."),
          ("Bỏ qua nơi nhận công cộng",
@@ -39,7 +41,7 @@ def phat_hien():
          ("Nạn nhân, không phải kẻ gian",
           "Tự kể bị lừa, hoặc chuyển gần hết tiền vay vào tài khoản SIMO gắn cờ mà hồ sơ sạch → nạn nhân cần hỗ trợ, không vào danh sách đen. Nhận ra 24/28; 4 ca còn lại không tách được khỏi khách thường, được lớp chuyển tiền bảo vệ."),
          ("Đo bằng số",
-          "Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu cho từng kiểu đường dây.")])
+          "Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu. Mọi đường dây giờ được cảnh báo ở thời điểm sớm nhất dữ liệu cho phép; ví ngủ đông (25,6 giờ) chỉ lộ khi tài khoản gom nhận người gửi thứ 2 — trước đó là ví sạch, lớp chuyển tiền chặn từng giao dịch.")])
 
 
 def phien_dieu_tra():

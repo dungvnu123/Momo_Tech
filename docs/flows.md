@@ -9,8 +9,8 @@ Xem trình chiếu: mở `/flows/`, chọn nhóm **Thiên La**, bấm ▶ Trình
 | 2 | [Ca thật: dụ vay rồi chuyển tiền giải ngân](#thienla-ca-du-vay) | Ca demo | 2 phút | Kịch bản Công an An Giang cảnh báo 09/11/2026 — và chỗ Thiên La chen vào. |
 | 3 | [Agent Thám tử điều tra 1 cụm](#thienla-agent-dieu-tra) | Chi tiết | kỹ thuật | Vòng lặp tool use có giới hạn: thử vô hại trước, bằng chứng phải trỏ tới bước thật. |
 | 4 | [Vòng đời 1 hồ sơ vay — mỗi bước là 1 bảng có mốc thời gian](#thienla-vong-doi-ho-so) | Nền tảng | dữ liệu | Nộp → eKYC → duyệt → giải ngân → chuyển tiền → đến hạn → trả hoặc quá hạn. Quá hạn tính TẠI từng thời điểm. |
-| 5 | [Bộ máy realtime: từ 1 sự kiện tới 1 cảnh báo](#thienla-realtime) | Chi tiết | kỹ thuật | app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 198 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 12 hồ sơ đơn lẻ rủi ro kỹ thuật). |
-| 6 | [Đội rủi ro dùng hàng đợi điều tra](#thienla-hang-doi) | Hướng dẫn | 2 phút | Từ 198 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động. |
+| 5 | [Bộ máy realtime: từ 1 sự kiện tới 1 cảnh báo](#thienla-realtime) | Chi tiết | kỹ thuật | app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ rủi ro cao). |
+| 6 | [Đội rủi ro dùng hàng đợi điều tra](#thienla-hang-doi) | Hướng dẫn | 2 phút | Từ 213 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động. |
 | 7 | [Backend → Full Agent → Kết quả](#thienla-backend-agent-pipeline) | Pipeline thực tế | 5 phút | Theo code đang chạy: snapshot cảnh báo → Gemini + tool → kiểm chứng → lưu case → SSE về giao diện. |
 | 8 | [Pipeline AI theo lô: backend → graph → Agent](#thienla-ai-batch-pipeline) | Chạy thử AI | 4 phút | Luồng thử nghiệm trên snapshot riêng; giữ nguyên dữ liệu đang phục vụ giao diện. |
 | 9 | [App ví khách: tin lừa → vay → chuyển → tạm giữ → đội rủi ro](#thienla-app-khach) | Ca demo | 3 phút | Kịch bản đầu-cuối trên /vi/ — mọi lần chuyển đi qua đúng 1 bộ kiểm tra với ngữ cảnh thật tại lúc chuyển. |
@@ -104,7 +104,7 @@ Nộp → eKYC → duyệt → giải ngân → chuyển tiền → đến hạn
 
 `thienla-realtime` · Chi tiết · kỹ thuật
 
-app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 198 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 12 hồ sơ đơn lẻ rủi ro kỹ thuật).
+app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ rủi ro cao).
 
 **Điểm chính:** Chỉ cập nhật cụm bị chạm tới — không tính lại từ đầu · Không nhìn trước tương lai: mọi quyết định chỉ dùng dữ liệu đã xảy ra · AI chỉ được gọi khi cụm vượt ngưỡng — giữ chi phí và tốc độ
 
@@ -122,7 +122,7 @@ app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự th�
 
 `thienla-hang-doi` · Hướng dẫn · 2 phút
 
-Từ 198 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động.
+Từ 213 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động.
 
 **Điểm chính:** Bắt đầu từ mức Khẩn + có hồ sơ đang chờ giải ngân · Dòng thời gian hồ sơ cho thấy đúng thứ tự sự việc · Quyết định cuối luôn là của con người
 
@@ -258,12 +258,13 @@ Engine realtime đọc từng sự kiện theo thời gian, chỉ dùng dữ li�
 
 1. **Sự kiện theo thời gian** — Nộp hồ sơ, giải ngân, chuyển tiền, trả nợ, tin báo được phát lại đúng thứ tự (741.593 sự kiện). Không nhìn trước tương lai.
 2. **Tín hiệu từng hồ sơ** — IP VPN/datacenter, SIM mới, máy giả lập, eKYC bất thường, điền đơn nhanh, nộp lúc 0–5h; sau giải ngân: chuyển ≥ 80% tiền vay cho người lạ trong 2 giờ, SIMO.
-3. **Cảnh báo hồ sơ đơn lẻ** — ≥ 4/5 tín hiệu kỹ thuật mạnh cùng lúc → cảnh báo NGAY lúc nộp, đề nghị tạm dừng giải ngân + xác minh (không kết luận). Đường dây trại SIM/VPN: 24,6 giờ → 0 giờ; 200k hồ sơ mô phỏng không bắn nhầm ai.
-4. **Nối cụm qua điểm dùng chung** — Thiết bị, SĐT tham chiếu, dải IP VPN, lô SIM, ví nhận mở từ cùng máy, tài khoản gom nhận phần lớn tiền vay ngay sau giải ngân (union-find tăng dần).
-5. **Bỏ qua nơi nhận công cộng** — Trường, chủ trọ, cửa hàng trả góp: đã nhận tiền từ ≥ 5 người khác nhau trong ≥ 14 ngày → không dùng để nối người lạ. Báo nhầm 298 → 33, vẫn bắt 58/58 kẻ gian; kiểm chéo bộ dữ liệu khác cho kết quả tương tự.
-6. **Cảnh báo cụm** — Cụm vượt ngưỡng hoặc có bằng chứng mới → cảnh báo có mức độ, độ ưu tiên, tiêu đề dễ đọc; cùng cụm cập nhật thay vì sinh trùng.
-7. **Nạn nhân, không phải kẻ gian** — Tự kể bị lừa, hoặc chuyển gần hết tiền vay vào tài khoản SIMO gắn cờ mà hồ sơ sạch → nạn nhân cần hỗ trợ, không vào danh sách đen. Nhận ra 24/28; 4 ca còn lại không tách được khỏi khách thường, được lớp chuyển tiền bảo vệ.
-8. **Đo bằng số** — Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu cho từng kiểu đường dây.
+3. **Cảnh báo hồ sơ đơn lẻ** — Không chờ hồ sơ thứ 2: ≥ 4/5 tín hiệu kỹ thuật mạnh (trại SIM/VPN: 24,6 giờ → 0) hoặc ví cũ + máy lạ vừa gắn + eKYC bất thường + nửa đêm (chiếm ví: 96 giờ → 0; chủ ví là nạn nhân) → cảnh báo NGAY lúc nộp, đề nghị tạm dừng giải ngân + xác minh. 200k hồ sơ, 2 bộ dữ liệu: 18/18 trúng, 0 nhầm.
+4. **Cụm từ hồ sơ thứ 2** — Ngưỡng 'hub' cũ cần 5 hồ sơ (tránh gia đình/ký túc xá). Thêm 2 dấu hiệu đủ mạnh từ hồ sơ thứ 2: người lạ khác họ dùng chung CẢ SĐT tham chiếu LẪN thiết bị (24,7 → 2,8 giờ); cùng máy, ví mới, CCCD khác nhưng trùng ngày sinh VÀ tên viết lệch — 1 người nhiều danh tính (641 → 138 giờ). 'Hoặc' thì bắt nhầm anh chị em → dùng 'và'.
+5. **Nối cụm qua điểm dùng chung** — Thiết bị, SĐT tham chiếu, dải IP VPN, lô SIM, ví nhận mở từ cùng máy, tài khoản gom nhận phần lớn tiền vay ngay sau giải ngân (union-find tăng dần).
+6. **Bỏ qua nơi nhận công cộng** — Trường, chủ trọ, cửa hàng trả góp: đã nhận tiền từ ≥ 5 người khác nhau trong ≥ 14 ngày → không dùng để nối người lạ. Báo nhầm 298 → 33, vẫn bắt 58/58 kẻ gian; kiểm chéo bộ dữ liệu khác cho kết quả tương tự.
+7. **Cảnh báo cụm** — Cụm vượt ngưỡng hoặc có bằng chứng mới → cảnh báo có mức độ, độ ưu tiên, tiêu đề dễ đọc; cùng cụm cập nhật thay vì sinh trùng.
+8. **Nạn nhân, không phải kẻ gian** — Tự kể bị lừa, hoặc chuyển gần hết tiền vay vào tài khoản SIMO gắn cờ mà hồ sơ sạch → nạn nhân cần hỗ trợ, không vào danh sách đen. Nhận ra 24/28; 4 ca còn lại không tách được khỏi khách thường, được lớp chuyển tiền bảo vệ.
+9. **Đo bằng số** — Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu. Mọi đường dây giờ được cảnh báo ở thời điểm sớm nhất dữ liệu cho phép; ví ngủ đông (25,6 giờ) chỉ lộ khi tài khoản gom nhận người gửi thứ 2 — trước đó là ví sạch, lớp chuyển tiền chặn từng giao dịch.
 
 <a id="thienla-phien-dieu-tra"></a>
 ## Phiên điều tra bền vững

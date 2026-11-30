@@ -1,5 +1,6 @@
 from collections import defaultdict
 from datetime import datetime
+from difflib import SequenceMatcher
 from app.backend import mock_ai as ai
 from .titles import _title
 
@@ -22,6 +23,8 @@ class Engine:
         self.alerts = []
         self.paid = defaultdict(set)
         self.payee_senders, self.payee_first = defaultdict(set), {}
+        self.ref_device = defaultdict(list)   # (SĐT tham chiếu, thiết bị) → [(app_id, họ)]
+        self.new_wallet_ids = defaultdict(list)   # thiết bị → [(app_id, CCCD, ngày sinh, tên không dấu)] của ví mới mở
 
     def find(self, x):
         self.uf.setdefault(x, x)
@@ -81,8 +84,32 @@ class Engine:
             root = self._key(x, "ip:" + a["ip"].rsplit(".", 1)[0], "ip_block")
         if int(a["sim_age_days"]) < 30:
             root = self._key(x, "sim:" + a["phone"][:8], "sim_block")
+        self._early_cluster_signals(a)
         self._single_app_risk(a, ts)
         return self.evaluate(root, ts, "apply")
+
+    def _early_cluster_signals(self, a):
+        """Tín hiệu cụm từ HỒ SƠ THỨ 2 thay vì chờ đủ 5 (ngưỡng 5 để tránh gia đình/ký túc xá):
+        • người lạ (khác họ) dùng chung CẢ SĐT tham chiếu LẪN thiết bị — gia đình chung tham chiếu nhưng cùng họ/không chung máy;
+        • cùng thiết bị, ví mới mở ≤ 14 ngày, CCCD KHÁC nhưng trùng ngày sinh VÀ tên gần giống (viết lệch) — 1 người dựng nhiều
+          danh tính. "hoặc" thì bắt nhầm anh chị em tên gần giống dùng chung máy (đo trên bộ chấm chéo).
+        Đo trên 200k hồ sơ mô phỏng: chỉ trúng hồ sơ gian lận (B 13/15, C 7/7). ponytail: ngưỡng cố định, hiệu chỉnh với dữ liệu thật."""
+        x, surname = a["app_id"], ai.plain(a["full_name"]).split()[0].lower() if a["full_name"].strip() else ""
+        for ref in {a["ref1_phone"], a["ref2_phone"]}:
+            group = self.ref_device[(ref, a["device_id"])]
+            strangers = [y for y, s in group if s != surname]
+            if strangers:
+                for y in [x, *strangers]:
+                    self.sig[y].add("ref_device_strangers")
+            group.append((x, surname))
+        if int(a["wallet_age_days"]) <= 14:
+            name = ai.plain(a["full_name"]).lower()
+            seen = self.new_wallet_ids[a["device_id"]]
+            same_person = [y for y, cccd, dob, other in seen
+                           if cccd != a["cccd"] and dob == a["dob"] and SequenceMatcher(None, name, other).ratio() >= 0.7]
+            for y in ([x, *same_person] if same_person else []):
+                self.sig[y].add("identity_reuse")
+            seen.append((x, a["cccd"], a["dob"], name))
 
     def _single_app_risk(self, a, ts):
         """Cảnh báo NGAY hồ sơ đầu tiên của trại SIM/VPN — không chờ hồ sơ thứ 2 để thành "cụm" (đường dây D nộp 1 hồ sơ/ngày
@@ -93,6 +120,16 @@ class Engine:
             ("IP VPN/datacenter", a["ip_type"] in ("vpn", "datacenter")), ("máy giả lập", a["is_emulator"] == "True"),
             ("SIM < 7 ngày", int(a["sim_age_days"]) < 7), ("nộp lúc 0–5h", int(a["applied_at"][11:13]) < 6),
             ("điền đơn < 90 giây", int(a["fill_time_sec"]) < 90)) if on]
+        takeover = (int(a["device_first_seen_hours"]) < 24 and int(a["wallet_age_days"]) > 180 and int(a["applied_at"][11:13]) < 6
+                    and (a["is_rooted_or_hooked"] == "True" or float(a["liveness_score"]) < 0.85 or int(a["ekyc_attempts"]) >= 3))
+        if takeover:   # ví cũ sạch + máy lạ vừa gắn + eKYC bất thường + nửa đêm = dấu hiệu chiếm ví (đo: 6/6 vụ, 0 nhầm)
+            self._emit({"kind": "application", "ts": ts, "cid": None, "app_ids": [a["app_id"]], "transfer_id": None,
+                        "title": f"Hồ sơ {a['app_id']}: nghi bị chiếm ví — ví cũ {a['wallet_age_days']} ngày, máy mới gắn "
+                                 f"{a['device_first_seen_hours']} giờ, eKYC bất thường, nộp lúc {a['applied_at'][11:16]}",
+                        "severity": "khan", "confidence": 0.75, "signals": ["account_takeover"], "size": 1, "n_pending": 1,
+                        "n_reports": 0, "suspected_type": "account_takeover_single",
+                        "reason": "Tạm dừng giải ngân, liên hệ chủ ví qua kênh đã đăng ký — chủ ví có thể là NẠN NHÂN, không đòi nợ chủ ví."})
+            return
         if len(tech) < 4:
             return
         self._emit({"kind": "application", "ts": ts, "cid": None, "app_ids": [a["app_id"]], "transfer_id": None,
@@ -210,8 +247,8 @@ class Engine:
                 cnt[k] += 1
         n = len(ids)
         signals = {
-            "ref_hub": cnt["ref_shared"] >= 5,
-            "device_hub": cnt["device_shared"] >= 5,
+            "ref_hub": cnt["ref_shared"] >= 5 or cnt["ref_device_strangers"] >= 2,
+            "device_hub": cnt["device_shared"] >= 5 or cnt["identity_reuse"] >= 2,
             "ip_block": cnt["ip_block"] >= 2,
             "sim_block": cnt["sim_block"] >= 2,
             "emulator": cnt["emulator"] >= 2,

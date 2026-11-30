@@ -52,7 +52,7 @@ flowchart LR
 | Thành phần | File | Vai trò |
 |---|---|---|
 | Sinh dữ liệu | `gen_data.py` | 7 bảng có mốc thời gian, cài sẵn đường dây + nhiễu; tự kiểm tra + baseline luật; `--seed` cho bộ chấm chéo |
-| Dựng sẵn | `build.py` | Nạp **PostgreSQL** (COPY hàng loạt, ~1,3 triệu dòng) → cho bộ máy chạy qua **741.593 sự kiện** (~8 giây) → 198 cảnh báo → điều tra trước cảnh báo mới nhất của mỗi cụm |
+| Dựng sẵn | `build.py` | Nạp **PostgreSQL** (COPY hàng loạt, ~1,3 triệu dòng) → cho bộ máy chạy qua **741.593 sự kiện** (~8 giây) → 213 cảnh báo → điều tra trước cảnh báo mới nhất của mỗi cụm |
 | Bộ máy realtime | `app/engine/engine.py` | Xử lý từng sự kiện, cập nhật dần đồ thị, sinh cảnh báo; không nhìn trước tương lai |
 | **AI** | `app/ai/`, `app/agents/investigation/`, `app/backend/integration/` | Gemini qua schema; Agent kế thừa BaseAgent, gọi tool và kiểm chứng nguồn; không đọc đáp án. Chưa có key → tự rơi về bản luật |
 | Bản luật | `app/backend/mock_ai/` | Build/engine/mô phỏng dùng luật để dựng cảnh báo, kết luận mẫu và kiểm tra chuyển tiền nhanh; ghi rõ `mode` |
@@ -114,7 +114,11 @@ Cửa sổ dữ liệu **01/06 → 25/11/2026**. **Không có cột "quá hạn"
 
 **Quá hạn kỳ đầu đứng riêng = rủi ro tín dụng, không cảnh báo.** Nằm trong cụm có quan hệ thì làm cụm nặng thêm (7 cảnh báo loại này).
 
-**Kết quả trên seed chuẩn:** 741.593 sự kiện → **198 cảnh báo** (30 cụm, 60 giao dịch tạm giữ, 12 hồ sơ đơn lẻ rủi ro kỹ thuật), ~8 giây. Bản thi **phát lại** kết quả theo đồng hồ tua nhanh (`/api/live`); chạy thật thì bộ máy đọc thẳng hàng đợi sự kiện — code xử lý giống hệt. *ponytail:* trạng thái giữ trong RAM 1 tiến trình; chạy thật cần lưu snapshot.
+**Kết quả trên seed chuẩn:** 741.593 sự kiện → **213 cảnh báo** (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ: 12 trại SIM/VPN + 6 chiếm ví), ~8 giây.
+
+**Thời gian từ hồ sơ đầu tới cảnh báo đầu:** trại SIM/VPN 24,6 → 0 giờ · chiếm ví 96,1 → 0 giờ · tham chiếu chung 24,7 → 2,8 giờ ·
+1 người nhiều CCCD 641 → 138 giờ (đúng lúc danh tính thứ 2 xuất hiện) · ví ngủ đông 25,6 giờ (đã sớm nhất: lúc tài khoản gom có người
+gửi thứ 2). Mọi quy tắc mới đo trên 200k hồ sơ ở 2 bộ dữ liệu: chỉ trúng hồ sơ gian lận. Bản thi **phát lại** kết quả theo đồng hồ tua nhanh (`/api/live`); chạy thật thì bộ máy đọc thẳng hàng đợi sự kiện — code xử lý giống hệt. *ponytail:* trạng thái giữ trong RAM 1 tiến trình; chạy thật cần lưu snapshot.
 
 ---
 

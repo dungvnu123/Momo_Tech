@@ -6,7 +6,7 @@
   "visibility": "private",
   "doc_md": "",
   "group": "Thiên La",
-  "subtitle": "app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 198 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 12 hồ sơ đơn lẻ rủi ro kỹ thuật).",
+  "subtitle": "app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 213 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 18 hồ sơ đơn lẻ rủi ro cao).",
   "duration": "kỹ thuật",
   "level": "Chi tiết",
   "learn": [

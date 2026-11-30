@@ -5,7 +5,7 @@ def hang_doi():
     f = Flow("thienla-hang-doi", "Đội rủi ro dùng hàng đợi điều tra")
     f.group = GROUP
     f.meta(
-        subtitle="Từ 198 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động.",
+        subtitle="Từ 213 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động.",
         duration="2 phút",
         level="Hướng dẫn",
         learn=[
