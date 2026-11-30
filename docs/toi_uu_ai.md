@@ -118,6 +118,27 @@ hoặc trạng thái xác minh hiện tại làm dữ liệu quá khứ; thiếu
 được nâng mức của bản luật. Annotation tin báo đang được giả định có sẵn tại `reported_at`; dataset chưa ghi lịch sử
 thời điểm phân tích/phiên bản annotation. Chưa thể suy độ chính xác trên tiền thật từ bộ mô phỏng này.
 
+## Đo DeepSeek 30/11 (sau bản tối ưu input)
+
+`deepseek-flash`, 1 lần chạy, 34/43 ca (9 ca chưa chạy vì trần token của lượt đo):
+
+| | AI | Luật |
+|---|---|---|
+| Ca hoàn thành | 33/34 (1 ca dừng do trần token đo, không phải lỗi model) | — |
+| Nạn nhân bị gán kẻ gian (từng hồ sơ) | **0** | 0 |
+| Nạn nhân nhận ra (`possible_victim`) | **9/10** | 10/10 |
+| Kẻ gian được gán `suspected_participant` | **0/43** (đều `undetermined`) | 43/43 (cấp cụm) |
+| Cụm báo nhầm của luật AI vẫn để `suspicious` | 32/33 | 33/33 |
+
+→ Mục tiêu nạn nhân **đạt**. Chỗ yếu còn lại: AI không chỉ đích danh kẻ gian, và không tách được cụm luật báo nhầm.
+
+**`participant_signal` (mới, tính tất định trong `read_case_snapshot`):** ≥ 3 dấu hiệu kỹ thuật xấu, hoặc chuyển
+tới cùng nơi nhận với ≥ 3 hồ sơ; không bao giờ bật cho hồ sơ có `possible_victim_signal`. Trên 43 ca: **34/58 kẻ
+gian, 1/45 khách thường, 0/35 nạn nhân**. Đã thử thêm prompt "có participant_signal thì gán suspected_participant":
+AI chỉ gán 3/58 (1 khách thường bị gán nhầm) và 3 cụm lớn (8–15 hồ sơ) hết 12 lượt tool → **đã bỏ dòng prompt**,
+chỉ giữ trường dữ liệu. Hướng tiếp: hiển thị tín hiệu này như luật trên màn hình điều tra thay vì ép AI dùng; cụm lớn
+cần giảm số lượt (đánh giá theo nhóm tín hiệu thay vì từng hồ sơ).
+
 ## 1. Thám tử AI — ưu tiên cao nhất
 
 **Hiện trạng** (43 ca luật đã điều tra, DeepSeek `deepseek-flash`):

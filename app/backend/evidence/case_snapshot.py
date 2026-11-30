@@ -119,6 +119,29 @@ def victim_signals(apps, transfers, reports, technical):
     return result
 
 
+def participant_signals(transfers, technical, victims):
+    """Individual coordination facts; measured on the synthetic set: 34/58 fraud, 1/45 benign, 0 victims."""
+    senders = defaultdict(set)
+    for row in transfers:
+        if row.get("status", "done") == "done" and row.get("recipient_node_id"):
+            senders[row["recipient_node_id"]].add(row["app_id"])
+    result = {}
+    for profile in technical:
+        identifier = profile["app_id"]
+        hubs = sorted(node for node, apps in senders.items() if identifier in apps and len(apps) >= 3)
+        basis = (["three_plus_adverse_technical"] if len(profile["adverse_signals"]) >= 3 else []) + \
+                (["shared_recipient_three_plus_senders"] if hubs else [])
+        if victims[identifier]["possible_victim_signal"]:
+            basis = []
+        refs = [profile["record_id"]] if "three_plus_adverse_technical" in basis else []
+        if "shared_recipient_three_plus_senders" in basis:
+            refs += [row["record_id"] for row in transfers
+                     if row["app_id"] == identifier and row.get("recipient_node_id") in hubs][:10]
+        result[identifier] = {"participant_signal": bool(basis), "participant_signal_basis": basis,
+                              "participant_signal_refs": refs}
+    return result
+
+
 def protected_victim_ids(context):
     apps, transfers, reports, _, technical = evidence_inputs(context, sorted(context.readable_ids))
     return {row["app_id"] for row in victim_signals(apps, transfers, reports, technical) if row["possible_victim_signal"]}
@@ -139,8 +162,10 @@ def read_case_snapshot(context, ids, *, limit=20, offset=0):
         transfers, reports, cluster_id=context.alert["cluster_id"], limit=limit, offset=offset, coverage=coverage,
     )
     signals = {row["app_id"]: row for row in victim_signals(apps, transfers, reports, technical)}
+    participants = participant_signals(transfers, technical, signals)
     for summary in data["application_summaries"]:
         summary.update(signals[summary["app_id"]])
+        summary.update(participants[summary["app_id"]])
     counts = Counter(flag for profile in technical for flag in profile["adverse_signals"])
     devices, references = defaultdict(set), defaultdict(set)
     for app in apps:

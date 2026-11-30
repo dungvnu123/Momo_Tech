@@ -186,3 +186,18 @@ class CaseSnapshotTests(unittest.TestCase):
         case = CaseSubmission.model_validate(submission("unused", verdict="fraud_ring", members=["B"]))
         with self.assertRaisesRegex(ValueError, "Victim signals"):
             tools.validate_case(case, [])
+
+
+class ParticipantSignalTests(unittest.TestCase):
+    def test_participant_signal_needs_individual_evidence_and_spares_victims(self):
+        from app.backend.evidence.case_snapshot import participant_signals
+        tech = [{"app_id": a, "record_id": "technical_snapshot:" + a, "adverse_signals": adv}
+                for a, adv in [("A", ["vpn_or_datacenter", "new_sim", "emulator"]), ("B", []), ("C", []), ("D", []), ("E", [])]]
+        transfers = [{"app_id": a, "record_id": "transfers:" + a, "recipient_node_id": "hub", "status": "done"} for a in "BCD"]
+        transfers.append({"app_id": "E", "record_id": "transfers:E", "recipient_node_id": "solo", "status": "done"})
+        victims = {a: {"possible_victim_signal": a == "D"} for a in "ABCDE"}
+        out = participant_signals(transfers, tech, victims)
+        self.assertEqual(out["A"]["participant_signal_basis"], ["three_plus_adverse_technical"])
+        self.assertEqual(out["B"]["participant_signal_refs"], ["transfers:B"])
+        self.assertFalse(out["D"]["participant_signal"])  # protected victim
+        self.assertFalse(out["E"]["participant_signal"])
