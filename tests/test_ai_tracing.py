@@ -11,7 +11,7 @@ from app.ai.realtime.service import RealtimeService
 from app.backend.cases.runs import _execute
 from app.middleware.request_context import RequestContextMiddleware
 from app.services.deepseek_client import DeepSeekAPIError, DeepSeekToolClient
-from app.services.llm_usage import TRACE_FIELDS, async_llm_trace, llm_feature, llm_trace, record_usage
+from app.services.llm_usage import TRACE_FIELDS, async_llm_trace, capture_usage, llm_feature, llm_trace, record_usage
 from app.services.tool_llm import ToolMessage
 
 
@@ -42,6 +42,44 @@ class AITracingTests(unittest.IsolatedAsyncioTestCase):
         return {"type": "http", "method": "POST", "path": "/test", "headers": [
             (b"x-request-id", request_id.encode()), (b"authorization", b"PRIVATE_HEADER"),
         ], "query_string": b"secret=PRIVATE_QUERY", "route": SimpleNamespace(path="/test")}
+
+    async def test_metadata_sinks_are_app_local_and_never_change_model_payloads(self):
+        first, second = [], []
+
+        async def downstream(scope, receive, send):
+            self.record()
+            await asyncio.sleep(0)
+            self.record()
+
+        middleware = RequestContextMiddleware(downstream)
+        a, b = self.scope("first-app"), self.scope("second-app")
+        a["app"] = SimpleNamespace(state=SimpleNamespace(ai_usage_store=SimpleNamespace(record=first.append)))
+        b["app"] = SimpleNamespace(state=SimpleNamespace(ai_usage_store=SimpleNamespace(record=second.append)))
+        with self.assertLogs("app.llm.usage", level="INFO"):
+            await asyncio.gather(middleware(a, None, None), middleware(b, None, None))
+            self.record()
+        self.assertEqual(len(first), 2)
+        self.assertEqual(len(second), 2)
+        self.assertEqual({row["request_id"] for row in first}, {"first-app"})
+        self.assertEqual({row["request_id"] for row in second}, {"second-app"})
+
+    async def test_broken_storage_is_best_effort_and_restores_parent_capture(self):
+        captured, observed = [], []
+
+        def broken_sink(record):
+            record.clear()
+            raise OSError("PRIVATE_STORAGE_FAILURE")
+
+        with self.assertLogs("app.llm.usage", level="INFO") as logs:
+            with capture_usage(captured.append):
+                with capture_usage(broken_sink):
+                    result = self.record(observer=observed.append)
+                self.record()
+            self.record()
+        self.assertEqual(len(captured), 1)
+        self.assertEqual(observed, [result])
+        self.assertEqual(result["model"], "test-model")
+        self.assertNotIn("PRIVATE_STORAGE_FAILURE", "\n".join(logs.output))
 
     async def test_nested_trace_preserves_parent_and_utc_timestamp(self):
         before = datetime.now(timezone.utc)

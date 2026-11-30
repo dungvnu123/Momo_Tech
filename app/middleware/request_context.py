@@ -5,7 +5,7 @@ from uuid import uuid4
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-from app.services.llm_usage import llm_trace
+from app.services.llm_usage import capture_usage, llm_trace
 
 logger = logging.getLogger("app.requests")
 
@@ -30,7 +30,9 @@ class RequestContextMiddleware:
             await send(message)
 
         try:
-            with llm_trace(request_id=request_id):
+            state = getattr(scope.get("app"), "state", None)
+            store = getattr(state, "ai_usage_store", None)
+            with capture_usage(getattr(store, "record", None)), llm_trace(request_id=request_id):
                 await self.app(scope, receive, send_response)
             completed = True
         finally:

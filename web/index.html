@@ -11,6 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="styles/observability.css">
     <link rel="icon" type="image/png" href="assets/brand/thien-la-logo-cf4276e4a5.png">
     <link rel="apple-touch-icon" href="assets/brand/thien-la-logo-cf4276e4a5.png">
   </head>
@@ -666,6 +667,41 @@
             </details>
             <details id="jobs" class="card jobs">
               <summary><span><b>Công việc AI</b><small id="jobs-sub">Theo dõi các phiên xử lý nền</small></span><span class="badge neutral">HÀNG ĐỢI</span></summary>
+              <section id="ai-usage" class="ai-usage" aria-labelledby="ai-usage-title">
+                <div class="ai-usage-heading">
+                  <div><span class="badge brand">CHỈ XEM</span><h3 id="ai-usage-title">Mức sử dụng AI</h3><p>Token và các lần gọi HTTP thực tế đã được ghi nhận.</p></div>
+                  <button id="ai-usage-refresh" class="btn ghost" type="button">Làm mới số liệu</button>
+                </div>
+                <form id="ai-usage-filters" class="ai-usage-filters">
+                  <label>Thời gian<select id="ai-usage-hours"><option value="1">1 giờ gần nhất</option><option value="24" selected>24 giờ gần nhất</option><option value="168">7 ngày gần nhất</option></select></label>
+                  <label>Chức năng<select id="ai-usage-feature"><option value="">Tất cả chức năng</option></select></label>
+                  <label>Gộp theo<select id="ai-usage-group"><option value="auto">Tự động</option><option value="run_id">Phiên điều tra</option><option value="event_id">Sự kiện nền</option><option value="chat_request_id">Lượt hội thoại</option><option value="conversation_id">Cuộc hội thoại</option><option value="request_id">Yêu cầu</option><option value="alert_id">Cảnh báo</option></select></label>
+                  <label class="ai-usage-search">Tra cứu ID<input id="ai-usage-search" type="search" maxlength="128" placeholder="Nhập chính xác ID" autocomplete="off"></label>
+                  <button class="btn ghost" type="submit">Áp dụng</button>
+                </form>
+                <div id="ai-usage-state" class="ai-usage-state" role="status" aria-live="polite">Mở bảng để xem số liệu.</div>
+                <div id="ai-usage-content" hidden>
+                  <div id="ai-usage-tokens" class="ai-usage-cards"></div>
+                  <p id="ai-usage-total" class="ai-usage-total"></p>
+                  <dl id="ai-usage-http" class="ai-usage-http"></dl>
+                  <p id="ai-usage-scope" class="ai-usage-scope"></p>
+                  <div class="ai-usage-table-heading"><h4>Các phiên / yêu cầu</h4><span id="ai-usage-group-count" class="muted"></span></div>
+                  <div class="ai-usage-table-wrap" role="region" aria-label="Mức sử dụng theo phiên hoặc yêu cầu" tabindex="0">
+                    <table class="ai-usage-table"><thead><tr><th scope="col">Phiên / yêu cầu</th><th scope="col">Chức năng</th><th scope="col">Lần gọi HTTP</th><th scope="col">Input / Output</th><th scope="col">Gần nhất</th><th scope="col"><span class="sr-only">Chi tiết</span></th></tr></thead><tbody id="ai-usage-groups"></tbody></table>
+                  </div>
+                  <div class="ai-usage-pagination"><span id="ai-usage-page" class="muted"></span><div><button id="ai-usage-prev" type="button" class="btn ghost" disabled>Trang trước</button><button id="ai-usage-next" type="button" class="btn ghost" disabled>Trang sau</button></div></div>
+                </div>
+                <section id="ai-usage-detail" class="ai-usage-detail" aria-labelledby="ai-usage-detail-title" hidden>
+                  <div class="ai-usage-heading"><div><h4 id="ai-usage-detail-title">Chi tiết các lần gọi HTTP</h4><p id="ai-usage-detail-id" class="ai-usage-id"></p></div><button id="ai-usage-detail-close" type="button" class="btn ghost">Đóng chi tiết</button></div>
+                  <div id="ai-usage-detail-state" class="ai-usage-state" role="status" aria-live="polite"></div>
+                  <div id="ai-usage-detail-content" hidden>
+                    <div class="ai-usage-table-wrap" role="region" aria-label="Các lần gọi HTTP của phiên đã chọn" tabindex="0"><table class="ai-usage-table ai-usage-calls"><thead><tr><th scope="col">Thời điểm / Model</th><th scope="col">Trạng thái</th><th scope="col">Thời gian HTTP</th><th scope="col">Input / Output</th><th scope="col">Cache hit / miss</th><th scope="col">Lần thử / ID</th></tr></thead><tbody id="ai-usage-calls"></tbody></table></div>
+                    <div class="ai-usage-pagination"><span id="ai-usage-call-page" class="muted"></span><div><button id="ai-usage-call-prev" type="button" class="btn ghost" disabled>Trang trước</button><button id="ai-usage-call-next" type="button" class="btn ghost" disabled>Trang sau</button></div></div>
+                  </div>
+                </section>
+              </section>
+              <div class="ai-queue-heading"><h3>Hàng đợi xử lý</h3><span class="muted">Trạng thái hiện tại</span></div>
+              <div id="ai-queue-metrics" class="ai-queue-metrics" role="status" aria-live="polite"></div>
               <div class="jobs-bar">
                 <select id="jobs-status" aria-label="Trạng thái công việc">
                   <option value="">Mọi trạng thái</option>
@@ -761,6 +797,7 @@
     <script src="js/investigation/runner.js"></script>
     <script src="js/investigation/case.js"></script>
     <script src="js/investigation/activity.js"></script>
+    <script src="js/investigation/observability.js"></script>
     <script src="js/simulation.js"></script>
     <script src="js/replay.js"></script>
     <script src="js/ui/shell.js"></script>

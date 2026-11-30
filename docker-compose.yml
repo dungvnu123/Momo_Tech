@@ -46,8 +46,12 @@ services:
       CHAT_WEB_SEARCH_ENABLED: ${CHAT_WEB_SEARCH_ENABLED:-1}
       APP_API_KEY: ${APP_API_KEY:-}
       AI_REALTIME_ENABLED: ${AI_REALTIME_ENABLED:-1}
+      AI_USAGE_LOG_PATH: /app/observability-data/llm-usage.jsonl
+    volumes:
+      - ai_usage:/app/observability-data
     ports:
       - "127.0.0.1:${APP_PORT:-4420}:4420"
 
 volumes:
   pgdata:
+  ai_usage:

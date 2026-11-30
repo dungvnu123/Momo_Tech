@@ -44,6 +44,8 @@ def mount_backend(app, database):
         else None
     )
     app.state.realtime_service = realtime
+    if realtime is not None:
+        realtime.usage_sink = getattr(getattr(app.state, "ai_usage_store", None), "record", None)
     app.state.backend_tools = tools
     adapter = BackendAI(app.state.ai_service, app.state.tool_llm_client, tools)
     wallet = WalletContext(tools, adapter)

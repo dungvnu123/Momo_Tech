@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 
 _feature = ContextVar("llm_feature", default=None)
 _trace = ContextVar("llm_trace", default=None)
+_usage_sink = ContextVar("llm_usage_sink", default=None)
 TRACE_FIELDS = frozenset({"request_id", "run_id", "alert_id", "event_id", "conversation_id", "chat_request_id"})
 logger = logging.getLogger("app.llm.usage")
 if not any(getattr(handler, "thienla_llm_usage", False) for handler in logger.handlers):
@@ -18,6 +19,16 @@ if not any(getattr(handler, "thienla_llm_usage", False) for handler in logger.ha
     logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 logger.propagate = False
+
+
+@contextmanager
+def capture_usage(sink):
+    """Select an application-local metadata sink, independent of model payloads."""
+    token = _usage_sink.set(sink if callable(sink) else None)
+    try:
+        yield
+    finally:
+        _usage_sink.reset(token)
 
 
 @contextmanager
@@ -127,6 +138,12 @@ def record_usage(payload, response, *, status_code, attempt, duration_ms, observ
     if error_code is not None:
         record["error_code"] = error_code
     _safe_log(logging.INFO, record)
+    sink = _usage_sink.get()
+    if sink is not None:
+        try:
+            sink(dict(record))
+        except Exception:
+            _safe_log(logging.WARNING, {"event": "llm_usage_storage_failed", **(_trace.get() or {})})
     if observer is not None:
         try:
             observer(dict(record))

@@ -18,13 +18,15 @@ from app.core.logging import configure_request_logging
 from app.core.openapi import configure_service_security
 from app.middleware import configure_middleware
 from app.security import WebSecurityPolicy
+from app.observability.store import UsageStore
+from app.observability.integration import install_usage_lifespan
 
 
 def create_app(llm_client: LLMClient | None = None, *, tool_llm_client=None,
                graph_database=None, ai_cache=None,
                service_api_key: str | None = None, backend_database=None,
                web_password: str | None = None, web_secret: str | None = None,
-               pipeline_directory=None) -> FastAPI:
+               pipeline_directory=None, usage_store=None) -> FastAPI:
     load_environment()
     configure_request_logging()
     key = configured_service_key() if service_api_key is None else service_api_key
@@ -34,6 +36,8 @@ def create_app(llm_client: LLMClient | None = None, *, tool_llm_client=None,
                           redoc_url=None if policy.password else "/redoc",
                           openapi_url=None if policy.password else "/openapi.json")
     application.state.web_security = policy
+    application.state.ai_usage_store = (None if usage_store is False else usage_store
+                                       if usage_store is not None else UsageStore(os.environ.get("AI_USAGE_LOG_PATH") or None))
     configure_middleware(application, service_api_key=key, web_policy=policy)
     from app.backend.http.auth import register as register_auth
     register_auth(application)
@@ -80,6 +84,7 @@ def create_app(llm_client: LLMClient | None = None, *, tool_llm_client=None,
         return JSONResponse({"ready": bool(ok)}, status_code=200 if ok else 503)
 
     if backend_database is False:
+        install_usage_lifespan(application)
         return application
     from app import db
     if db.exists(database):   # PostgreSQL: schema của "database" kiểu cũ đã có dữ liệu (build.py)
@@ -89,6 +94,7 @@ def create_app(llm_client: LLMClient | None = None, *, tool_llm_client=None,
     elif backend_database is not None:
         raise FileNotFoundError(database)
 
+    install_usage_lifespan(application)
     return application
 
 

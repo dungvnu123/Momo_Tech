@@ -3,6 +3,49 @@
 Các bổ sung này chỉ ghi metadata và đọc thống kê. Không thêm lần gọi model, thay prompt,
 luật, kết luận AI, cơ chế retry hay schema database. Bộ đánh giá chất lượng AI giữ nguyên.
 
+## Xem trên giao diện
+
+Trong màn **Điều tra & xác minh**, mở thẻ **Công việc AI → Mức sử dụng AI**. Có thể xem:
+
+- Token đầu vào, đầu ra, tổng và cache; số lần thiếu usage được ghi rõ.
+- Số lượt gọi HTTP, retry, lỗi, thời gian p50/p95 của từng lượt HTTP.
+- Thống kê theo ca điều tra, sự kiện nền, hội thoại hoặc request; lọc theo thời gian,
+  chức năng và ID chính xác. Mở một nhóm để xem từng lượt gọi, có phân trang.
+- Hàng đợi hiện tại: chờ, đang chạy, retry, thất bại, lease hết hạn và tuổi việc chờ.
+
+Làm mới, lọc và mở chi tiết chỉ gọi API **GET**, không gọi model và không tiêu token AI.
+Nút retry công việc cũ vẫn là thao tác riêng. Giao diện chỉ đọc số liệu khi mở thẻ hoặc
+bấm làm mới, không tự gọi AI để tạo thống kê. Trong chế độ bảo vệ bằng mật khẩu,
+usage chỉ dành cho tài khoản nhân viên đang đăng nhập, kể cả vai trò chỉ xem;
+phiên chat khách hàng hoặc mật khẩu dùng chung không đủ quyền xem metadata này.
+
+Hai endpoint mới là `GET /api/ai/observability/usage` và
+`GET /api/ai/observability/calls`. Phân trang cố định cửa sổ thời gian và biên dữ liệu;
+nếu lịch sử đã bị loại khỏi bộ nhớ, tải lại từ đầu để lấy thống kê hiện tại.
+
+## Lưu lịch sử có giới hạn
+
+Ứng dụng giữ tối đa **10.000 lượt gọi gần nhất trong RAM**. Khi chạy trực tiếp,
+`AI_USAGE_LOG_PATH` để trống thì lịch sử mất sau khi khởi động lại. Muốn giữ lịch sử,
+đặt biến này thành đường dẫn JSONL mà user chạy ứng dụng có quyền ghi.
+
+Docker Compose đã đặt đường dẫn `/app/observability-data/llm-usage.jsonl` trên volume
+riêng `ai_usage`. File xoay ở **5 MiB**, giữ **3 bản cũ** ngoài file hiện tại
+(tối đa khoảng **20 MiB**). Khởi động lại sẽ nạp tối đa 10.000 bản ghi gần nhất còn
+trong các file này. Mỗi tiến trình ứng dụng phải có đường dẫn riêng; cấu hình Compose
+hiện tại chạy một tiến trình. Không cho nhiều worker cùng ghi vào một file.
+
+Writer chạy nền với queue có giới hạn, không chờ ghi đĩa trong luồng gọi AI. Nếu
+queue đầy hoặc đĩa lỗi, ứng dụng vẫn giữ bản ghi trong RAM và hiển thị tình trạng
+lưu trữ suy giảm cùng số bản ghi chưa lưu được. Tắt đột ngột có thể mất phần đang
+chờ ghi; đây là thống kê vận hành, không phải sổ đối soát hóa đơn.
+
+Màn hình chỉ tính trên dữ liệu **đã thu thập và còn lưu** trong khoảng thời gian
+đã chọn, không tự nhập log stdout cũ hay truy vấn lịch sử từ nhà cung cấp. Thiếu
+usage được đánh dấu chưa biết, không biến thành 0. Chưa có bản ghi thì hiện trạng
+thái trống; không gọi AI để tạo dữ liệu mẫu. Nội dung lưu chỉ gồm metadata cho phép,
+không có prompt, chat, ảnh, tham số tool hoặc API key.
+
 ## Liên kết log
 
 Mỗi dòng `llm_usage` có thời điểm UTC, model, chức năng, số token, cache, mã HTTP,

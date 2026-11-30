@@ -10,7 +10,7 @@ COPY web ./web
 COPY docs/flows ./docs/flows
 RUN .venv/bin/python -m app.backend.web.assets
 # Chạy bằng user không phải root; dùng thẳng virtualenv đã cài (uv chỉ dùng lúc build)
-RUN useradd -r -u 1001 thienla && chown -R thienla /app
+RUN useradd -r -u 1001 thienla && mkdir -p /app/observability-data && chown -R thienla /app
 USER thienla
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 EXPOSE 4420
