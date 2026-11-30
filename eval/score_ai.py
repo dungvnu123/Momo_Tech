@@ -9,11 +9,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval.common import latencies, load_jsonl, resource_error
 
 
+def assessment_coverage_status(row):
+    coverage = row.get("assessment_coverage")
+    if not isinstance(coverage, dict):
+        return "unknown"
+    size, assessed = coverage.get("scope_size"), coverage.get("assessed")
+    if type(size) is not int or type(assessed) is not int or size <= 0:
+        return "unknown"
+    if (assessed != size or size != len(set(row.get("app_ids", [])))
+            or coverage.get("unassessed_app_ids") or coverage.get("scope_truncated")):
+        return "partial"
+    if "unassessed_app_ids" not in coverage or "scope_truncated" not in coverage:
+        return "unknown"
+    return "full"
+
+
 def score(rows, truth):
     rows = list({row["alert_id"]: row for row in rows}.values())
     limited = [row for row in rows if row.get("resource_error") or resource_error(row.get("reason"))]
     eligible = [row for row in rows if row not in limited]
-    completed = [row for row in eligible if row.get("status") == "completed"]
+    terminal_completed = [row for row in eligible if row.get("status") == "completed"]
+    completed = [row for row in terminal_completed if assessment_coverage_status(row) == "full"]
+    partial = [row for row in terminal_completed if assessment_coverage_status(row) == "partial"]
+    coverage_unknown = [row for row in terminal_completed if assessment_coverage_status(row) == "unknown"]
     planned = max((row.get("selected_case_count", len(rows)) for row in rows), default=0)
     scope = {app for row in eligible for app in row.get("app_ids", [])}
     fraud = {app for ring in truth["fraud_rings"] for app in ring["app_ids"]} & scope
@@ -28,10 +46,11 @@ def score(rows, truth):
                 "fraud_as_victims": len(recognized & known_fraud),
                 "precision": len(hits) / len(flagged) if flagged else None}
 
-    ai_victims = {app for row in completed for app, role in (row.get("roles") or {}).items() if role == "possible_victim"}
-    ai_victims |= {app for row in completed for app in row.get("victims", [])}
-    cluster_flags = {app for row in completed if row.get("cluster_level") == "suspicious" for app in row["app_ids"]} - ai_victims
-    participants = {app for row in completed for app, role in (row.get("roles") or {}).items() if role == "suspected_participant"}
+    ai_victims = {app for row in terminal_completed for app, role in (row.get("roles") or {}).items() if role == "possible_victim"}
+    ai_victims |= {app for row in terminal_completed for app in row.get("victims", [])}
+    cluster_flags = {app for row in terminal_completed if row.get("cluster_level") == "suspicious" for app in row["app_ids"]} - ai_victims
+    participants = {app for row in terminal_completed for app, role in (row.get("roles") or {}).items() if role == "suspected_participant"}
+    participants |= {app for row in terminal_completed for app in row.get("members", [])}
     baseline = [row for row in eligible if row.get("baseline_mode") in {"mock", "rules"}]
     baseline_scope = {app for row in baseline for app in row.get("app_ids", [])}
     rule_flags = {app for row in baseline if row.get("rule_verdict") == "fraud_ring" for app in row.get("rule_members", [])}
@@ -40,6 +59,10 @@ def score(rows, truth):
         "attempted_alerts": len(rows), "resource_limited_alerts": len(limited),
         "quality_evaluable_alerts": len(eligible), "completed_alerts": len(completed),
         "completion_rate": len(completed) / len(eligible) if eligible else None,
+        "terminal_completed_alerts": len(terminal_completed),
+        "partial_assessment_alerts": len(partial), "coverage_unknown_alerts": len(coverage_unknown),
+        "completion_definition": "Completed means every scoped application was assessed with explicit, untruncated coverage; historical rows without coverage are not counted as full completion.",
+        "role_quality_definition": "Roles include all accepted terminal results, including partial results; unassessed scope remains in the recall denominator. Cluster suspicion is triage, not an individual offender finding.",
         "planned_alerts": planned, "unattempted_alerts": max(0, planned - len(rows)),
         "quality_run_complete": not limited and bool(rows) and len(rows) == planned,
         "scope": "Selected, non-resource-limited alert snapshots; synthetic labels are not production accuracy.",

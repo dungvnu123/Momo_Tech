@@ -109,7 +109,11 @@ class BackendIntegrationTests(unittest.TestCase):
     def test_transfer_uses_real_service_and_maps_context(self):
         model = ScriptedClient(turn("transfer", "transfer_verdict", {
             "decision": "warn", "confidence": 0.8, "reasons": ["New recipient"], "advice": "Check recipient"}))
-        response = self.client(model).post("/api/transfer/check", json={"transfer_id": "CK00001"})
+        client = self.client(model)
+        client.app.state.backend_tools.run(
+            "UPDATE transfers SET recipient_in_contacts='True',contact_saved_minutes_ago='10000',prior_transfers_to_recipient='2' WHERE transfer_id='CK00001'"
+        )
+        response = client.post("/api/transfer/check", json={"transfer_id": "CK00001"})
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(response.json()["message_for_customer"], "Check recipient")
         self.assertEqual(response.json()["mode"], "deepseek")

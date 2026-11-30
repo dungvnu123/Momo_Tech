@@ -10,6 +10,7 @@ from pathlib import Path
 
 
 RESOURCE_CODES = {401: "authentication", 402: "insufficient_balance", 403: "authorization", 429: "rate_limit"}
+UNAVAILABLE_CODES = {code: "provider_unavailable" for code in (500, 502, 503, 504)}
 
 
 class EvaluationStopped(RuntimeError):
@@ -38,10 +39,11 @@ def resource_error(reason=None, error=None):
     code = getattr(error, "code", None)
     if code is None:
         code = getattr(getattr(error, "response", None), "status_code", None)
-    if code in RESOURCE_CODES:
-        return RESOURCE_CODES[code]
+    resource_codes = RESOURCE_CODES | UNAVAILABLE_CODES
+    if code in resource_codes:
+        return resource_codes[code]
     reason = str(reason or "")
-    for code, name in RESOURCE_CODES.items():
+    for code, name in resource_codes.items():
         if f"provider_error_{code}" in reason:
             return name
     return None

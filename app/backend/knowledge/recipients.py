@@ -22,10 +22,11 @@ def indicator_states(store, kind, bank, number):
     return found.get(exact, "unverified"), found.get(loose, "unverified")
 
 
-def recipient_reports(store, kind, bank, number, as_of):
+def recipient_reports(store, kind, bank, number, as_of, *, current_status=True):
+    """Count scoped reports; historical checks can exclude present-day review state."""
     key = account(kind, bank, number)
     from .indicators import INACTIVE
-    exact_state, loose_state = indicator_states(store, kind, bank, number)
+    exact_state, loose_state = indicator_states(store, kind, bank, number) if current_status else ("unverified", "unverified")
     exact = store.q(
         "SELECT COUNT(*) AS n FROM reports WHERE reported_at<=? AND analysis::jsonb->>'verdict' IN ('scam','suspicious') AND "
         "COALESCE(analysis::jsonb->'canonical_indicators','[]'::jsonb) @> ?::jsonb",

@@ -3,6 +3,8 @@ from pydantic import BaseModel, Field
 from app.core.http import run_ai
 from .. import mock_ai as ai
 from ..store import mask
+from ..knowledge.recipients import recipient_reports
+from ..wallet.decisions import merge_transfer_decisions, transfer_rule
 from .common import times_reported
 
 
@@ -15,12 +17,19 @@ def register(app, tools, adapter, META):
         a = tools.q("SELECT * FROM apps WHERE phone=?", t["from_wallet"])[0]
         from datetime import datetime
         m = (datetime.fromisoformat(t["created_at"]) - datetime.fromisoformat(a["disbursed_at"])).total_seconds() / 60
+        try:
+            exact_reports, unscoped_reports = recipient_reports(
+                tools, t["to_type"] or "", t["to_bank"] or "", t["to_id"], t["created_at"], current_status=False,
+            )
+        except ValueError:
+            exact_reports, unscoped_reports = 0, times_reported(tools, [t["to_id"]], t["created_at"], suspicious_only=True)
         return a, {"amount": int(t["amount"]), "loan_amount": int(a["amount"]), "minutes_after_disbursal": round(m),
                    "to_name_matches_borrower": t["to_name"] == ai.plain(a["full_name"]).upper(),
                    "recipient_in_contacts": t["recipient_in_contacts"] == "True",
                    "contact_saved_minutes_ago": int(t["contact_saved_minutes_ago"]) if t["contact_saved_minutes_ago"] else None,
                    "prior_transfers_to_recipient": int(t["prior_transfers_to_recipient"]), "simo_flag": t["simo_flag"] == "True",
-                   "to_wallet_age_days": t["to_wallet_age_days"], "note": t["note"], "times_reported": times_reported(tools, [t["to_id"]], t["created_at"])}
+                   "to_wallet_age_days": t["to_wallet_age_days"], "note": t["note"],
+                   "times_reported": exact_reports, "unscoped_report_count": unscoped_reports}
 
 
     @app.get("/api/transfer/samples")
@@ -53,4 +62,6 @@ def register(app, tools, adapter, META):
         if not rows:
             raise HTTPException(404, "Không thấy giao dịch")
         _, ctx = transfer_ctx(rows[0])
-        return {"context": ctx, **(await run_ai(adapter.check_transfer(ctx)))}
+        analysis = await run_ai(adapter.check_transfer(ctx))
+        combined = merge_transfer_decisions(transfer_rule(ctx), analysis)
+        return {"context": ctx, **analysis, **combined, "advice": combined["message_for_customer"]}

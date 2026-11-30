@@ -91,6 +91,46 @@ class EvaluationBudgetTests(unittest.TestCase):
         self.assertEqual(result["victim_total"], 0)
         self.assertEqual(result["response_coverage"], 0)
 
+    def test_completion_requires_full_assessment_not_only_terminal_status(self):
+        truth = {"fraud_rings": [], "victims": [{"app_ids": ["V"]}]}
+        base = {"app_ids": ["V", "N"], "status": "completed", "seconds": 1,
+                "roles": {"V": "possible_victim", "N": "undetermined"}}
+        coverage = {"scope_size": 2, "assessed": 2, "unassessed_app_ids": [], "scope_truncated": False}
+        rows = [
+            {**base, "alert_id": "full", "assessment_coverage": coverage},
+            {**base, "alert_id": "partial", "assessment_coverage": {**coverage, "assessed": 1, "unassessed_app_ids": ["N"]}},
+            {**base, "alert_id": "truncated", "assessment_coverage": {**coverage, "scope_truncated": True}},
+            {**base, "alert_id": "historical_unknown"},
+            {**base, "alert_id": "missing_fields", "assessment_coverage": {"scope_size": 2, "assessed": 2}},
+        ]
+        result = score(rows, truth)
+        self.assertEqual(result["terminal_completed_alerts"], 5)
+        self.assertEqual(result["completed_alerts"], 1)
+        self.assertEqual(result["partial_assessment_alerts"], 2)
+        self.assertEqual(result["coverage_unknown_alerts"], 2)
+        self.assertEqual(result["completion_rate"], .2)
+        self.assertEqual(result["ai_individual_roles"]["victims_recognized"], 1)
+
+    def test_exhausted_provider_unavailability_is_not_a_model_accuracy_failure(self):
+        truth = {"fraud_rings": [{"app_ids": ["F"]}], "victims": []}
+        for code in (500, 502, 503, 504):
+            with self.subTest(code=code):
+                result = score([{"alert_id": "unavailable", "app_ids": ["F"], "status": "failed",
+                                 "reason": "provider_error_" + str(code), "seconds": 1}], truth)
+                self.assertEqual(result["resource_limited_alerts"], 1)
+                self.assertEqual(result["quality_evaluable_alerts"], 0)
+                self.assertEqual(result["ai_individual_roles"]["fraud_in_scope"], 0)
+                self.assertEqual(result["model_failure_reasons"], {})
+
+    def test_partial_coverage_cannot_hide_an_accusation_in_legacy_members(self):
+        truth = {"fraud_rings": [], "victims": [{"app_ids": ["V"]}]}
+        row = {"alert_id": "partial", "app_ids": ["V", "N"], "status": "completed", "seconds": 1,
+               "members": ["V"], "roles": {}, "assessment_coverage": {
+                   "scope_size": 2, "assessed": 1, "unassessed_app_ids": ["N"], "scope_truncated": False}}
+        result = score([row], truth)
+        self.assertEqual(result["completed_alerts"], 0)
+        self.assertEqual(result["ai_individual_roles"]["victims_as_offenders"], 1)
+
     def test_latency_excludes_resource_failures_and_novel_cases_are_labelled_synthetic(self):
         result = latencies([{"status": "completed", "seconds": 1}, {"status": "completed", "seconds": 3},
                             {"status": "resource_limited", "seconds": .01}])

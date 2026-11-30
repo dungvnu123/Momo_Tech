@@ -4,6 +4,35 @@ Phần luật + đồ thị đã chạm trần trên dữ liệu mô phỏng: 58
 77/86 hồ sơ (960 triệu đồng) trước giải ngân. Chỗ còn yếu là **Thám tử AI**; Lá chắn AI đã tốt hơn luật nhưng chưa đo đủ.
 Mọi số dưới đây đo bằng script trong [eval/](../eval/) — chạy lại được, key chỉ truyền qua biến môi trường.
 
+## Trạng thái độ chính xác — chưa nghiệm thu đủ mục tiêu
+
+Phần tối ưu input và các lớp kiểm chứng đã triển khai; **chưa được coi là hoàn thành tối ưu độ chính xác** chỉ vì
+kiểm thử phần mềm đạt hoặc một ca model chạy đúng. Các mục tiêu **0 nạn nhân bị gán kẻ gian** và **hoàn thành ≥ 40/43 ca**
+vẫn cần đo lại bằng model trên đúng phạm vi, cutoff và tập dữ liệu đối chiếu.
+
+| Yêu cầu | Đã triển khai | Phần chưa xác nhận |
+|---|---|---|
+| Tránh hết lượt trước khi nộp | Snapshot gộp, dùng lại bằng chứng, dành lượt nộp và sửa kết luận | Tỷ lệ hoàn thành toàn bộ tập ca |
+| Không gán nạn nhân là kẻ gian | Bảo vệ người tự báo bị lừa và người chuyển ≥80% khoản vay tới **cùng** nơi nhận SIMO với kỹ thuật bình thường | Số nạn nhân bị gán nhầm và số nạn nhân nhận ra trên toàn bộ tập nhãn |
+| Đúng vai trò và nguồn | Đánh giá riêng từng hồ sơ; kiểm tra nguồn và record ID; AI inconclusive không ghi đè kết luận rule | Độ chính xác/độ bao phủ của model trên những ca chưa dùng để chỉnh prompt |
+| AI chuyển tiền không hạ mức rule | Dùng chung phép kết hợp cho API kiểm tra và luồng ví; phân biệt tin báo đúng ngân hàng với tin chỉ trùng số | So rule/AI/kết hợp trên cùng tập giao dịch bằng DeepSeek |
+| Lá chắn sửa lỗi định dạng | Một lượt sửa và kiểm chứng lại; tách lỗi tài nguyên; evaluator tính p50/p95 | Corpus ≥100 tin thật có nguồn được xác minh và số đo độ trễ trên nhiều mẫu |
+
+Rà soát bổ sung đã sửa ba điểm ảnh hưởng trực tiếp đến kết quả: tên nơi nhận trùng/chưa rõ không được vô hiệu hóa
+tín hiệu bảo vệ nạn nhân; API chuyển tiền phải giữ mức rủi ro tối thiểu của rule; và ca `status=completed` nhưng còn
+hồ sơ chưa đánh giá không được tính là hoàn thành đầy đủ. `score_ai.py` báo riêng `terminal_completed_alerts`,
+`partial_assessment_alerts`, `coverage_unknown_alerts`; `completed_alerts` chỉ gồm ca có độ phủ đầy đủ được ghi rõ.
+Ca đánh giá một phần vẫn được tính các gán nhầm đã có, tránh che mất lỗi khi thống kê độ chính xác.
+Lỗi provider 500/502/503/504 còn lại sau các lần thử được tách là `provider_unavailable`, không tính như lỗi nhận diện
+của model. Số lần HTTP và usage của các lần thử vẫn được ghi vào ngân sách; không coi usage thiếu là bằng 0.
+Kiểm tra giao dịch lịch sử chỉ dùng SIMO/tin báo trong nguồn tại cutoff; chưa có lịch sử hiệu lực của `ring_accounts`
+nên không gắn trạng thái đường dây hiện tại vào giao dịch quá khứ. Ngưỡng đường dây của luồng ví hiện tại vẫn được giữ.
+Thông báo rule nêu rủi ro và đề nghị xác minh, không khẳng định tiền đã bị giữ khi hệ thống chưa thực hiện thao tác đó.
+
+Một thử nghiệm Gemini tạm trên hai hồ sơ mô phỏng đã nộp kết luận đúng nguồn và nhận ra người có dấu hiệu bị hại.
+Đó là kiểm tra chức năng nhỏ của bản trước lượt sửa bổ sung này, không thay thế nghiệm thu DeepSeek trên 43 ca.
+Bộ 24 tin viết sẵn vẫn được ghi là mô phỏng; chưa có corpus ≥100 tin thật đã xác minh để công bố độ chính xác thực tế.
+
 ## Trạng thái triển khai tối ưu input
 
 Đã triển khai các thay đổi sau; những số đo chất lượng ở các mục 1–3 vẫn là kết quả lịch sử, chưa được thay bằng
@@ -33,8 +62,10 @@ Mọi số dưới đây đo bằng script trong [eval/](../eval/) — chạy l�
   không được đổi thành phản hồi AI hợp lệ. Bộ đánh giá có preflight, ngân sách request/token, resume theo nguồn và
   policy, cùng phân loại lỗi tài nguyên như mô tả bên dưới.
 
-**Kiểm chứng hiện có:** toàn bộ suite offline đạt **343/343 test**, không lỗi và không bỏ qua; các kiểm thử tích hợp
-chạy trên PostgreSQL test riêng. Đối chiếu thêm log cũ: dữ liệu của cả 9 kết quả đọc được khôi phục nguyên vẹn từ
+**Kiểm chứng hiện có:** đợt chạy toàn bộ suite offline đạt **355/355 test**, không lỗi và không bỏ qua; sau đó bổ sung
+trường hợp tin hợp lệ không làm tăng rủi ro và chạy **17/17 test chuyển tiền/tích hợp** đạt. Đây là các phép kiểm thử
+phần mềm có chồng lặp, không phải số ca chất lượng LLM. Các kiểm thử tích hợp chạy trên PostgreSQL test riêng.
+Đối chiếu thêm log cũ: dữ liệu của cả 9 kết quả đọc được khôi phục nguyên vẹn từ
 danh mục ngữ cảnh sau khi gom trùng, không lược bản ghi trong mẫu này.
 Lượt này chưa gọi DeepSeek trả phí để đo lại chất lượng. Chưa xác nhận đạt mục tiêu hoàn thành ≥ 40/43 ca và 0 nạn
 nhân bị gán kẻ gian; cũng chưa công bố phần trăm tiết kiệm token. So sánh ký tự/byte offline là số đo payload, không
@@ -72,7 +103,9 @@ là fingerprint phạm vi đọc có giới hạn, không phải hash toàn bộ
 sau một lượt đo mặc định. `build.py` là thao tác reset dữ liệu, không phải bước preflight.
 
 `score_ai.py` báo số ca đã lấy mẫu, số ca chưa chạy, số lỗi tài nguyên và mẫu số thực sự được chấm; lỗi hết tiền không
-biến thành một ca AI bỏ sót kẻ gian. p50/p95 chỉ tính các ca phản hồi thành công và luôn kèm số mẫu.
+biến thành một ca AI bỏ sót kẻ gian. Ca dừng hợp lệ nhưng thiếu đánh giá hồ sơ được báo riêng, không cộng vào
+`completed_alerts`; log cũ thiếu metadata độ phủ là `coverage_unknown_alerts`. p50/p95 chỉ tính các ca phản hồi
+thành công và luôn kèm số mẫu.
 
 Đo Lá chắn với corpus bổ sung: `eval_shield_novel.py --cases corpus.jsonl ...`. Mỗi dòng gồm `case_id`, `text`,
 `label` (`scam`, `scam_injection`, `legit`, `victim`), `account` tùy chọn và `source_reference` tùy chọn. Corpus do người

@@ -90,7 +90,6 @@ def victim_signals(apps, transfers, reports, technical):
         rapid_simo = [row for row in transfers if row["app_id"] == identifier
                       and row.get("status", "done") == "done"
                       and row.get("simo_flag") is True
-                      and row.get("recipient_name_matches_applicant") is False
                       and row.get("minutes_after_disbursal") is not None
                       and 0 <= row["minutes_after_disbursal"] <= 120]
         by_recipient = defaultdict(list)

@@ -23,9 +23,7 @@ async def ai_report(wallet, text: str, verified: bool) -> dict:
         return {**ai.analyze_report(text), "mode": "luật (AI lỗi)"}
 
 
-async def ai_transfer(wallet, ctx: dict) -> dict:
-    """Model quyết định chính; luật chỉ được NÂNG mức (allow < warn < hold), không bao giờ hạ — vì đầu vào của AI
-    chưa có nội dung chuyển khoản/số dư (giả thu nợ, phần lớn số dư). Chưa cấu hình/AI lỗi → luật giả lập."""
+def transfer_rule(ctx: dict) -> dict:
     rule = ai.check_transfer(ctx)
     if ctx.get("unverified_case_count") and rule["decision"] == "allow":
         rule = {
@@ -44,6 +42,27 @@ async def ai_transfer(wallet, ctx: dict) -> dict:
             ],
             "message_for_customer": "Cần xác minh người nhận; chưa đủ thông tin để kết luận tin báo nói về tài khoản này.",
         }
+    return rule
+
+
+def merge_transfer_decisions(rule: dict, model: dict) -> dict:
+    rank = {"allow": 0, "warn": 1, "hold": 2}
+    stricter = rank[rule["decision"]] > rank[model["decision"]]
+    reasons = list(model["reasons"]) + [reason for reason in rule["reasons"] if reason not in model["reasons"]]
+    mode = model.get("mode", "deepseek")
+    if stricter and mode == "deepseek":
+        mode = "deepseek + luật nâng mức"
+    return {
+        "decision": rule["decision"] if stricter else model["decision"],
+        "reasons": reasons[:6],
+        "message_for_customer": rule["message_for_customer"] if stricter else model["message_for_customer"],
+        "mode": mode,
+    }
+
+
+async def ai_transfer(wallet, ctx: dict) -> dict:
+    """Keep the rule risk floor when adding model analysis."""
+    rule = transfer_rule(ctx)
     if (
         rule["decision"] == "allow"
         and (not ctx.get("ring_case"))
@@ -61,14 +80,4 @@ async def ai_transfer(wallet, ctx: dict) -> dict:
         g = await wallet.adapter.check_transfer(ctx)
     except Exception:
         return {**rule, "mode": "luật (AI lỗi)"}
-    rank = {"allow": 0, "warn": 1, "hold": 2}
-    stricter = rank[rule["decision"]] > rank[g["decision"]]
-    reasons = list(g["reasons"]) + [r for r in rule["reasons"] if r not in g["reasons"]]
-    return {
-        "decision": rule["decision"] if stricter else g["decision"],
-        "reasons": reasons[:6],
-        "message_for_customer": rule["message_for_customer"]
-        if stricter
-        else g["message_for_customer"],
-        "mode": "deepseek + luật nâng mức" if stricter else "deepseek",
-    }
+    return merge_transfer_decisions(rule, g)

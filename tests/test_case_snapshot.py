@@ -90,6 +90,46 @@ class CaseSnapshotTests(unittest.TestCase):
         self.assertEqual(held["application_summaries"][0]["rapid_simo_amount"], 0)
         self.assertFalse(held["application_summaries"][0]["possible_victim_signal"])
 
+    def test_same_or_unknown_recipient_name_does_not_cancel_simo_victim_support(self):
+        self.clear_self_report()
+        self.store.run("UPDATE transfers SET simo_flag='True',amount='800000' WHERE transfer_id='CK00001'")
+        for name, expected_match in (("PRIVATE NAME", True), ("", None)):
+            with self.subTest(recipient_name_match=expected_match):
+                self.store.run("UPDATE transfers SET to_name=? WHERE transfer_id='CK00001'", name)
+                tools = self.tools()
+                data = tools.call("read_case_snapshot", {})["data"]
+                self.assertIs(data["transfers"][0]["recipient_name_matches_applicant"], expected_match)
+                row = data["application_summaries"][0]
+                self.assertEqual(row["victim_signal_basis"], ["rapid_simo_normal_tech"])
+                self.assertEqual(row["rapid_simo_amount"], 800000)
+                self.assertEqual(row["victim_signal_source_refs"], ["transfers:CK00001"])
+                self.assertEqual(data["protected_victim_app_ids"], ["A"])
+                case = CaseSubmission.model_validate(submission("unused", verdict="fraud_ring", members=["A"]))
+                with self.assertRaisesRegex(ValueError, "Victim signals"):
+                    tools.validate_case(case, [])
+
+    def test_same_account_number_in_different_banks_is_not_one_simo_recipient(self):
+        self.clear_self_report()
+        self.store.run("UPDATE transfers SET simo_flag='True',amount='450000'")
+        self.store.run("UPDATE transfers SET created_at='2026-11-01T08:21:00',to_bank='VCB' WHERE transfer_id='CK00002'")
+        data = self.tools().call("read_case_snapshot", {})["data"]
+        self.assertEqual(len({row["recipient_node_id"] for row in data["transfers"]}), 2)
+        row = data["application_summaries"][0]
+        self.assertEqual(row["rapid_simo_amount"], 450000)
+        self.assertEqual(len(row["victim_signal_source_refs"]), 1)
+        self.assertFalse(row["possible_victim_signal"])
+        self.assertEqual(data["protected_victim_app_ids"], [])
+
+    def test_hook_observed_before_cutoff_blocks_normal_tech_victim_signal(self):
+        self.clear_self_report()
+        self.store.run("UPDATE transfers SET simo_flag='True',amount='800000' WHERE transfer_id='CK00001'")
+        self.store.run("UPDATE ekyc_sessions SET is_rooted_or_hooked='True' WHERE app_id='A'")
+        data = self.tools().call("read_case_snapshot", {})["data"]
+        self.assertIn("suspicious_ekyc", data["technical_profiles"][0]["adverse_signals"])
+        self.assertFalse(data["application_summaries"][0]["normal_technical_profile"])
+        self.assertFalse(data["application_summaries"][0]["possible_victim_signal"])
+        self.assertEqual(data["protected_victim_app_ids"], [])
+
     def test_split_flows_to_different_warned_accounts_do_not_become_one_victim_pattern(self):
         self.clear_self_report()
         self.store.run("UPDATE transfers SET simo_flag='True',amount='450000'")
