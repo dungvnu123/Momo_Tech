@@ -51,9 +51,6 @@ def current_user(request, store, *, reviewer=False):
 
 
 def actor(request, store, min_role="viewer"):
-    """Người đang thao tác, cho mọi lệnh GHI ngoài xác minh (xác minh luôn cần tài khoản người duyệt thật):
-    tài khoản nhân viên nếu đã đăng nhập; không thì phiên mật khẩu chung đội rủi ro = "doi-rui-ro" (điều tra viên —
-    chạy AI, xử lý việc, nhưng KHÔNG duyệt); chạy local không đặt mật khẩu = quản trị local. Thiếu quyền → 403."""
     try:
         user = current_user(request, store)
     except HTTPException as error:

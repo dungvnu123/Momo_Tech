@@ -1,5 +1,3 @@
-"""Tool trên PostgreSQL (schema public) — agent Thám tử (giả lập hay LLM) đều gọi qua đây.
-Mọi CCCD/SĐT trả ra đều đã che bớt (mask)."""
 import json
 import threading
 from contextlib import contextmanager
@@ -23,12 +21,10 @@ class Tools:
         self.lock = threading.RLock()
 
     def q(self, sql, *p):
-        """Trả list[dict] (dict thật — FastAPI trả JSON đúng dạng object)."""
         with self.lock:
             return [dict(r) for r in self.db.execute(sql, p).fetchall()]
 
     def run(self, sql, *p):
-        """Ghi (chỉ dùng cho phần app khách + cảnh báo trực tiếp; tool của agent vẫn chỉ đọc)."""
         with self.lock:
             return self.db.execute(sql, p)
 
@@ -41,7 +37,6 @@ class Tools:
         return self.q("SELECT * FROM apps WHERE app_id = ANY(?)", list(ids)) if ids else []
 
     def alert(self, alert_id):
-        """Ảnh chụp cụm tại lúc cảnh báo — đầu vào cho investigate()."""
         rows = self.q("SELECT * FROM alerts WHERE alert_id=?", alert_id)
         if not rows:
             return None
@@ -88,7 +83,6 @@ class Tools:
                 "transfers": [{**t, "from_wallet": mask(t["from_wallet"]), "to_id": mask(t["to_id"])} for t in ts]}
 
     def timeline(self, app_id, as_of=None):
-        """Dòng thời gian 1 hồ sơ (chỉ tới as_of) + số ngày quá hạn TẠI as_of, tính từ lịch trả và các lần trả."""
         rows = self.apps([app_id])
         if not rows:
             return None

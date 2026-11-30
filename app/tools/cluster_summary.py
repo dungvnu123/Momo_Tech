@@ -1,5 +1,3 @@
-"""Deterministic cluster-wide money statistics with bounded source records."""
-
 from pathlib import Path
 
 from app.utils import load_prompt_catalog

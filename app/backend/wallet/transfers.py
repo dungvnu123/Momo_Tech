@@ -14,7 +14,6 @@ from app.graph.normalize import account as recipient_identity
 
 
 def execute_transfer(wallet, acc: dict, body: TransferIn, source: str = "app") -> dict:
-    """Thực hiện giao dịch mô phỏng bằng luật, không gọi LLM."""
     t0 = time.perf_counter()
     ctx = build_ctx(wallet, acc, body)
     chk = {
@@ -26,7 +25,6 @@ def execute_transfer(wallet, acc: dict, body: TransferIn, source: str = "app") -
 
 
 def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
-    """Ngữ cảnh THẬT tại lúc chuyển. acc cần: phone, app_id, display_name, balance (None = không theo dõi số dư)."""
     to_id = ai.norm_number(body.to_id)
     if not to_id.isdigit():
         raise HTTPException(422, "Số tài khoản/ví chỉ gồm chữ số")
@@ -104,8 +102,6 @@ def build_ctx(wallet, acc: dict, body: TransferIn) -> dict:
 def commit_transfer(
     wallet, acc: dict, body: TransferIn, ctx: dict, chk: dict, source: str = "app", key: str | None = None
 ) -> dict:
-    """Thiên La là TRỢ LÝ: không tự chặn tiền. warn/hold = khuyến nghị — khách thấy cảnh báo và TỰ quyết (xác nhận
-    hoặc huỷ). Rủi ro cao ("hold") mà khách vẫn chuyển → giao dịch được ĐÁNH DẤU + đội rủi ro nhận cảnh báo."""
     if body.coached:
         chk = {
             **chk,

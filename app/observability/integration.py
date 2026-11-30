@@ -1,4 +1,3 @@
-"""Application-local lifecycle for optional usage metadata persistence."""
 import asyncio
 import logging
 from contextlib import asynccontextmanager

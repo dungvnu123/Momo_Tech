@@ -8,7 +8,6 @@ SEV_W = {"khan": 3, "cao": 2, "tb": 1}
 
 
 def at_stake(apps, ts):
-    """Tiền còn chặn kịp: tổng khoản vay của hồ sơ CHƯA giải ngân tại ts (chưa duyệt, hoặc đã duyệt mà chưa giải ngân)."""
     return sum(int(a.get("amount") or 0) for a in apps
                if (not a.get("decided_at") or a["decided_at"] > ts)
                or (a.get("decision") == "APPROVED" and (a.get("disbursed_at") or "9") > ts))
@@ -98,10 +97,6 @@ class Engine:
         return self.evaluate(root, ts, "apply")
 
     def _home_ip_burst(self, a):
-        """Kiểu đường dây KHÔNG có trong bộ sinh dữ liệu (thử OOD): ≥ 4 máy khác nhau, ≥ 3 họ khác nhau nộp từ CÙNG 1 IP nhà
-        riêng trong 1 giờ (tổ chức gom người đi vay tại một điểm). Chỉ là 1 tín hiệu yếu — cần thêm tín hiệu khác mới thành
-        cảnh báo, vì gia đình/nhà trọ thật cũng chung IP. IP di động bỏ qua (CGNAT: hàng nghìn thuê bao chung IP).
-        ponytail: ngưỡng 4 máy/3 họ/1 giờ chưa hiệu chỉnh được — dữ liệu mô phỏng không có IP nhà riêng dùng chung."""
         if a["ip_type"] != "residential":
             return None
         t = datetime.fromisoformat(a["applied_at"])
@@ -117,11 +112,6 @@ class Engine:
         return root
 
     def _early_cluster_signals(self, a):
-        """Tín hiệu cụm từ HỒ SƠ THỨ 2 thay vì chờ đủ 5 (ngưỡng 5 để tránh gia đình/ký túc xá):
-        • người lạ (khác họ) dùng chung CẢ SĐT tham chiếu LẪN thiết bị — gia đình chung tham chiếu nhưng cùng họ/không chung máy;
-        • cùng thiết bị, ví mới mở ≤ 14 ngày, CCCD KHÁC nhưng trùng ngày sinh VÀ tên gần giống (viết lệch) — 1 người dựng nhiều
-          danh tính. "hoặc" thì bắt nhầm anh chị em tên gần giống dùng chung máy (đo trên bộ chấm chéo).
-        Đo trên 200k hồ sơ mô phỏng: chỉ trúng hồ sơ gian lận (B 13/15, C 7/7). ponytail: ngưỡng cố định, hiệu chỉnh với dữ liệu thật."""
         x, surname = a["app_id"], ai.plain(a["full_name"]).split()[0].lower() if a["full_name"].strip() else ""
         for ref in {a["ref1_phone"], a["ref2_phone"]}:
             group = self.ref_device[(ref, a["device_id"])]
@@ -140,10 +130,6 @@ class Engine:
             seen.append((x, a["cccd"], a["dob"], name))
 
     def _single_app_risk(self, a, ts):
-        """Cảnh báo NGAY hồ sơ đầu tiên của trại SIM/VPN — không chờ hồ sơ thứ 2 để thành "cụm" (đường dây D nộp 1 hồ sơ/ngày
-        → cảnh báo cụm muộn 1 ngày). ≥ 4/5 tín hiệu kỹ thuật mạnh cùng lúc; đo trên 200k hồ sơ mô phỏng: chỉ trúng hồ sơ gian lận.
-        Chỉ ĐỀ NGHỊ tạm dừng giải ngân + xác minh, không kết luận. Dùng dữ liệu lúc nộp (không dùng trạng thái sau đó).
-        ponytail: ngưỡng cố định 4/5, hiệu chỉnh lại khi có dữ liệu thật (người dùng VPN ban đêm + SIM mới vẫn có thể là khách thật)."""
         tech = [label for label, on in (
             ("IP VPN/datacenter", a["ip_type"] in ("vpn", "datacenter")), ("máy giả lập", a["is_emulator"] == "True"),
             ("SIM < 7 ngày", int(a["sim_age_days"]) < 7), ("nộp lúc 0–5h", int(a["applied_at"][11:13]) < 6),
@@ -243,8 +229,6 @@ class Engine:
         return None
 
     def due_check(self, app_id, ts):
-        """Hậu kiểm: đến hạn kỳ 1 + 10 ngày mà chưa trả → tín hiệu 'fpd'. Đứng riêng chỉ là rủi ro tín dụng (không cảnh báo);
-        nằm trong cụm có quan hệ thì làm cụm nặng thêm."""
         if 1 in self.paid[app_id] or app_id not in self.apps:
             return None
         self.sig[app_id].add("fpd")

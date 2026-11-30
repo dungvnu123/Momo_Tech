@@ -1,4 +1,3 @@
-"""Source-backed application links, without exposing device or reference values."""
 from pathlib import Path
 from app.utils import load_prompt_catalog
 
@@ -12,7 +11,6 @@ _TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/relations.json')
 
 
 def attach_coordination(technical, apps):
-    """Attach bounded peer observations within this snapshot, not role predictions."""
     devices, references = defaultdict(set), defaultdict(set)
     by_id = {app["app_id"]: app for app in apps}
     for identifier, app in by_id.items():

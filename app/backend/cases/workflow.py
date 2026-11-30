@@ -1,10 +1,3 @@
-"""Người xử lý vụ việc: trạng thái nghiệp vụ (độc lập với verdict AI) + phân công, audit theo người.
-
-- Trạng thái + người phụ trách có `version`: cập nhật phải gửi version đang thấy → lệch thì 409, không âm thầm ghi đè nhau.
-- Xác minh kết quả Agent (review bất biến theo phiên bản) ở cases/reviews.py.
-- Đóng vụ việc KHÔNG có nghĩa đã giải tỏa/chuyển tiền — không có hành động tài chính nào ở đây.
-"""
-
 import json
 
 from fastapi import HTTPException

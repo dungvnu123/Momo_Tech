@@ -1,5 +1,3 @@
-"""Transactional wallet writes and their outbox notifications."""
-
 import hashlib
 import json
 from uuid import uuid4
@@ -14,9 +12,6 @@ def request_hash(payload) -> str:
 
 
 def replay(store, acc, operation, key, payload):
-    """Kết quả đã lưu của (tài khoản, thao tác, key); None nếu chưa có. Cùng key mà khác nội dung → 409.
-    Gọi trong transaction ghi nghiệp vụ: INSERT giữ chỗ key — request đồng thời cùng key phải chờ transaction
-    đầu commit rồi đọc lại kết quả, không ghi lần hai."""
     if not key:
         return None
     digest = request_hash(payload)
@@ -47,7 +42,6 @@ INTENT_TTL_MINUTES = 15
 
 
 def intent_hash(body, to_id):
-    """Nội dung cốt lõi đã được chấm: đổi bất kỳ trường nào (kể cả người nhận/ngân hàng/số tiền/nội dung) phải chấm lại."""
     return request_hash({"to_type": body.to_type, "to_bank": body.to_bank.strip().upper(), "to_id": to_id,
                          "to_name": body.to_name, "amount": body.amount, "note": body.note})
 
@@ -61,7 +55,6 @@ def create_intent(store, acc, body, to_id):
 
 
 def check_intent(store, acc, body, to_id):
-    """Bước xác nhận: intent phải của đúng tài khoản, còn hạn, chưa thực thi và CÙNG nội dung đã chấm."""
     row = store.q("SELECT request_hash, status, expires_at > now() AS live FROM transfer_intents WHERE intent_id=? AND phone=?",
                   body.intent_id, acc["phone"]) if body.intent_id else []
     if not row:
@@ -75,7 +68,6 @@ def check_intent(store, acc, body, to_id):
 
 
 def loan(store, acc, amount, ts, key=None):
-    """Trả (loan_id, replayed)."""
     with store.transaction():
         old = replay(store, acc, "loan", key, {"amount": amount})
         if old:

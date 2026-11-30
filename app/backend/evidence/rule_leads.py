@@ -1,4 +1,3 @@
-"""Bounded investigation leads from observed rules, never borrower verdicts."""
 from pathlib import Path
 from app.utils import load_prompt_catalog
 

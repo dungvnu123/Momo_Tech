@@ -1,5 +1,3 @@
-"""Attach backend web features after the AI routes."""
-
 import json
 import os
 from contextlib import asynccontextmanager

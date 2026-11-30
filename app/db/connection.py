@@ -36,7 +36,6 @@ class Conn:
         return None
 
     def executescript(self, script: str):
-        """Giống sqlite3: chạy nhiều câu rồi COMMIT ngay (tạo bảng có hiệu lực tức thì cho mọi kết nối khác)."""
         if script.strip():
             self.raw.execute(script)
             self.commit()

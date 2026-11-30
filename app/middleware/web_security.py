@@ -6,7 +6,6 @@ from app.security import CSP, PROTECTED, rate_limited
 
 
 class WebSecurityMiddleware:
-    """Web sessions, limits and response headers without buffering SSE."""
     def __init__(self, app, *, policy):
         self.app, self.policy = app, policy
 

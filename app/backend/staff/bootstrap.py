@@ -1,5 +1,3 @@
-"""Create an explicitly enabled test reviewer from environment configuration."""
-
 import os
 
 from app.security import check_pin

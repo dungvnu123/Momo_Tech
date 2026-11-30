@@ -5,7 +5,6 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def load_env(path=ROOT / ".env"):
-    """Nạp .env nhưng KHÔNG ghi đè biến môi trường đã đặt."""
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             if line.strip() and (not line.lstrip().startswith("#")) and ("=" in line):

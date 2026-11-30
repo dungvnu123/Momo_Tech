@@ -36,7 +36,6 @@ def register(app, tools, adapter, META):
                     first_alert[grp[x]] = r["ts"]
         hours = lambda g: round((datetime.fromisoformat(first_alert[g]) - datetime.fromisoformat(first_app[g])).total_seconds() / 3600, 1)
         def lead(g):
-            """Phòng ngừa: lúc cảnh báo ĐẦU TIÊN, hồ sơ nào của nhóm CHƯA giải ngân (nộp sau / đang chờ) → tiền còn giữ lại được."""
             at = first_alert.get(g)
             if not at:
                 return {"preventable_apps": 0, "preventable_amount": 0}

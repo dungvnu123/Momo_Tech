@@ -2,13 +2,10 @@ import re
 from .constants import MODE,NOTE_TAGS
 from .indicators import plain
 def note_tags(note) -> list[str]:
-    """Phân loại nội dung chuyển khoản thành nhãn — gửi nhãn cho AI thay vì chữ khách gõ (không lộ dữ liệu riêng)."""
     text = plain(note or '')
     return [tag for tag, pattern in NOTE_TAGS.items() if re.search(f'(?i){pattern}', text)]
 
 def check_transfer(ctx: dict) -> dict:
-    """ctx: amount, loan_amount, minutes_after_disbursal, to_name_matches_borrower, recipient_in_contacts,
-    contact_saved_minutes_ago, prior_transfers_to_recipient, simo_flag, to_wallet_age_days, note, times_reported."""
     reasons = []
     ring = ctx.get('ring_case')
     if ring:
@@ -74,6 +71,5 @@ def scenario_checks(ctx: dict) -> list[str]:
 
 
 def risk_score(decision: str, reasons: list) -> int:
-    """Điểm rủi ro 0–100 để hiển thị: dải theo quyết định, trong dải tăng theo số lý do."""
     lo, hi = {'allow': (2, 30), 'warn': (45, 75), 'hold': (80, 99)}[decision]
     return min(hi, lo + 6 * len(reasons))

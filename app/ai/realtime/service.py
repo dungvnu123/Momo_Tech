@@ -1,5 +1,3 @@
-"""One durable event at a time; existing AI services and InvestigationAgent do the reasoning."""
-
 import asyncio
 import json
 import logging

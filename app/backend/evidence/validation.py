@@ -1,4 +1,3 @@
-"""Ground action recommendations without assigning a fraud verdict by rule."""
 from pathlib import Path
 from app.utils import load_prompt_catalog
 

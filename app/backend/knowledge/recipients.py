@@ -15,7 +15,6 @@ def related_case_count(store, kind, bank, number):
 
 
 def indicator_states(store, kind, bank, number):
-    """(trạng thái khoá chuẩn có ngân hàng, trạng thái khoá dãy số chưa rõ ngân hàng) — 'unverified' nếu chưa ai xét."""
     from .indicators import statuses
     exact, loose = account(kind, bank, number), "number:" + number
     found = statuses(store, [exact, loose])
@@ -23,7 +22,6 @@ def indicator_states(store, kind, bank, number):
 
 
 def recipient_reports(store, kind, bank, number, as_of, *, current_status=True):
-    """Count scoped reports; historical checks can exclude present-day review state."""
     key = account(kind, bank, number)
     from .indicators import INACTIVE
     exact_state, loose_state = indicator_states(store, kind, bank, number) if current_status else ("unverified", "unverified")
@@ -46,8 +44,6 @@ def recipient_reports(store, kind, bank, number, as_of, *, current_status=True):
 
 
 def recipient_filter(kind, bank, number):
-    """Điều kiện SQL khớp ĐÚNG 1 người nhận (loại + ngân hàng + số) trên bảng có cột to_type/to_bank/to_id.
-    Cùng số ở ACB và VCB là 2 người nhận khác nhau. Sai định dạng → ValueError (từ normalize.account)."""
     key = account(kind, bank, number)
     if kind == "momo_wallet":
         return "to_type='momo_wallet' AND to_id=?", [key.rsplit(":", 1)[1]]
@@ -56,7 +52,6 @@ def recipient_filter(kind, bank, number):
 
 
 def contact_key(kind, bank, number):
-    """Khoá danh bạ: ví MoMo theo SĐT (như danh bạ điện thoại), tài khoản ngân hàng theo khoá canonical có ngân hàng."""
     key = account(kind, bank, number)
     return key.rsplit(":", 1)[1] if kind == "momo_wallet" else key
 
@@ -78,7 +73,5 @@ CREATE INDEX ON ring_accounts (to_id)
 
 
 def rebuild_recipient_flags(store):
-    """SIMO giả lập (bản thật: tra API SIMO của NHNN) + tài khoản nhận của đường dây đã điều tra (nhận tiền khác tên
-    từ ≥ 2 hồ sơ của cùng 1 vụ). Bảng dẫn xuất từ transfers/cases → dựng lại được bất cứ lúc nào, có ngân hàng."""
     for statement in filter(str.strip, RECIPIENT_FLAGS.split(";")):
         store.run(statement)

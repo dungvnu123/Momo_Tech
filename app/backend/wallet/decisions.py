@@ -10,7 +10,6 @@ def ai_ready(wallet) -> bool:
 
 
 async def ai_report(wallet, text: str, verified: bool) -> dict:
-    """Tin từ kênh chính thức đã xác thực → không cần AI. Còn lại: model nếu đã cấu hình, lỗi/chưa có → luật giả lập."""
     if verified or wallet.adapter is None or (not ai_ready(wallet)):
         return {
             **ai.analyze_report(text, sender_verified=verified),
@@ -61,7 +60,6 @@ def merge_transfer_decisions(rule: dict, model: dict) -> dict:
 
 
 async def ai_transfer(wallet, ctx: dict) -> dict:
-    """Keep the rule risk floor when adding model analysis."""
     rule = transfer_rule(ctx)
     if (
         rule["decision"] == "allow"

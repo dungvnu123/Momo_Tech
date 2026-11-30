@@ -1,5 +1,3 @@
-"""Version frontend URLs at image build time, including nested CSS imports."""
-
 import hashlib
 import re
 from pathlib import Path

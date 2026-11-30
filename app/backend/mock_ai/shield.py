@@ -1,7 +1,6 @@
 from .constants import MODE,OFFICIAL,INJECTION,SCAM_HINT,VICTIM_HINT,OTP_ASK,LEGIT_HINT
 from .indicators import plain,extract_indicators
 def analyze_report(text: str, sender_verified: bool=False) -> dict:
-    """sender_verified: tin đến từ kênh chính thức đã xác thực (brandname do nhà mạng xác thực) — chỉ app biết, người dán tin thì không."""
     t = plain(text)[:2000]
     ind = extract_indicators(t)
     reasons = []

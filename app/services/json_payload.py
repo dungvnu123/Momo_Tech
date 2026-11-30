@@ -1,5 +1,3 @@
-"""Compact model JSON without changing source strings or numeric literals."""
-
 import json
 
 

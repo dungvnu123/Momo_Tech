@@ -7,7 +7,6 @@ _INSERT_OR = re.compile(
 
 
 def _placeholders(text: str) -> str:
-    """'?' → '%s' và '%' → '%%' — bỏ qua phần nằm trong chuỗi '...'."""
     out, quoted = ([], False)
     for ch in text:
         if ch == "'":
@@ -23,5 +22,4 @@ def _placeholders(text: str) -> str:
 
 
 def pg(query: str) -> str:
-    """'?' → '%s' (dùng cho code gọi psycopg trực tiếp)."""
     return _placeholders(query)

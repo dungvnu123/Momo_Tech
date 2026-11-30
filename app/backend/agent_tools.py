@@ -1,4 +1,3 @@
-"""Bounded, masked reads of the backend snapshot at the alert's timestamp."""
 from pathlib import Path
 from app.utils import load_prompt_catalog
 

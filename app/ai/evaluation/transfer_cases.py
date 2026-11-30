@@ -1,5 +1,3 @@
-"""Synthetic scenario labels used by the scorer only; never included in model input."""
-
 VERSION = "transfer-scenarios-v2"
 
 

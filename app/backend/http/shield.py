@@ -8,8 +8,6 @@ from .common import times_reported
 
 
 def graph_memory(tools, numbers):
-    """"Đồ thị là trí nhớ": số tài khoản/ví AI trích ra đã xuất hiện ở đâu trong hệ thống. Khớp theo DÃY SỐ (tin nhắn
-    thường không ghi đúng ngân hàng) → nhãn nói rõ "cùng dãy số". Không lộ mã vụ/số hồ sơ cho người dùng công khai."""
     from ..knowledge.indicators import statuses
     numbers = sorted({n for n in numbers if n})
     if not numbers:

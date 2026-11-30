@@ -1,5 +1,3 @@
-"""Durable outbox; callers publish in the business transaction."""
-
 import json
 
 

@@ -1,5 +1,3 @@
-"""Latest Agent results awaiting staff verification, separate from rule/demo cases."""
-
 BASE = """WITH latest AS (
     SELECT DISTINCT ON (v.alert_id) v.version_id,v.alert_id,v.created_at,
            COALESCE(v.body::jsonb->>'mode','mock') AS mode,v.body::jsonb->>'status' AS status,

@@ -1,4 +1,3 @@
-"""Keep historical answers intact while sending shared source records only once."""
 import json
 
 from app.services.json_payload import compact_json

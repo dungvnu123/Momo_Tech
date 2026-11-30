@@ -1,5 +1,3 @@
-"""Project only the event's source records; no full graph rebuild."""
-
 import json
 from datetime import datetime
 

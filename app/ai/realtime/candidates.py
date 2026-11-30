@@ -1,6 +1,3 @@
-"""Discover a bounded cohort from backend even before a full graph has been built."""
-
-
 def candidates(store, event, app, source):
     refs = [app[k] for k in ("ref1_phone", "ref2_phone") if app.get(k)]
     rows = store.q(

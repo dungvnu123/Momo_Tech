@@ -1,6 +1,4 @@
 def events(apps, transfers, reports, repayments=(), schedule=(), data_end="9999"):
-    """Gộp mọi sự kiện, sắp theo thời gian. (thời điểm, thứ tự, loại, dữ liệu).
-    due_check = lịch hẹn giờ của chính hệ thống (đến hạn kỳ 1 + 10 ngày) — không phải dữ liệu tương lai."""
     from datetime import date, timedelta
 
     ev = [(a["applied_at"], 0, "apply", a) for a in apps]

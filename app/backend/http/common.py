@@ -2,8 +2,6 @@ import json
 
 
 def times_reported(tools, ids, as_of="9999", *, suspicious_only=False):
-    """Số tin báo (tới as_of) nhắc tới 1 trong các tài khoản/SĐT. Lọc trong Postgres bằng JSONB + index GIN
-    (dựng ở build.py) — không kéo cả bảng tin báo về Python. Gọi thẳng psycopg vì toán tử `?|` trùng dấu `?`."""
     ids = sorted({x for x in ids if x})
     if not ids:
         return 0

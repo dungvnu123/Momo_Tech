@@ -1,18 +1,9 @@
-"""Migration PostgreSQL có phiên bản — chỉ CỘNG thêm, không dựng lại dữ liệu demo (reset demo là việc của build.py).
-
-Mỗi migration chạy đúng 1 lần, ghi vào `schema_migrations`; tất cả trong 1 transaction có khoá advisory nên nhiều
-tiến trình khởi động cùng lúc không chạy chồng. Thêm thay đổi schema = thêm 1 hàm vào cuối MIGRATIONS, không sửa hàm cũ.
-
-Chạy tay (không cần bật server):  uv run python -m app.backend.events.schema
-"""
-
 from app import db
 
 MIGRATION_LOCK = 4207_0001   # khoá advisory riêng cho migrate
 
 
 def m001_realtime_base(store):
-    """Outbox ai_events, cột ngữ cảnh, index cho luồng AI trực tiếp, liên kết người nhận ↔ case AI."""
     store.run("ALTER TABLE khach_loans ADD COLUMN IF NOT EXISTS app_id TEXT")
     store.run("ALTER TABLE khach_transfers ADD COLUMN IF NOT EXISTS app_id TEXT")
     store.run("ALTER TABLE khach_transfers ADD COLUMN IF NOT EXISTS loan_id INTEGER")
@@ -46,7 +37,6 @@ def m001_realtime_base(store):
 
 
 def m002_recipient_scope(store):
-    """SIMO/đường dây theo (loại, ngân hàng, số). Bản cũ chỉ có to_id → dựng lại từ nguồn, không đoán ngân hàng."""
     if db.has_table(store.db, "simo_list") and "to_bank" not in db.table_columns(store.db, "simo_list"):
         if all(db.has_table(store.db, t) for t in ("transfers", "cases", "apps")):
             from app.backend.knowledge.recipients import rebuild_recipient_flags
@@ -59,7 +49,6 @@ def m002_recipient_scope(store):
 
 
 def m003_idempotency(store):
-    """Chống gửi lặp vay/chuyển tiền: 1 key / tài khoản / thao tác; ghi cùng transaction với nghiệp vụ."""
     store.run("""CREATE TABLE IF NOT EXISTS idempotency_requests (
         phone TEXT NOT NULL, operation TEXT NOT NULL, key TEXT NOT NULL, request_hash TEXT NOT NULL,
         response TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(phone, operation, key)
@@ -67,7 +56,6 @@ def m003_idempotency(store):
 
 
 def m004_transfer_intents(store):
-    """Cảnh báo → xác nhận: nội dung đã được chấm, chỉ thực thi 1 lần, hết hạn sau 15 phút."""
     store.run("""CREATE TABLE IF NOT EXISTS transfer_intents (
         intent_id TEXT PRIMARY KEY, phone TEXT NOT NULL, request_hash TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'pending', transfer_id TEXT,
@@ -82,7 +70,6 @@ def m005_case_verification(store):
 
 
 def m006_investigation_runs(store):
-    """Phiên điều tra có run_id + nhật ký sự kiện có thứ tự (SSE nối lại được, xem lại lịch sử các lần điều tra)."""
     store.run("""CREATE TABLE IF NOT EXISTS investigation_runs (
         run_id TEXT PRIMARY KEY, alert_id TEXT NOT NULL, status TEXT NOT NULL, mode TEXT, error_code TEXT, result TEXT,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now(), finished_at TIMESTAMPTZ
@@ -96,8 +83,6 @@ def m006_investigation_runs(store):
 
 
 def m007_workflow_and_knowledge(store):
-    """Trạng thái + phân công vụ việc (version chống ghi đè), audit theo người, trạng thái chỉ báo.
-    Tài khoản nhân viên + xác minh kết quả Agent: m005 (app/backend/staff, app/backend/cases/reviews)."""
     store.run("""CREATE TABLE IF NOT EXISTS case_workflow (
         alert_id TEXT PRIMARY KEY, status TEXT NOT NULL CHECK (status IN ('open','in_review','needs_information','closed')),
         assignee TEXT, version INTEGER NOT NULL, updated_by TEXT NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -126,8 +111,6 @@ def m008_customer_chat(store):
 
 
 def m009_roles_runs_audit(store):
-    """Ghép 2 bản: vai trò điều tra viên; phiên điều tra trỏ tới đúng phiên bản kết quả Agent đã lưu (để xác minh
-    gắn run); audit ghi user_id (tên đăng nhập có thể đổi, user_id thì không)."""
     if db.has_table(store.db, "staff_users"):
         store.run("ALTER TABLE staff_users DROP CONSTRAINT IF EXISTS staff_users_role_check")
         store.run("ALTER TABLE staff_users ADD CONSTRAINT staff_users_role_check "
@@ -137,7 +120,6 @@ def m009_roles_runs_audit(store):
 
 
 def m010_proactive_warnings(store):
-    """Cảnh báo chủ động: mỗi khách chỉ nhận 1 lần cho mỗi chỉ báo đã xác minh."""
     store.run("""CREATE TABLE IF NOT EXISTS proactive_warnings (
         phone TEXT NOT NULL, indicator TEXT NOT NULL, sent_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(phone, indicator)
     )""")

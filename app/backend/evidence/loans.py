@@ -1,5 +1,3 @@
-"""Loan snapshots at the alert time; an explicit transfer binding wins."""
-
 from app import db
 
 

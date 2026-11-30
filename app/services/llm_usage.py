@@ -1,5 +1,3 @@
-"""Safe usage metadata; prompts, tool arguments and credentials never enter logs."""
-
 import json
 import logging
 import re
@@ -23,7 +21,6 @@ logger.propagate = False
 
 @contextmanager
 def capture_usage(sink):
-    """Select an application-local metadata sink, independent of model payloads."""
     token = _usage_sink.set(sink if callable(sink) else None)
     try:
         yield
@@ -33,7 +30,6 @@ def capture_usage(sink):
 
 @contextmanager
 def llm_trace(**identifiers):
-    """Attach bounded IDs to logs only; nested scopes never mutate their parent."""
     safe = {key: value for key, value in identifiers.items()
             if key in TRACE_FIELDS and isinstance(value, str)
             and re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", value)}

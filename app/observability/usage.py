@@ -1,5 +1,3 @@
-"""Aggregate LLM usage metadata without retaining prompts or raw log lines."""
-
 import json
 from collections import Counter
 from math import isfinite
@@ -97,11 +95,6 @@ class _Totals:
 
 
 def summarize_usage(lines, *, group_by="auto"):
-    """Summarize each logged HTTP attempt; missing usage is never assumed zero.
-
-    Auto grouping prefers run, event, conversation, request, then alert IDs.
-    Select one field explicitly to combine all records for that identifier.
-    """
     if group_by not in ("auto", *TRACE_FIELDS):
         raise ValueError("Unknown usage grouping")
     summary, groups = _Totals(), {}

@@ -9,7 +9,6 @@ from .routing import target
 
 
 def exists(database) -> bool:
-    """Thay cho Path(...).is_file(): schema có tồn tại và có ít nhất 1 bảng."""
     url, schema = target(database)
     try:
         with psycopg.connect(url, autocommit=True) as c:

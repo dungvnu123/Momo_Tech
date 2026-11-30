@@ -1,5 +1,3 @@
-"""Bounded continuation of the same Agent; retain only independently validated assessments."""
-
 import json
 from time import monotonic
 from uuid import uuid4

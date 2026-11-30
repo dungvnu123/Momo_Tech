@@ -1,5 +1,4 @@
 def triage_clusters(summaries: list[dict]) -> list[dict]:
-    """summaries: [{cluster_id, size, signals:{...}, n_reports, ...}] → [{cluster_id, decision, suspected_type, reason}]"""
     out = []
     for s in summaries:
         sig = s['signals']

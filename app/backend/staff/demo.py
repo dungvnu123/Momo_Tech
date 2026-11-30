@@ -1,9 +1,3 @@
-"""Tài khoản nhân viên demo (dữ liệu mô phỏng) — cùng mật khẩu đội rủi ro, chỉ tạo khi build demo.
-
-Vai trò (staff/sessions.ROLES): viewer (xem) · investigator (chạy điều tra, xử lý việc AI, trạng thái vụ việc, gửi báo tin)
-· reviewer (+ xác minh kết quả Agent, duyệt chỉ báo) · admin (+ audit).
-"""
-
 from .accounts import create_user
 
 DEMO_STAFF = [("quantri", "Quản trị", "admin"), ("duyet", "Người duyệt", "reviewer"),

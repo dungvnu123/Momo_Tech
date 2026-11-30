@@ -1,5 +1,3 @@
-"""Per-application, bounded metadata storage; model callbacks never perform I/O."""
-
 from collections import deque
 from datetime import datetime, timezone
 import json
@@ -25,7 +23,6 @@ def _timestamp(value):
 
 
 def sanitize_record(value, *, stored=False):
-    """Copy only bounded usage metadata; never retain the original dictionary."""
     if not isinstance(value, dict) or value.get("event") != "llm_usage":
         return None
     record_id = value.get("record_id") if stored else None
@@ -54,11 +51,6 @@ def sanitize_record(value, *, stored=False):
 
 
 class UsageStore:
-    """One process owns one path; rotated files supplement a recent in-memory view.
-
-    ``backup_count`` excludes the active file. Closing flushes queued writes for
-    at most ``close_timeout`` seconds; this is bounded telemetry, not a ledger.
-    """
 
     def __init__(self, path=None, *, max_records=10_000, max_bytes=5 * 1024 * 1024,
                  backup_count=3, queue_size=1024, close_timeout=2.0):
@@ -141,7 +133,6 @@ class UsageStore:
                 self._degraded = True
 
     def record(self, record):
-        """Append to memory and enqueue immediately; never wait for disk or space."""
         try:
             item = sanitize_record(record)
             with self._lock:

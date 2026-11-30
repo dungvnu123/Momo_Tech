@@ -1,4 +1,3 @@
-"""A single bounded read of case evidence, with explicit victim protection facts."""
 from pathlib import Path
 from app.utils import load_prompt_catalog
 
@@ -128,7 +127,6 @@ def victim_signals(apps, transfers, reports, technical):
 
 
 def participant_signals(transfers, technical, victims):
-    """Rule screening signals; neither signal determines the borrower's role."""
     senders = defaultdict(set)
     for row in transfers:
         if row.get("status", "done") == "done" and row.get("recipient_node_id"):

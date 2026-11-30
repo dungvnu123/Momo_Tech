@@ -1,4 +1,3 @@
-"""Bounded evidence context over the server-side read ledger."""
 import hashlib
 import json
 from copy import deepcopy
@@ -52,7 +51,6 @@ def _records(data):
 
 
 def visible_reads(messages):
-    """Rebuild the tool reads visible to scripted clients."""
     memory = None
     for message in messages:
         if message.role != "user":
@@ -87,7 +85,6 @@ def visible_reads(messages):
 
 
 def read_evidence(steps, arguments):
-    """Reopen stored evidence, rejecting unknown reads and invented record IDs."""
     allowed = {"source", "record_ids", "app_ids", "record_type", "offset", "limit"}
     try:
         if not isinstance(arguments, dict) or set(arguments) - allowed:
@@ -143,7 +140,6 @@ def read_evidence(steps, arguments):
 
 
 def evidence_context(steps, *, focus=(), max_chars=24000):
-    """Deduplicate records; bound detail while retaining scope and provenance."""
     focus = set(focus)
     reads, catalog, failures, protected, latest_reviews = [], {}, [], set(), set()
     for step in steps:
@@ -255,7 +251,6 @@ def visible_record_sources(context):
 
 
 def validate_visible_evidence(case, steps, visible):
-    """A server read ID alone cannot justify a claim about omitted record detail."""
     visible = {tuple(pair) for pair in visible}
     evidence = list(case.evidence)
     if case.cluster_assessment:

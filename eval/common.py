@@ -1,4 +1,3 @@
-"""Shared safeguards for manual evaluations. No model requests occur on import."""
 import argparse
 import contextvars
 import hashlib
@@ -50,10 +49,6 @@ def resource_error(reason=None, error=None):
 
 
 class BudgetMeter:
-    """Reserve UTF-8 payload bytes + output cap per attempt; charge unknown usage.
-
-    This is a conservative estimate, not exact tokenization.
-    """
     def __init__(self, *, max_requests, max_tokens):
         self.max_requests, self.max_tokens = max_requests, max_tokens
         self.attempts = self.accounted_tokens = self.reserved_tokens = 0

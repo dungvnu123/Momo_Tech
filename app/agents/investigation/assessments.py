@@ -1,4 +1,3 @@
-"""Check scope and attribution, without inferring a person's role by rule."""
 from .schemas import ApplicationAssessment
 from .prompt_resources import MESSAGES
 

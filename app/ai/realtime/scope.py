@@ -1,5 +1,3 @@
-"""Bounded indexed graph traversal through shared relations, at the event cutoff."""
-
 from app.graph.ai_store import AIStore
 
 

@@ -1,9 +1,3 @@
-"""Trạng thái/phân công vụ việc (BE-05), kho chỉ báo + gửi báo tin (BE-06).
-
-Xem: phiên đội rủi ro (middleware). Ghi: staff/sessions.actor() theo vai trò — trạng thái vụ việc + gửi báo tin: điều tra
-viên trở lên; duyệt chỉ báo: người duyệt; audit: quản trị. Xác minh kết quả Agent ở http/case_reviews.py.
-"""
-
 import json
 from uuid import uuid4
 

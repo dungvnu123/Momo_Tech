@@ -35,7 +35,6 @@ def _test_dsn() -> str:
 
 
 def target(database) -> tuple[str, str]:
-    """(dsn, schema) cho 1 'database' kiểu cũ (đường dẫn hoặc tên schema)."""
     raw = str(database)
     if "/" not in raw and "\\" not in raw and (not raw.endswith(".db")):
         return (dsn(), raw)

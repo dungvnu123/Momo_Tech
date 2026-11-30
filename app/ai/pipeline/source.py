@@ -1,4 +1,3 @@
-"""Create a consistent backend snapshot without importing mock AI or labels."""
 import csv
 import hashlib
 import json

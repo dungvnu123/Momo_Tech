@@ -1,4 +1,3 @@
-"""Post-run scoring only: labels are never used to construct the pipeline."""
 import json
 from pathlib import Path
 

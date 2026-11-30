@@ -1,11 +1,6 @@
 from .constants import MODE
 
 def investigate(c: dict, tools, as_of: str | None=None) -> 'iter[dict]':
-    """Sinh từng bước {type: step|case, ...}.
-    c: ảnh chụp cụm tại lúc cảnh báo {cluster_id, app_ids, wallets, size, signals, n_pending}.
-    as_of: chỉ được thấy dữ liệu tới thời điểm này (không nhìn trước tương lai).
-    `tools`: tech_profile, money_flow, account_senders, reports_mentioning (backend/store.py).
-    Bản giả lập gọi tool theo kịch bản cố định rồi kết luận bằng luật."""
     yield {'type': 'step', 'tool': 'get_cluster', 'thought': 'Xem cụm và các điểm dùng chung.', 'result': f"{c['size']} hồ sơ; tín hiệu: {', '.join((k for k, v in c['signals'].items() if v)) or '—'}"}
     yield {'type': 'step', 'tool': None, 'thought': 'Thử giả thuyết vô hại trước: gia đình, ký túc xá, VPN công ty, đổi SIM, rút về ngân hàng chính chủ.', 'result': ''}
     tp = tools.tech_profile(c['app_ids'])

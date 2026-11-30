@@ -1,11 +1,3 @@
-"""Phiên điều tra bền vững: mỗi lần bấm "Điều tra" là 1 run có run_id, chạy nền độc lập với kết nối trình duyệt.
-
-- Mỗi cảnh báo chỉ có tối đa 1 run đang chạy (unique index một phần) → reconnect/2 người bấm không gọi model 2 lần.
-- Mọi sự kiện (bước tool, kết luận) lưu kèm số thứ tự → SSE đọc lại từ DB, nối tiếp bằng Last-Event-ID.
-- Run lỗi/timeout không ghi đè case tốt trước đó (persist_case chỉ chạy khi Agent hoàn thành — xem integration).
-- Tiến trình tắt giữa chừng → run 'running' cũ được đánh dấu 'interrupted' khi khởi động lại.
-"""
-
 import asyncio
 import json
 from uuid import uuid4
@@ -66,7 +58,6 @@ async def _execute(store, adapter, alert, run_id):
 
 
 def start_run(store, adapter, alert):
-    """Trả (run, created). Cảnh báo đang có run chạy → trả run đó, KHÔNG tạo run mới."""
     run_id = "IR" + uuid4().hex
     created = store.q("INSERT INTO investigation_runs (run_id, alert_id, status) VALUES (?,?, 'running') "
                       "ON CONFLICT DO NOTHING RETURNING run_id", run_id, alert["alert_id"])
@@ -80,7 +71,6 @@ def start_run(store, adapter, alert):
 
 
 async def stream(store, run_id, after=0, poll=0.4):
-    """SSE: phát lại sự kiện đã lưu sau `after`, rồi chờ sự kiện mới tới khi run kết thúc. Ngắt xem không huỷ run."""
     while True:
         for row in events_after(store, run_id, after):
             after = row["seq"]

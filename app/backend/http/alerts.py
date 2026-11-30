@@ -165,7 +165,6 @@ def register(app, tools, adapter, META):
     async def create_run(aid: str, request: Request):
         from ..staff.sessions import actor
         actor(request, tools, "investigator")
-        """Tạo phiên điều tra (chạy nền). Đang có phiên chạy cho cảnh báo này → trả lại phiên đó (200), không gọi model lần 2."""
         a = tools.alert(aid)
         if not a:
             raise HTTPException(404, "Không thấy cảnh báo")

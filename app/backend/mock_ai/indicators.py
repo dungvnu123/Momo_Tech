@@ -6,7 +6,6 @@ def plain(s: str) -> str:
     return ''.join((c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn'))
 
 def norm_number(raw: str) -> str:
-    """Chuẩn hoá số viết lách: bỏ khoảng trắng/chấm, o/O → 0. Phần TẤT ĐỊNH — giữ lại kể cả khi dùng AI."""
     return re.sub('[ .]', '', raw).replace('o', '0').replace('O', '0')
 
 def extract_indicators(text: str) -> dict:

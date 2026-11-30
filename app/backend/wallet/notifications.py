@@ -26,7 +26,6 @@ def live_alert(
     n_reports=0,
     transfer_id=None,
 ):
-    """Cảnh báo phát sinh trực tiếp từ app khách → hiện ngay trên hàng đợi đội rủi ro."""
     ts = now_iso()
     alert_id = "LV" + uuid4().hex
     prio = round({"khan": 3, "cao": 2, "tb": 1}[severity] * 10 + confidence * 10 + 1, 2)

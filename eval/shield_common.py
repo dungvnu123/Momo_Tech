@@ -1,4 +1,3 @@
-"""Budgeted shield evaluation; expected labels never enter model input."""
 import asyncio
 import json
 import re

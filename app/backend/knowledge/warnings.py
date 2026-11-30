@@ -1,9 +1,3 @@
-"""Cảnh báo chủ động: chỉ báo vừa được NGƯỜI DUYỆT xác minh là lừa đảo → báo ngay cho khách đã lưu số đó trong danh bạ
-hoặc đã chuyển tiền tới đó gần đây, thay vì chờ họ bấm chuyển lần nữa mới bị chặn.
-
-Chỉ chạy khi trạng thái = verified (không dùng tin báo chưa xác minh hay nhận định AI). Mỗi khách nhận 1 lần / chỉ báo.
-"""
-
 from datetime import timedelta
 
 from app.security import vntime_now
@@ -12,7 +6,6 @@ RECENT_DAYS = 30
 
 
 def _targets(indicator):
-    """(điều kiện SQL trên khach_transfers, tham số, khoá danh bạ) cho 1 chỉ báo; None nếu chỉ báo không phải tài khoản/ví."""
     if indicator.startswith("account:bank:"):
         _, _, bank, number = indicator.split(":", 3)
         return "to_type='bank' AND upper(to_bank)=? AND to_id=?", [bank, number], indicator
@@ -26,7 +19,6 @@ def _targets(indicator):
 
 
 def warn_customers(store, indicator):
-    """Gửi tin cảnh báo; trả số khách đã báo lần này."""
     target = _targets(indicator)
     if target is None:
         return 0

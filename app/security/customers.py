@@ -18,7 +18,6 @@ def make_khach_token(phone: str) -> str:
 
 
 def khach_phone(tok: str | None) -> str | None:
-    """Trả SĐT nếu phiên khách hợp lệ, ngược lại None."""
     try:
         phone, exp, sig = (tok or "").split(".")
     except ValueError:

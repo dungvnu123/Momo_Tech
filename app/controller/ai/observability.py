@@ -1,4 +1,3 @@
-"""Read-only, staff-scoped views of bounded, safe LLM attempt metadata."""
 import base64
 import hashlib
 import hmac

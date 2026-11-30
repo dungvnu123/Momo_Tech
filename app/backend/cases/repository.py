@@ -1,5 +1,3 @@
-"""Case persistence and bank-scoped, unverified recipient links."""
-
 import json
 
 from app import db

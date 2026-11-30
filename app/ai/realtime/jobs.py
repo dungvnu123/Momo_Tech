@@ -1,9 +1,3 @@
-"""Short PostgreSQL transactions; leases never hold a DB lock across model calls.
-
-Quyền sở hữu việc: mỗi lần claim tăng `attempts` → (status='running', attempts) là token của worker đang giữ việc.
-Worker hết lease mà việc đã bị worker khác nhận lại thì mọi lệnh ghi kết quả của nó khớp 0 dòng → không ghi đè.
-"""
-
 import json
 
 
@@ -28,7 +22,6 @@ OWNED = " AND status='running' AND attempts=?"
 
 
 def owns(store, event):
-    """Còn đúng là việc của worker này không (chưa bị worker khác nhận lại sau khi lease hết)?"""
     return bool(store.q("SELECT 1 FROM ai_events WHERE event_id=?" + OWNED, event["event_id"], event["attempts"]))
 
 

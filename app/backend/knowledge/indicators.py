@@ -1,13 +1,3 @@
-"""Kho chỉ báo: tài khoản/ví/SĐT/URL rút từ tin báo, kèm nguồn và trạng thái xác minh của NGƯỜI.
-
-Ba lớp tách riêng: tin báo (nguồn) · suy luận AI · xác minh của nhân viên. "Nhiều người báo" không tự thành "đã xác minh".
-Khoá chỉ báo:
-  account:bank:<NH>:<số> / account:momo:<sđt> / ... — định danh chuẩn (có ngân hàng) từ phân tích AI;
-  number:<số> / phone:<sđt> / url:<url>                — tin báo cũ chỉ có dãy số, CHƯA rõ ngân hàng.
-Trạng thái: unverified (mặc định) · verified · rejected (bác bỏ) · expired (hết hiệu lực).
-rejected/expired → lần tra cứu sau KHÔNG còn tính tin báo của chỉ báo đó.
-"""
-
 import base64
 import json
 
@@ -38,7 +28,6 @@ GROUP BY ind.indicator, s.status, s.version, s.updated_by, s.updated_at
 
 
 def search(store, q="", status="", cursor="", limit=50):
-    """Mới thấy gần đây trước; phân trang theo (last_seen, indicator) — ổn định khi có tin báo mới."""
     where, params = ["TRUE"], []
     if q:
         where.append("indicator ILIKE ?"); params.append(f"%{q}%")
@@ -98,7 +87,6 @@ def review(store, who, indicator, status, reason, expected_version):
 
 
 def statuses(store, keys):
-    """{khoá: trạng thái} cho các khoá đã có người xác minh; khoá chưa ai xét = unverified (không có trong dict)."""
     keys = [k for k in keys if k]
     if not keys or not db.has_table(store.db, "indicator_status"):
         return {}
