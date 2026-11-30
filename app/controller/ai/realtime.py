@@ -26,13 +26,30 @@ def events(request: Request, limit: int = 20, before: int = 0, status: str = "")
 
 @router.get("/summary")
 def summary(request: Request):
-    """Tổng quan hàng việc AI: số việc theo trạng thái + tuổi việc chờ lâu nhất (giây)."""
+    """Thống kê cùng một snapshot; quan sát lease hết hạn, không thu hồi hay chạy việc."""
     runtime(request)
     tools = request.app.state.backend_tools
-    counts = {r["status"]: r["n"] for r in tools.q("SELECT status, COUNT(*) AS n FROM ai_events GROUP BY status")}
-    oldest = tools.q("SELECT EXTRACT(EPOCH FROM now()-MIN(created_at))::int AS s FROM ai_events "
-                     "WHERE status IN ('pending','retry','waiting_for_model')")[0]["s"]
-    return {"counts": counts, "oldest_pending_seconds": oldest}
+    rows = tools.q(
+        "SELECT status,error_code,COUNT(*) AS n,"
+        "COUNT(*) FILTER (WHERE status='running' AND lease_until<now()) AS expired_leases,"
+        "EXTRACT(EPOCH FROM now()-MIN(created_at))::int AS oldest_seconds "
+        "FROM ai_events GROUP BY status,error_code"
+    )
+    counts, errors = {}, {}
+    for row in rows:
+        counts[row["status"]] = counts.get(row["status"], 0) + row["n"]
+        if row["error_code"]:
+            errors[row["error_code"]] = errors.get(row["error_code"], 0) + row["n"]
+    oldest = max((row["oldest_seconds"] for row in rows
+                  if row["status"] in {"pending", "retry", "waiting_for_model"}), default=None)
+    return {
+        "counts": counts, "oldest_pending_seconds": oldest,
+        "running_count": counts.get("running", 0),
+        "expired_lease_count": sum(row["expired_leases"] for row in rows),
+        "retrying_count": counts.get("retry", 0),
+        "failed_count": counts.get("failed", 0),
+        "error_counts": errors,
+    }
 
 
 @router.post("/process")

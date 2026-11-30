@@ -12,6 +12,7 @@ Chủ đề dự thi: **Chống lừa đảo** (chính) · An ninh mạng · Tr�
 - [docs/cai_tien_ai_va_danh_gia.md](docs/cai_tien_ai_va_danh_gia.md) — eKYC/DPD theo snapshot, đánh giá tiếp cụm lớn và kết quả đo lịch sử trên 18 tình huống mô phỏng.
 - [docs/xac_minh_ket_qua_agent.md](docs/xac_minh_ket_qua_agent.md) — Agent tự điều tra, nhân viên xác minh theo phiên bản, lịch sử và tool đọc phản hồi.
 - [docs/project_structure.md](docs/project_structure.md) — cấu trúc theo chức năng và middleware.
+- [docs/ai_observability.md](docs/ai_observability.md) — liên kết log AI theo ca, thống kê token và hàng đợi chỉ đọc; không gọi thêm model.
 - [docs/ke_hoach_trien_khai_backend_frontend.md](docs/ke_hoach_trien_khai_backend_frontend.md) — đầu việc backend/frontend còn lại, thứ tự triển khai và tiêu chí nghiệm thu.
 - [docs/system_design.md](docs/system_design.md) — thiết kế hệ thống, đánh giá, đối chiếu thủ đoạn thực tế 2026 (có nguồn).
 - [docs/Thien_La_gioi_thieu.docx](docs/Thien_La_gioi_thieu.docx) — bản giới thiệu đề tài.

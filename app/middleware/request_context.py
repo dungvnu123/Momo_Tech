@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from app.services.llm_usage import llm_trace
 
 logger = logging.getLogger("app.requests")
 
@@ -29,7 +30,8 @@ class RequestContextMiddleware:
             await send(message)
 
         try:
-            await self.app(scope, receive, send_response)
+            with llm_trace(request_id=request_id):
+                await self.app(scope, receive, send_response)
             completed = True
         finally:
             route = getattr(scope.get("route"), "path", "unmatched")

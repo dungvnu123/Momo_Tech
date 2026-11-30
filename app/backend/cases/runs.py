@@ -11,6 +11,7 @@ import json
 from uuid import uuid4
 
 from app import db
+from app.services.llm_usage import llm_trace
 
 TERMINAL = ("completed", "failed", "interrupted")
 _tasks: set = set()   # giữ tham chiếu task nền (asyncio chỉ giữ weakref)
@@ -45,15 +46,16 @@ def events_after(store, run_id, after):
 async def _execute(store, adapter, alert, run_id):
     seq, status, mode, result, error = 0, "failed", None, None, None
     try:
-        async for event in adapter.investigate(alert):
-            seq += 1
-            store.run("INSERT INTO investigation_events (run_id, seq, payload) VALUES (?,?,?)",
-                      run_id, seq, json.dumps(event, ensure_ascii=False))
-            if event.get("type") == "case":
-                case = event["case"]
-                result, mode = case, case.get("mode")
-                status = "completed" if case.get("status", "completed") == "completed" else "failed"
-                error = None if status == "completed" else case.get("reason") or "incomplete"
+        with llm_trace(run_id=run_id, alert_id=alert["alert_id"]):
+            async for event in adapter.investigate(alert):
+                seq += 1
+                store.run("INSERT INTO investigation_events (run_id, seq, payload) VALUES (?,?,?)",
+                          run_id, seq, json.dumps(event, ensure_ascii=False))
+                if event.get("type") == "case":
+                    case = event["case"]
+                    result, mode = case, case.get("mode")
+                    status = "completed" if case.get("status", "completed") == "completed" else "failed"
+                    error = None if status == "completed" else case.get("reason") or "incomplete"
     except Exception as exc:   # không lộ chi tiết lỗi provider ra ngoài, chỉ mã an toàn
         error = type(exc).__name__
     if result is None and error is None:

@@ -12,6 +12,7 @@ from app.backend.knowledge.reports import report_view
 from app.graph.ingestion import ingest_event
 from app.graph.ingestion.clusters import persist_cluster
 from app.services.llm_client import LLMNotConfiguredError
+from app.services.llm_usage import llm_trace
 
 from . import jobs
 from .alerts import snapshot
@@ -73,7 +74,8 @@ class RealtimeService:
                 if event is None:
                     return False
                 try:
-                    await self._process(store, event)
+                    with llm_trace(event_id=event["event_id"]):
+                        await self._process(store, event)
                 except LLMNotConfiguredError:
                     jobs.wait_for_model(store, event)
                 except asyncio.CancelledError:

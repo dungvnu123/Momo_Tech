@@ -3,10 +3,13 @@
 import json
 import logging
 import re
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
+from datetime import datetime, timezone
 
 _feature = ContextVar("llm_feature", default=None)
+_trace = ContextVar("llm_trace", default=None)
+TRACE_FIELDS = frozenset({"request_id", "run_id", "alert_id", "event_id", "conversation_id", "chat_request_id"})
 logger = logging.getLogger("app.llm.usage")
 if not any(getattr(handler, "thienla_llm_usage", False) for handler in logger.handlers):
     handler = logging.StreamHandler()
@@ -15,6 +18,33 @@ if not any(getattr(handler, "thienla_llm_usage", False) for handler in logger.ha
     logger.addHandler(handler)
 logger.setLevel(logging.INFO)
 logger.propagate = False
+
+
+@contextmanager
+def llm_trace(**identifiers):
+    """Attach bounded IDs to logs only; nested scopes never mutate their parent."""
+    safe = {key: value for key, value in identifiers.items()
+            if key in TRACE_FIELDS and isinstance(value, str)
+            and re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", value)}
+    token = _trace.set({**(_trace.get() or {}), **safe})
+    try:
+        yield
+    finally:
+        _trace.reset(token)
+
+
+@asynccontextmanager
+async def async_llm_trace(**identifiers):
+    with llm_trace(**identifiers):
+        yield
+
+
+def _safe_log(level, record):
+    # Observability failures must not turn a successful model response into a retry.
+    try:
+        logger.log(level, json.dumps(record, ensure_ascii=False, separators=(",", ":")))
+    except Exception:
+        pass
 
 
 @contextmanager
@@ -86,6 +116,8 @@ def record_usage(payload, response, *, status_code, attempt, duration_ms, observ
     } else None
     record = {
         "event": "llm_usage", "feature": _feature_name(payload), "model": payload.get("model"),
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        **(_trace.get() or {}),
         "response_id": identifier,
         "input_tokens": input_tokens, "cache_hit_tokens": cache_hit, "cache_miss_tokens": cache_miss,
         "output_tokens": _count(usage.get("completion_tokens")), "total_tokens": _count(usage.get("total_tokens")),
@@ -94,10 +126,10 @@ def record_usage(payload, response, *, status_code, attempt, duration_ms, observ
     }
     if error_code is not None:
         record["error_code"] = error_code
-    logger.info(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
+    _safe_log(logging.INFO, record)
     if observer is not None:
         try:
             observer(dict(record))
         except Exception:
-            logger.warning('{"event":"llm_usage_observer_failed"}')
+            _safe_log(logging.WARNING, {"event": "llm_usage_observer_failed", **(_trace.get() or {})})
     return record

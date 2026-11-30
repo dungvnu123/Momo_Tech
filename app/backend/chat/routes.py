@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.agents.chat import ChatAgent
 from app.services.json_payload import compact_json
 from app.services.llm_client import LLMNotConfiguredError
+from app.services.llm_usage import async_llm_trace
 from app.backend.wallet.runtime import me
 
 from .media import decode_image
@@ -73,7 +74,7 @@ def register(router, wallet, application):
             return cached
         image_text = ""
         try:
-            async with asyncio.timeout(125):
+            async with asyncio.timeout(125), async_llm_trace(conversation_id=conversation_id, chat_request_id=identifier):
                 client = application.state.tool_llm_client
                 client.ensure_ready()
                 if body.image:
