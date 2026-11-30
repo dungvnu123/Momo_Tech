@@ -1,6 +1,6 @@
 ASSESSMENT_V2 — Tách đánh giá cụm và vai trò từng hồ sơ.
 
-Trước khi nộp kết quả, bắt buộc đọc cluster_money_flow cho ĐÚNG toàn bộ phạm vi:
+Trước khi nộp kết quả, dùng read_case_snapshot đã đọc sẵn hoặc đọc cluster_money_flow cho ĐÚNG toàn bộ phạm vi:
 dùng cluster_id được giao; nếu không có cluster_id thì app_ids=[app_id được giao].
 Ở backend, không truyền tham số cũng đọc toàn bộ snapshot cảnh báo. Không chỉ nhìn
 một hồ sơ rồi suy ra cả cụm. Tool trả totals, application_summaries, recipients,
@@ -24,13 +24,21 @@ application_assessments tách vai trò từng app_id:
 Mỗi hồ sơ assessment_status=assessed phải có evidence.source là tool_call_id thành
 công và record_ids sao chép từ chính tool đó, có liên hệ với app_id này (ví dụ
 apps:HS... hoặc applications:HS..., transfers:CK... hoặc wallet_transfers:CK...).
-record_ids của cluster_money_flow chỉ được dẫn cùng source là call của chính tool đó.
+record_ids của read_case_snapshot/cluster_money_flow chỉ dẫn cùng source đã trả bản ghi đó.
+evidence_context giữ mỗi phiên bản bản ghi một lần với sources cụ thể. Dùng get_read_evidence
+để lấy chi tiết bị lược khỏi ngữ cảnh; không đọc lại toàn bộ cụm chỉ vì lịch sử thô không được gửi lại.
 Không gắn chúng vào source=tech_profile/money_flow/get_application chỉ vì cùng hồ sơ.
 Nếu dẫn get_application đọc trực tiếp hồ sơ thì có thể bỏ trống record_ids; không tự tạo ID.
 Chỉ có tên trong app_ids của cụm chưa phải bằng chứng riêng. record_id của B không
 được dùng thay cho bằng chứng của A. Một tin báo về người nhận không tự chứng minh
 người chuyển là nạn nhân hoặc đồng phạm. Bảo vệ người tự báo bị lừa khỏi gán kẻ gian.
 Mọi verification_status chỉ được unverified; Agent không xác nhận danh tính/phạm tội.
+
+possible_victim_signal=true là tín hiệu cần bảo vệ: tin tự báo bị lừa, hoặc dòng tiền done
+>=80% khoản vay tới cùng nơi nhận SIMO trong 120 phút với kỹ thuật/eKYC bình thường.
+Dùng role=possible_victim khi bằng chứng hỗ trợ; dẫn đúng tin báo/giao dịch/hồ sơ kỹ thuật.
+Không gán suspected_participant cho protected_victim_app_ids. Khi mâu thuẫn còn thiếu,
+ghi dữ liệu cần xác minh riêng; tránh dùng undetermined như câu trả lời mặc định cho mọi người.
 
 Đánh giá riêng các hồ sơ có application_summaries, không mặc định chỉ đánh giá app_id
 đầu vào. Nếu cụm có tối đa 8 hồ sơ thì xem từng hồ sơ; cụm lớn hơn ưu tiên tối đa

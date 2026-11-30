@@ -4,17 +4,86 @@ Phần luật + đồ thị đã chạm trần trên dữ liệu mô phỏng: 58
 77/86 hồ sơ (960 triệu đồng) trước giải ngân. Chỗ còn yếu là **Thám tử AI**; Lá chắn AI đã tốt hơn luật nhưng chưa đo đủ.
 Mọi số dưới đây đo bằng script trong [eval/](../eval/) — chạy lại được, key chỉ truyền qua biến môi trường.
 
-## Cách đo (chạy lại đúng số)
+## Trạng thái triển khai tối ưu input
+
+Đã triển khai các thay đổi sau; những số đo chất lượng ở các mục 1–3 vẫn là kết quả lịch sử, chưa được thay bằng
+ước lượng của bản tối ưu:
+
+- **Đọc gộp trước khi suy luận:** Thám tử đọc `read_case_snapshot` để có phạm vi/cutoff, tổng dòng tiền, tin báo,
+  eKYC/DPD và tín hiệu bảo vệ nạn nhân trong một lần đọc. Hai căn cứ hỗ trợ nạn nhân được đưa rõ vào dữ liệu và kiểm
+  chứng phía server: tự báo bị lừa; hoặc chuyển phần lớn khoản vay tới tài khoản SIMO khi quan sát kỹ thuật bình
+  thường và đầy đủ. Đây là căn cứ đề nghị hỗ trợ/xem xét, chưa xác minh danh tính hay ý định.
+- **Bộ nhớ model có giới hạn, nhật ký đầy đủ trên server:** kết quả đọc được gom theo nội dung và phiên bản bản ghi
+  bằng cách xác định, không nhờ LLM viết lại tóm tắt. Mỗi phiên bản chỉ có một bản trong danh mục ngữ cảnh, giữ các
+  `source`/`record_id` hợp lệ. Phạm vi, cutoff, tổng hợp, độ phủ, tín hiệu bảo vệ và thông báo thiếu chi tiết vẫn được
+  gửi; phần chi tiết có thể được lược theo ngân sách ký tự. Dữ liệu đầy đủ tiếp tục nằm trong nhật ký đọc của phiên.
+- **Mở lại bằng chứng khi cần:** `get_read_evidence` lấy đúng dữ liệu đã đọc trong phiên theo source, hồ sơ, loại bản
+  ghi hoặc trang; không truy vấn thêm dữ liệu tương lai. Bản ghi chưa hiện trong ngữ cảnh phải được mở lại trước khi
+  dùng ID đó để dẫn chứng. Server giữ kiểm tra phạm vi, nguồn, quan hệ bản ghi–hồ sơ và bảo vệ người có dấu hiệu bị hại.
+  Ngân sách chi tiết mặc định là 24.000 ký tự, không phải trần token của toàn bộ request. Metadata bắt buộc được giữ;
+  một bản ghi quá lớn được yêu cầu mở riêng cũng được giữ nguyên, kèm `context_budget_exceeded`, để không bị lược mãi.
+- **Giảm lặp trong chat và payload:** lịch sử chat dùng lại nguồn theo ID thay vì lặp toàn bộ mô tả nguồn; JSON gửi
+  model được nén khoảng trắng mà giữ giá trị dữ liệu. Chỉ dẫn hệ thống được giữ ổn định, trạng thái ngân sách từng
+  lượt đặt riêng để hỗ trợ prefix cache. Các bước này không tự chứng minh mức giảm token hay độ chính xác.
+- **Có số đo để kiểm soát chi phí:** log `llm_usage` ghi feature, model, response ID, input/cache hit/cache miss/output,
+  finish reason và trạng thái từng HTTP attempt. Log không chứa prompt, tham số công cụ, header xác thực hoặc key.
+  Metadata usage không có được giữ là chưa biết; không giả định bằng 0.
+- **Sửa một lần khi cấu trúc phản hồi lỗi:** runner cho tối đa một lượt sửa khi model trả sai tool/JSON/schema hoặc
+  không qua kiểm chứng dữ liệu. Lượt sửa nhận lỗi ngắn và vẫn phải qua validator; lỗi provider, hết tiền hay timeout
+  không được đổi thành phản hồi AI hợp lệ. Bộ đánh giá có preflight, ngân sách request/token, resume theo nguồn và
+  policy, cùng phân loại lỗi tài nguyên như mô tả bên dưới.
+
+**Kiểm chứng hiện có:** toàn bộ suite offline đạt **343/343 test**, không lỗi và không bỏ qua; các kiểm thử tích hợp
+chạy trên PostgreSQL test riêng. Đối chiếu thêm log cũ: dữ liệu của cả 9 kết quả đọc được khôi phục nguyên vẹn từ
+danh mục ngữ cảnh sau khi gom trùng, không lược bản ghi trong mẫu này.
+Lượt này chưa gọi DeepSeek trả phí để đo lại chất lượng. Chưa xác nhận đạt mục tiêu hoàn thành ≥ 40/43 ca và 0 nạn
+nhân bị gán kẻ gian; cũng chưa công bố phần trăm tiết kiệm token. So sánh ký tự/byte offline là số đo payload, không
+thay cho usage thực tế hoặc đánh giá chất lượng trên cùng bộ tình huống.
+
+## Cách đo với ngân sách rõ ràng
+
+Các số lịch sử bên dưới giữ nguyên để đối chiếu. Dataset đang có thể khác bản đã đo: preflight in số mẫu thực tế,
+không suy từ con số 105/43 trong báo cáo cũ. Bộ tin kiểu mới có 24 ví dụ **tổng hợp**, không phải tin thật đã thu thập.
+
+Mọi evaluator mặc định chỉ **preflight 1 ca, concurrency=1**, chưa gọi API. Thêm `--run` mới cho phép gọi DeepSeek.
+`--max-requests` đếm cả HTTP retry; `--max-tokens` dùng dự trù bảo thủ từ byte JSON và trần output, đồng thời ghi
+usage thực tế (input/cache hit/cache miss/output). Đây không phải phép tokenize chính xác; lượt thiếu usage vẫn tính
+phần dự trù, không ghi thành 0. Hết tiền HTTP 402, lỗi xác thực, giới hạn lượt hoặc hết ngân sách được tách khỏi lỗi
+chất lượng AI; dừng gửi request mới và báo rõ độ phủ.
 
 ```bash
-uv run python -X utf8 build.py                      # DB demo sạch (đo Thám tử sẽ GHI ĐÈ bảng cases → build lại sau khi đo)
-LLM_API_KEY=... LLM_MODEL_NAME=deepseek-flash uv run python -X utf8 eval/eval_shield_novel.py        # Lá chắn, 24 tin kiểu mới
-LLM_API_KEY=... LLM_MODEL_NAME=deepseek-flash uv run python -X utf8 eval/eval_shield.py out.json     # Lá chắn, 105 tin báo
-LLM_API_KEY=... LLM_MODEL_NAME=deepseek-flash uv run python -X utf8 eval/eval_investigator.py ai.jsonl  # Thám tử, song song 4 ca
+uv run python -X utf8 eval/eval_shield_novel.py      # preflight, chưa gọi API
+uv run python -X utf8 eval/eval_shield.py out.json   # preflight số mẫu đang có
+uv run python -X utf8 eval/eval_investigator.py ai.jsonl --limit 1
+uv run python -X utf8 eval/eval_transfer.py transfers.json --limit 3
+# Chỉ chạy trả phí khi đã chốt tập mẫu và ngân sách:
+LLM_API_KEY=... LLM_MODEL_NAME=deepseek-flash uv run python -X utf8 eval/eval_shield_novel.py --run --limit 2 --max-requests 4 --max-tokens 30000
+LLM_API_KEY=... LLM_MODEL_NAME=deepseek-flash uv run python -X utf8 eval/eval_investigator.py ai.jsonl --run --limit 1 --max-requests 6 --max-tokens 100000
 uv run python -X utf8 eval/score_ai.py ai.jsonl     # chấm Thám tử so với đáp án mô phỏng
 ```
 
-`eval_investigator.py` chạy tiếp được nếu bị ngắt (bỏ qua ca đã có trong file kết quả). Đo xong nhớ `build.py` lại.
+`eval_investigator.py` chạy tiếp được nếu bị ngắt; ca thiếu tiền/quota/ngân sách được phép chạy lại. Chỉ bỏ qua ca có
+cùng model, prompt, workflow, bộ nhớ ngữ cảnh, bộ kiểm chứng và fingerprint nguồn: cutoff/phạm vi cảnh báo, case gốc,
+hồ sơ trong phạm vi cùng snapshot có tổng hợp/coverage. Alias người nhận được chuẩn hóa riêng khi hash; thời điểm
+đọc review không làm đổi hash, nhưng nội dung/thứ tự review vẫn có. Snapshot đọc lỗi thì không dùng kết quả cũ. Đây
+là fingerprint phạm vi đọc có giới hạn, không phải hash toàn bộ database; với thay đổi nguồn ngoài phạm vi đó hoặc
+đổi dataset, dùng file output mới. Mặc định không ghi vào bảng
+`cases`; chỉ `--persist` mới cho phép ghi kết quả. Không cần `build.py` để chuẩn bị một lượt test nhỏ hoặc để phục hồi
+sau một lượt đo mặc định. `build.py` là thao tác reset dữ liệu, không phải bước preflight.
+
+`score_ai.py` báo số ca đã lấy mẫu, số ca chưa chạy, số lỗi tài nguyên và mẫu số thực sự được chấm; lỗi hết tiền không
+biến thành một ca AI bỏ sót kẻ gian. p50/p95 chỉ tính các ca phản hồi thành công và luôn kèm số mẫu.
+
+Đo Lá chắn với corpus bổ sung: `eval_shield_novel.py --cases corpus.jsonl ...`. Mỗi dòng gồm `case_id`, `text`,
+`label` (`scam`, `scam_injection`, `legit`, `victim`), `account` tùy chọn và `source_reference` tùy chọn. Corpus do người
+dùng cung cấp được ghi là chưa xác minh độc lập; không tự đổi nhãn thành “tin thật”. Bản ghi nhãn/đáp án không đưa
+vào request model.
+
+`eval_transfer.py` so luật, AI và kết quả kết hợp trên **cùng** giao dịch nguồn, chia nhóm nạn nhân/kẻ gian/khách thường
+ở tầng chấm điểm. Chỉ dùng tin báo trước thời điểm giao dịch và cờ SIMO/danh bạ tại giao dịch. Không lấy bảng đường dây
+hoặc trạng thái xác minh hiện tại làm dữ liệu quá khứ; thiếu lịch sử này được nêu trong output. Kết quả kết hợp chỉ
+được nâng mức của bản luật. Annotation tin báo đang được giả định có sẵn tại `reported_at`; dataset chưa ghi lịch sử
+thời điểm phân tích/phiên bản annotation. Chưa thể suy độ chính xác trên tiền thật từ bộ mô phỏng này.
 
 ## 1. Thám tử AI — ưu tiên cao nhất
 

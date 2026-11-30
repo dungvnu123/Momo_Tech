@@ -10,7 +10,7 @@ from app.services.tool_llm import ToolMessage
 from app.tools import GraphTools
 from app.types.schemas import AgentContext, ChatResponse
 
-from .schemas import CaseSubmission, InvestigationRequest, InvestigationResult
+from .schemas import CaseSubmission, InvestigationRequest, InvestigationResult, ToolStep
 from .workflow import create_workflow
 
 logger = logging.getLogger(__name__)
@@ -72,10 +72,21 @@ class InvestigationAgent(BaseAgent):
             "tools": tools if tools is not None else self.tools_factory() if self.tools_factory else GraphTools(self.database),
             "calls": [], "steps": [], "turns": 0,
             "case": None, "reason": None, "events": [], "mixed_submit": False,
+            "focus": focus or [request.app_id],
+            "visible_record_sources": [],
         }
         yield "started", {"run_id": run_id, "app_id": request.app_id}
         try:
             async with asyncio.timeout(timeout_budget if timeout_budget is not None else self.timeout_seconds):
+                if any(tool["name"] == "read_case_snapshot" for tool in state["tools"].definitions) and self.max_tool_calls > 1:
+                    source = "snapshot_" + uuid4().hex
+                    result = await asyncio.wait_for(
+                        asyncio.to_thread(state["tools"].call, "read_case_snapshot", {"limit": 20}),
+                        self.operation_timeout,
+                    )
+                    step = ToolStep(tool_call_id=source, name="read_case_snapshot", result={**result, "tool_call_id": source})
+                    state["steps"].append(step)
+                    yield "tool_result", {"run_id": run_id, **step.model_dump(mode="json")}
                 updates = self._get_graph().astream(state, stream_mode="updates",
                                                     config={"recursion_limit": 2 * self.max_tool_calls + 4})
                 async with aclosing(updates):
@@ -89,7 +100,7 @@ class InvestigationAgent(BaseAgent):
         except Exception as error:
             logger.error("Investigation failed, run_id=%s", run_id)
             code = getattr(error, "code", None)
-            state["reason"] = f"provider_error_{code}" if code in {400, 401, 403, 404, 429, 500, 502, 503, 504} else "execution_failed"
+            state["reason"] = f"provider_error_{code}" if code in {400, 401, 402, 403, 404, 429, 500, 502, 503, 504} else "execution_failed"
         case = state["case"]
         if case is None or state["reason"] is not None:
             case = CaseSubmission(verdict="inconclusive", confidence=0,

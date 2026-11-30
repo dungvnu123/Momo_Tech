@@ -25,7 +25,8 @@ class WorkerTests(RealtimeFixture):
         )
         self.assertEqual(case["status"], "completed")
         self.assertEqual(case["transaction_assessments"][0]["transfer_id"], tx)
-        self.assertEqual(case["tool_steps"][1]["result"]["data"]["totals"]["transfer_amount"], 0)
+        scope_read = next(step for step in case["tool_steps"] if step["name"] == "read_case_snapshot")
+        self.assertEqual(scope_read["result"]["data"]["totals"]["transfer_amount"], 0)
         self.assertEqual(
             self.store.q("SELECT verification_status FROM ai_case_recipients")[0][
                 "verification_status"

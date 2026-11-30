@@ -1,3 +1,4 @@
+import copy
 import json
 from app import db as pgdb
 import unittest
@@ -6,6 +7,7 @@ from pydantic import ValidationError
 import test_backend_integration as fixtures
 from app.agents.investigation.schemas import CaseSubmission, ToolStep, submit_definition
 from app.agents.investigation.workflow import validate_submission
+from app.agents.investigation.context import read_evidence
 from test_investigation import ScriptedClient, submission, detailed_submission, turn
 
 
@@ -73,6 +75,70 @@ class InvestigationDecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Read triggering_transfer_id"):
             tools.validate_case(validate_submission(submission("cluster"), [cluster]), [cluster])
 
+    def reopened(self, step, *, source="reopened"):
+        result = read_evidence([step], {"source": step.tool_call_id,
+            "record_ids": [step.result["data"]["transfer"]["record_id"]]})
+        self.assertTrue(result["ok"], result)
+        return ToolStep(tool_call_id=source, name="get_read_evidence", result=copy.deepcopy(result))
+
+    def retrieved_case(self, recommendation="hold"):
+        arguments = self.case(recommendation)
+        arguments["transaction_assessments"][0]["evidence"] = [
+            {"claim": "The exact reopened transaction", "source": "reopened", "record_ids": ["transfers:CK00001"]}]
+        return arguments
+
+    def test_current_retrieval_source_can_ground_the_exact_triggering_transfer(self):
+        tools, step = self.read()
+        reopened = self.reopened(step)
+        case = validate_submission(self.retrieved_case(), [step, reopened])
+        tools.validate_case(case, [step, reopened])
+        self.assertEqual(case.transaction_assessments[0].recommendation, "hold")
+        self.assertEqual(case.transaction_assessments[0].evidence[0].source, "reopened")
+
+    def test_retrieved_transfer_still_enforces_recorded_warning(self):
+        self.store_no_warning()
+        tools, step = self.read()
+        reopened = self.reopened(step)
+        with self.assertRaisesRegex(ValueError, "recorded recipient warning"):
+            tools.validate_case(validate_submission(self.retrieved_case(), [step, reopened]), [step, reopened])
+        tools.validate_case(validate_submission(self.retrieved_case("review"), [step, reopened]), [step, reopened])
+
+    def store_no_warning(self):
+        with pgdb.connect(self.fixture.database) as db:
+            db.execute("UPDATE transfers SET simo_flag='False'")
+            db.execute("DELETE FROM reports")
+
+    def test_retrieval_rejects_changed_record_wrong_owner_or_missing_original(self):
+        tools, step = self.read()
+        for change in ("amount", "app_ids", "source_read", "direct_transfer"):
+            with self.subTest(change=change):
+                reopened = self.reopened(step)
+                data = reopened.result["data"]
+                if change == "amount":
+                    data["retrieved_records"][0]["record"]["amount"] += 1
+                elif change == "app_ids":
+                    data["retrieved_records"][0]["app_ids"] = ["OTHER"]
+                elif change == "source_read":
+                    data["source_read"] = "unknown"
+                else:
+                    data["transfer"] = {**step.result["data"]["transfer"], "simo_flag": False}
+                with self.assertRaisesRegex(ValueError, "Retrieved"):
+                    tools.validate_case(validate_submission(self.retrieved_case(), [step, reopened]), [step, reopened])
+
+    def test_hold_cannot_borrow_warning_from_an_uncited_source(self):
+        self.store_no_warning()
+        tools, clean = self.read()
+        with pgdb.connect(self.fixture.database) as db:
+            db.execute("UPDATE transfers SET simo_flag='True' WHERE transfer_id='CK00001'")
+        warned_result = tools.call("get_transfer", {"transfer_id": "CK00001"})
+        warned = ToolStep(tool_call_id="warning-read", name="get_transfer", result=warned_result)
+        case = validate_submission(self.case(), [clean, warned])
+        with self.assertRaisesRegex(ValueError, "recorded recipient warning"):
+            tools.validate_case(case, [clean, warned])
+        arguments = self.case()
+        arguments["transaction_assessments"][0]["evidence"][0]["source"] = "warning-read"
+        tools.validate_case(validate_submission(arguments, [clean, warned]), [clean, warned])
+
     def test_hold_without_recorded_warning_is_rejected(self):
         with pgdb.connect(self.fixture.database) as db:
             db.execute("UPDATE transfers SET simo_flag='False'")
@@ -116,8 +182,8 @@ class InvestigationDecisionTests(unittest.TestCase):
         self.assertEqual(case["status"], "completed")
         self.assertEqual(case["confidence"], 0.31)
         self.assertEqual(case["transaction_assessments"][0]["transfer_id"], "CK00001")
-        self.assertFalse(case["tool_steps"][2]["result"]["ok"])
-        self.assertTrue(case["tool_steps"][3]["result"]["ok"])
+        submissions = [step for step in case["tool_steps"] if step["name"] == "submit_case"]
+        self.assertEqual([step["result"]["ok"] for step in submissions], [False, True])
 
     def test_reports_are_joined_for_all_transfers_even_same_name_or_late(self):
         with pgdb.connect(self.fixture.database) as db:

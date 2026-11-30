@@ -10,6 +10,7 @@ from app.core.clock import vntime_now
 
 from .schemas import ChatAnswer
 from .planning import prepare_evidence
+from .context import history_messages
 
 
 class ChatAgent(BaseAgent):
@@ -33,7 +34,7 @@ class ChatAgent(BaseAgent):
                 ),
             )
         ]
-        messages.extend(ToolMessage(role=role, content=content) for role, content in history)
+        messages.extend(history_messages(history))
         messages.append(ToolMessage(role="user", content=message))
         definitions = tools.definitions() + [
             {

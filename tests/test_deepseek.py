@@ -7,10 +7,11 @@ from unittest.mock import AsyncMock, patch
 import httpx
 from fastapi.testclient import TestClient
 
-from app.services.deepseek_client import DeepSeekToolClient
+from app.services.deepseek_client import DeepSeekToolClient, to_deepseek_messages
 from app.services.llm_client import LLMNotConfiguredError
 from app.services.llm_factory import configured_tool_client
-from app.services.tool_llm import ToolMessage, UnconfiguredToolLLMClient
+from app.services.llm_usage import llm_feature
+from app.services.tool_llm import ToolCall, ToolMessage, UnconfiguredToolLLMClient
 
 
 def completion(*, content="Xin chào", tool_calls=None, finish_reason="stop", **message):
@@ -121,6 +122,103 @@ class DeepSeekAdapterTests(unittest.IsolatedAsyncioTestCase):
         with self.transport(handler):
             await client.complete([ToolMessage(role="user", content="Hi")], [])
         self.assertEqual(str(requests[0].url), "https://api.deepseek.com/v1/chat/completions")
+
+    def test_json_compaction_preserves_source_strings_and_numeric_literals(self):
+        arguments = {"app_id": "HS  01", "note": 'Giữ nguyên "hai  dấu cách"\nở nguồn'}
+        messages = [
+            ToolMessage(role="user", content="Văn bản  nguồn\nphải giữ nguyên"),
+            ToolMessage(role="assistant", tool_calls=[ToolCall(id="one", name="read", arguments=arguments)]),
+            ToolMessage(role="tool", tool_call_id="one", content=' { "amount": 1.2300, "text": "A  B", "ids": ["01", "02"] } '),
+        ]
+        payload = to_deepseek_messages(messages)
+        self.assertEqual(payload[0]["content"], messages[0].content)
+        self.assertEqual(json.loads(payload[1]["tool_calls"][0]["function"]["arguments"]), arguments)
+        self.assertEqual(payload[2]["content"], '{"amount":1.2300,"text":"A  B","ids":["01","02"]}')
+        self.assertEqual(json.loads(payload[2]["content"]), json.loads(messages[2].content))
+
+    async def test_usage_log_contains_only_safe_counts_and_feature_metadata(self):
+        observations = []
+        result = completion(content="Private provider answer")
+        result.update(id="response-1", usage={
+            "prompt_tokens": 120, "completion_tokens": 15, "total_tokens": 135,
+            "prompt_tokens_details": {"cached_tokens": 80},
+            "private_payload": "DO_NOT_LOG",
+        })
+        client = DeepSeekToolClient(api_key="private-api-key", model="deepseek-flash", usage_observer=observations.append)
+        with self.transport(lambda request: httpx.Response(200, json=result)), self.assertLogs("app.llm.usage", level="INFO") as logs:
+            with llm_feature("shield_test"):
+                await client.complete([ToolMessage(role="user", content="Private customer input")], [])
+        record = observations[0]
+        self.assertEqual(record["feature"], "shield_test")
+        self.assertEqual(record["response_id"], "response-1")
+        self.assertEqual((record["input_tokens"], record["cache_hit_tokens"], record["cache_miss_tokens"]), (120, 80, 40))
+        self.assertEqual((record["output_tokens"], record["total_tokens"], record["status_code"]), (15, 135, 200))
+        for secret in ("private-api-key", "Private customer input", "Private provider answer", "DO_NOT_LOG"):
+            self.assertNotIn(secret, "\n".join(logs.output))
+
+    async def test_budget_hook_can_stop_before_any_http_request(self):
+        sent, observations = [], []
+
+        def stop(payload):
+            self.assertNotIn("headers", payload)
+            raise RuntimeError("Budget exhausted")
+
+        client = DeepSeekToolClient(api_key="test-key", model="deepseek-flash", before_request=stop, usage_observer=observations.append)
+        with self.transport(lambda request: sent.append(request)):
+            with self.assertRaisesRegex(RuntimeError, "Budget exhausted"):
+                await client.complete([ToolMessage(role="user", content="Hi")], [])
+        self.assertEqual(sent, [])
+        self.assertEqual(observations, [])
+
+    async def test_observer_records_each_retry_without_retrying_insufficient_balance(self):
+        for first_status, expected in ((503, 2), (402, 1)):
+            sent, observations, before_calls = [], [], []
+
+            def handler(request):
+                sent.append(request)
+                return httpx.Response(first_status, json={"error": {"message": "DO_NOT_LOG"}}) if len(sent) == 1 else httpx.Response(200, json=completion())
+
+            client = DeepSeekToolClient(
+                api_key="test-key", model="deepseek-flash",
+                before_request=lambda payload: before_calls.append(payload["model"]),
+                usage_observer=observations.append,
+            )
+            with self.subTest(status=first_status), self.transport(handler), patch("app.services.deepseek_client.asyncio.sleep", new=AsyncMock()):
+                if first_status == 402:
+                    with self.assertRaises(httpx.HTTPStatusError) as raised:
+                        await client.complete([ToolMessage(role="user", content="Hi")], [])
+                    self.assertEqual(raised.exception.reason, "insufficient_balance")
+                    self.assertIn("balance", str(raised.exception))
+                    self.assertNotIn("DO_NOT_LOG", str(raised.exception))
+                else:
+                    await client.complete([ToolMessage(role="user", content="Hi")], [])
+            self.assertEqual(len(sent), expected)
+            self.assertEqual(len(before_calls), expected)
+            self.assertEqual(len(observations), expected)
+            self.assertEqual(observations[0]["status_code"], first_status)
+            self.assertIsNone(observations[0]["total_tokens"])
+
+    async def test_usage_observer_sees_timeouts_and_cannot_discard_a_valid_answer(self):
+        observations = []
+
+        def timeout(request):
+            raise httpx.ReadTimeout("Private network detail", request=request)
+
+        client = DeepSeekToolClient(api_key="test-key", model="deepseek-flash", usage_observer=observations.append)
+        with self.transport(timeout):
+            with self.assertRaises(TimeoutError):
+                await client.complete([ToolMessage(role="user", content="Hi")], [])
+        self.assertEqual(observations[0]["error_code"], "timeout")
+        self.assertIsNone(observations[0]["status_code"])
+        self.assertIsNone(observations[0]["total_tokens"])
+
+        def broken_observer(record):
+            raise RuntimeError("Private observer detail")
+
+        client.usage_observer = broken_observer
+        with self.transport(lambda request: httpx.Response(200, json=completion())), self.assertLogs("app.llm.usage", level="WARNING") as logs:
+            self.assertEqual((await client.complete([ToolMessage(role="user", content="Hi")], [])).text, "Xin chào")
+        self.assertNotIn("Private observer detail", "\n".join(logs.output))
 
     async def test_incomplete_or_empty_responses_are_rejected(self):
         for response in (

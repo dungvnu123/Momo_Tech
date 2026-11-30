@@ -1,5 +1,6 @@
 import json
 from app.services.tool_llm import ModelTurn, ToolCall
+from app.agents.investigation.context import visible_reads
 
 
 class RealtimeClient:
@@ -10,7 +11,7 @@ class RealtimeClient:
         pass
 
     async def complete(self, messages, definitions):
-        reads = [json.loads(m.content) for m in messages if m.role == "tool"]
+        reads = visible_reads(messages)
         names = {d["name"] for d in definitions}
         if "triage" in names:
             payload = json.loads(next((m.content for m in messages if m.role == "user")))
@@ -27,17 +28,20 @@ class RealtimeClient:
                     ]
                 },
             )
-        elif not reads:
-            name, args = ("get_cluster", {})
-        elif len(reads) == 1:
-            name, args = ("cluster_money_flow", {})
-        elif reads[0]["data"].get("triggering_transfer_id") and len(reads) == 2:
-            name, args = (
-                "get_transfer",
-                {"transfer_id": reads[0]["data"]["triggering_transfer_id"]},
-            )
         else:
-            scope = reads[1]
+            scope = next((read for read in reads if read["tool"] in {"read_case_snapshot", "cluster_money_flow"}), None)
+            if scope is None:
+                name = "read_case_snapshot" if "read_case_snapshot" in names else "cluster_money_flow"
+                self.calls.append(name)
+                return ModelTurn(tool_calls=[ToolCall(id=f"live-call-{len(self.calls)}", name=name, arguments={})])
+            focused = scope["data"].get("triggering_transfer_id")
+            transaction_source = next((read for read in reads if focused and (
+                read["data"].get("transfer", {}).get("transfer_id") == focused
+                or any(row["transfer_id"] == focused for row in read["data"].get("transfers", []))
+            )), None)
+            if focused and transaction_source is None:
+                self.calls.append("get_transfer")
+                return ModelTurn(tool_calls=[ToolCall(id=f"live-call-{len(self.calls)}", name="get_transfer", arguments={"transfer_id": focused})])
             proof = {
                 "claim": "The scoped records require verification",
                 "source": scope["tool_call_id"],
@@ -69,7 +73,6 @@ class RealtimeClient:
                     for a in scope["data"]["application_summaries"]
                 ],
             }
-            focused = reads[0]["data"].get("triggering_transfer_id")
             if focused:
                 args["transaction_assessments"] = [
                     {
@@ -79,7 +82,7 @@ class RealtimeClient:
                         "evidence": [
                             {
                                 "claim": "Exact triggering transaction",
-                                "source": reads[2]["tool_call_id"],
+                                "source": transaction_source["tool_call_id"],
                             }
                         ],
                     }

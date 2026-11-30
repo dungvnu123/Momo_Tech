@@ -51,7 +51,7 @@ class FocusClient:
         pass
 
     async def complete(self, messages, definitions):
-        reads = [m for m in messages if m.role == "tool"]
+        reads = next(json.loads(m.content)["evidence_context"]["reads"] for m in messages if '"evidence_context"' in m.content)
         if not reads:
             self.passes += 1
             if self.fail_after is not None and self.passes > self.fail_after:
@@ -136,7 +136,8 @@ class AssessmentCoverageTests(unittest.IsolatedAsyncioTestCase):
 
         class ReportClient(FocusClient):
             async def complete(self, messages, definitions):
-                if sum(m.role == "tool" for m in messages) == 1:
+                reads = next(json.loads(m.content)["evidence_context"]["reads"] for m in messages if '"evidence_context"' in m.content)
+                if len(reads) == 1:
                     return turn("reports", "reports_mentioning", {})
                 return await super().complete(messages, definitions)
 

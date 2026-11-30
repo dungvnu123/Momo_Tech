@@ -72,8 +72,9 @@ class InvestigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.case.verdict, "benign")
         self.assertEqual(result.conversation_id, "conv")
         self.assertEqual(len(result.steps), 2)
-        self.assertEqual(client.history[1][-1].tool_call_id, "read-1")
-        self.assertEqual(json.loads(client.history[1][-1].content)["tool_call_id"], "read-1")
+        memory = next(json.loads(m.content)["evidence_context"] for m in client.history[1] if '"evidence_context"' in m.content)
+        self.assertEqual(memory["reads"][0]["sources"], ["read-1"])
+        self.assertEqual(memory["reads"][0]["data"]["application"]["app_id"], "A")
 
     async def test_invalid_evidence_can_be_repaired(self):
         client = ScriptedClient(turn("read-1", "get_application", {"app_id": "A"}),
@@ -126,7 +127,7 @@ class InvestigationTests(unittest.IsolatedAsyncioTestCase):
         client = ScriptedClient(*(turn(str(index), "get_application", {"app_id": "A"}) for index in range(12)))
         result = await self.agent(client).investigate("A")
         self.assertLessEqual(len(result.steps), 12)
-        self.assertEqual(len(client.history), 12)
+        self.assertEqual(len(client.history), 11)
         self.assertEqual(client.offered_tools[-1], ["submit_case"])
         self.assertEqual(result.reason, "max_tool_calls_reached")
         self.assertEqual(result.case.confidence, 0)
@@ -149,8 +150,9 @@ class InvestigationTests(unittest.IsolatedAsyncioTestCase):
         client = ScriptedClient(batch, turn("finish", "submit_case", submission("read-2")))
         result = await self.agent(client).investigate("A")
         self.assertEqual(result.status, "completed")
-        tool_messages = [message for message in client.history[-1] if message.role == "tool"]
-        self.assertEqual([message.tool_call_id for message in tool_messages], ["read-1", "read-2"])
+        memory = next(json.loads(m.content)["evidence_context"] for m in client.history[-1] if '"evidence_context"' in m.content)
+        self.assertEqual([source for read in memory["reads"] for source in read["sources"]], ["read-1", "read-2"])
+        self.assertEqual([step.tool_call_id for step in result.steps[:2]], ["read-1", "read-2"])
 
     async def test_duplicate_ids_fail_closed(self):
         batch = [ToolCall(id="same", name="neighbors", arguments={"node_id": "app:A"})] * 2

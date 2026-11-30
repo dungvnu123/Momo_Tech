@@ -8,6 +8,7 @@ from fastapi import HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.agents.chat import ChatAgent
+from app.services.json_payload import compact_json
 from app.services.llm_client import LLMNotConfiguredError
 from app.backend.wallet.runtime import me
 
@@ -102,7 +103,7 @@ def register(router, wallet, application):
                     history.extend(
                         [
                             ("user", content[:6000]),
-                            ("assistant", json.dumps(previous, ensure_ascii=False)[:10000]),
+                            ("assistant", compact_json(previous)),
                         ]
                     )
                     inputs.append(content)

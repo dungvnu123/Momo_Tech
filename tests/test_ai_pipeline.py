@@ -14,6 +14,7 @@ from app.ai.pipeline.schemas import PipelineRequest
 from app.graph.ai_store import AIStore
 from app.main import create_app
 from app.services.tool_llm import ModelTurn, ToolCall
+from app.agents.investigation.context import visible_reads
 
 
 def backend_digest(database):
@@ -56,20 +57,22 @@ class PipelineClient:
             output = {"decisions": [{"cluster_id": c["cluster_id"], "decision": "skip" if self.skip else "investigate",
                                      "suspected_type": None, "reason": "Review available report and graph evidence"} for c in payload["clusters"]]}
         else:
-            previous = [json.loads(m.content) for m in messages if m.role == "tool"]
-            if not previous:
+            previous = visible_reads(messages)
+            scope = next((read for read in previous if read["tool"] in {"read_case_snapshot", "cluster_money_flow"}), None)
+            if scope is None:
                 name, output = "cluster_money_flow", {"cluster_id": "C1"}
-            elif len(previous) == 1:
-                name, output = "get_application", {"app_id": "A"}
             else:
+                target = next(row for row in scope["data"]["application_summaries"] if row["app_id"] == "A")
+                proof = {"claim": "Indexed self-report and application snapshot", "source": scope["tool_call_id"],
+                         "record_ids": [target["record_id"]]}
                 name, output = "submit_case", {"verdict": "victims", "confidence": .7,
-                    "members": [], "victims": ["A"], "evidence": [{"claim": "Indexed victim report", "source": previous[-1]["tool_call_id"]}],
+                    "members": [], "victims": ["A"], "evidence": [proof],
                     "benign_explanation": "Considered an ordinary transfer; an indexed self-report calls for support", "actions": ["Verify with customer"]}
                 output["cluster_assessment"] = {"level": "suspicious", "reason": "Report-linked transfer needs review",
-                    "evidence": [{"claim": "Cluster flow and reports observed", "source": previous[0]["tool_call_id"]}],
+                    "evidence": [{"claim": "Cluster flow and reports observed", "source": scope["tool_call_id"]}],
                     "limitations": ["Only part of the reports are indexed"]}
                 output["application_assessments"] = [{"app_id": "A", "role": "possible_victim", "reason": "Indexed self-report",
-                    "evidence": [{"claim": "Self-report belongs to A", "source": previous[-1]["tool_call_id"]}]}]
+                    "evidence": [proof]}]
         self.inputs.extend(m.content for m in messages if m.role == "user")
         self.calls.append(name)
         return ModelTurn(tool_calls=[ToolCall(id=f"call-{len(self.calls)}", name=name, arguments=output)])
@@ -103,8 +106,8 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         result = await runner.run(self.config())
         self.assertEqual(result["status"], "completed", result)
         self.assertEqual(client.calls, ["report_verdict", "er_decisions", "triage",
-                                       "cluster_money_flow", "get_application", "submit_case",
-                                       "cluster_money_flow", "get_application", "submit_case"])
+                                       "cluster_money_flow", "submit_case",
+                                       "cluster_money_flow", "submit_case"])
         coverage = result["clusters"][0]["assessment_coverage"]
         self.assertEqual(coverage["stop_reason"], "no_progress")
         self.assertEqual(coverage["assessed"], 1)

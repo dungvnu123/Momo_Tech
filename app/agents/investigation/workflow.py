@@ -1,15 +1,17 @@
 import asyncio
-import json
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
 from pydantic import ValidationError
 
+from app.services.json_payload import compact_json
 from app.services.tool_llm import ModelTurn, ToolMessage
 from app.tools import GraphTools
 
 from .schemas import CaseSubmission, ToolStep, submit_definition
 from .assessments import validate_assessments
+from .context import (READ_EVIDENCE, model_messages, read_evidence,
+                      evidence_context, visible_record_sources, validate_visible_evidence)
 
 
 class InvestigationState(TypedDict):
@@ -24,6 +26,8 @@ class InvestigationState(TypedDict):
     reason: str | None
     events: list[dict]
     mixed_submit: bool
+    focus: list[str]
+    visible_record_sources: list
 
 
 def known_applications(steps: list[ToolStep]) -> set[str]:
@@ -62,6 +66,10 @@ def validate_submission(arguments: dict, steps: list[ToolStep]) -> CaseSubmissio
         data = step.result.get("data", {})
         if data.get("victim_self_report_count", 0) > 0:
             protected.add(data.get("application", {}).get("app_id"))
+        protected.update(data.get("protected_victim_app_ids", []))
+        for row in data.get("application_summaries", []):
+            if row.get("possible_victim_signal") or row.get("victim_self_report_count"):
+                protected.add(row.get("app_id"))
         for report in data.get("reports", []):
             if report.get("reporter_is_victim"):
                 protected.update(report.get("reporter_app_ids", []))
@@ -73,10 +81,10 @@ def validate_submission(arguments: dict, steps: list[ToolStep]) -> CaseSubmissio
 def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, require_assessments=False):
     async def model_node(state: InvestigationState):
         remaining = max_tool_calls - len(state["steps"])
-        definitions = [submit_definition()] if remaining == 1 else state["tools"].definitions + [submit_definition()]
-        first = state["messages"][0]
-        messages = [first.model_copy(update={"content": first.content + f"\nNgân sách còn {remaining} tool call, tính cả submit_case. "
-                                         "Lượt cuối chỉ được nộp kết luận; nếu thiếu dữ liệu chọn inconclusive."}), *state["messages"][1:]]
+        finalizing = remaining == 1 or remaining <= 2 and bool(state["steps"])
+        definitions = [submit_definition()] if finalizing else state["tools"].definitions + [READ_EVIDENCE, submit_definition()]
+        context = evidence_context(state["steps"], focus=state.get("focus") or [state["app_id"]])
+        messages = model_messages(state, remaining=remaining, context=context)
         response = await asyncio.wait_for(client.complete(messages, definitions), operation_timeout)
         response = ModelTurn.model_validate(response)
         ids = [call.id for call in response.tool_calls]
@@ -88,14 +96,14 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
             reason = "reused_tool_call_id"
         elif len(state["steps"]) + len(ids) > max_tool_calls:
             reason = "max_tool_calls_reached"
-        elif remaining == 1 and any(call.name != "submit_case" for call in response.tool_calls):
+        elif finalizing and any(call.name != "submit_case" for call in response.tool_calls):
             reason = "max_tool_calls_reached"
         return {
             "messages": [*state["messages"], ToolMessage(role="assistant", content=response.text,
                                                        tool_calls=response.tool_calls,
                                                        provider_content=response.provider_content)],
             "calls": response.tool_calls, "turns": state["turns"] + 1, "reason": reason,
-            # nộp kết luận kèm tool khác: vẫn chạy các tool kia, lần nộp nhận lỗi để nộp lại riêng (không huỷ cả phiên)
+            "visible_record_sources": visible_record_sources(context),
             "mixed_submit": len(ids) > 1 and any(call.name == "submit_case" for call in response.tool_calls),
             "events": [{"event": "model_step", "data": {"turn": state["turns"] + 1,
                         "requested_tools": [call.name for call in response.tool_calls]}}],
@@ -113,6 +121,7 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
                 candidate = validate_submission(call.arguments, steps)
                 scope = state["tools"].assessment_scope(state["app_id"], state.get("cluster_id")) if require_assessments else known_applications(steps)
                 candidate = validate_assessments(candidate, steps, scope, required=require_assessments)
+                validate_visible_evidence(candidate, steps, state.get("visible_record_sources", []))
                 if hasattr(state["tools"], "validate_case"):
                     state["tools"].validate_case(candidate, steps)
                 case = candidate
@@ -130,6 +139,8 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
                     step.tool_call_id for step in steps if step.result.get("ok") and step.name != "submit_case"
                 ]
                 result["observed_app_ids"] = sorted(known_applications(steps))
+        elif call.name == "get_read_evidence":
+            result = read_evidence(steps, call.arguments)
         else:
             result = await asyncio.wait_for(
                 asyncio.to_thread(state["tools"].call, call.name, call.arguments), operation_timeout,
@@ -138,7 +149,7 @@ def create_workflow(client, *, max_tool_calls: int, operation_timeout: float, re
         step = ToolStep(tool_call_id=call.id, name=call.name, result=result)
         steps.append(step)
         messages.append(ToolMessage(role="tool", tool_call_id=call.id,
-                                    content=json.dumps(result, ensure_ascii=False)))
+                                    content=compact_json(result)))
         events.append({"event": "tool_result", "data": step.model_dump(mode="json")})
         reason = "max_tool_calls_reached" if case is None and len(steps) >= max_tool_calls else None
         return {"messages": messages, "steps": steps, "case": case, "reason": reason,

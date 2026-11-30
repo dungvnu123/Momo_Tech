@@ -1,37 +1,71 @@
-# path: eval/score_ai.py
-# Chấm Thám tử AI theo cách nó thực sự kết luận: đánh giá CỤM (suspicious = đường dây nghi vấn) + vai trò từng hồ sơ.
-import collections, json, sys
+"""Score AI outcomes separately from unavailable API funds, quota or budgets."""
+import argparse
+import collections
+import json
+import sys
 from pathlib import Path
 
-rows = [json.loads(l) for l in Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()]
-gt = json.load(open("data/ground_truth.json", encoding="utf-8"))
-fraud = {a for r in gt["fraud_rings"] for a in r["app_ids"]}
-victims = {a for v in gt["victims"] for a in v["app_ids"]}
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.common import latencies, load_jsonl, resource_error
 
 
-def line(flagged, vflag):
-    hit = flagged & fraud
-    return (f"kẻ gian {len(hit)}/{len(fraud)} · báo nhầm vô hại {len(flagged - fraud - victims)} · nạn nhân bị coi là gian "
-            f"{len(flagged & victims)} · nạn nhân nhận ra {len(vflag & victims)}/{len(victims)} · kẻ gian bị coi là nạn nhân "
-            f"{len(vflag & fraud)} · độ chính xác {len(hit) / max(len(flagged), 1):.0%}")
+def score(rows, truth):
+    rows = list({row["alert_id"]: row for row in rows}.values())
+    limited = [row for row in rows if row.get("resource_error") or resource_error(row.get("reason"))]
+    eligible = [row for row in rows if row not in limited]
+    completed = [row for row in eligible if row.get("status") == "completed"]
+    planned = max((row.get("selected_case_count", len(rows)) for row in rows), default=0)
+    scope = {app for row in eligible for app in row.get("app_ids", [])}
+    fraud = {app for ring in truth["fraud_rings"] for app in ring["app_ids"]} & scope
+    victims = {app for group in truth["victims"] for app in group["app_ids"]} & scope
+
+    def quality(flagged, recognized, population=scope):
+        known_fraud, known_victims = fraud & population, victims & population
+        hits = flagged & known_fraud
+        return {"fraud_found": len(hits), "fraud_in_scope": len(known_fraud),
+                "benign_flagged": len(flagged - known_fraud - known_victims), "victims_as_offenders": len(flagged & known_victims),
+                "victims_recognized": len(recognized & known_victims), "victims_in_scope": len(known_victims),
+                "fraud_as_victims": len(recognized & known_fraud),
+                "precision": len(hits) / len(flagged) if flagged else None}
+
+    ai_victims = {app for row in completed for app, role in (row.get("roles") or {}).items() if role == "possible_victim"}
+    ai_victims |= {app for row in completed for app in row.get("victims", [])}
+    cluster_flags = {app for row in completed if row.get("cluster_level") == "suspicious" for app in row["app_ids"]} - ai_victims
+    participants = {app for row in completed for app, role in (row.get("roles") or {}).items() if role == "suspected_participant"}
+    baseline = [row for row in eligible if row.get("baseline_mode") in {"mock", "rules"}]
+    baseline_scope = {app for row in baseline for app in row.get("app_ids", [])}
+    rule_flags = {app for row in baseline if row.get("rule_verdict") == "fraud_ring" for app in row.get("rule_members", [])}
+    rule_victims = {app for row in baseline for app in row.get("rule_victims", [])}
+    return {
+        "attempted_alerts": len(rows), "resource_limited_alerts": len(limited),
+        "quality_evaluable_alerts": len(eligible), "completed_alerts": len(completed),
+        "completion_rate": len(completed) / len(eligible) if eligible else None,
+        "planned_alerts": planned, "unattempted_alerts": max(0, planned - len(rows)),
+        "quality_run_complete": not limited and bool(rows) and len(rows) == planned,
+        "scope": "Selected, non-resource-limited alert snapshots; synthetic labels are not production accuracy.",
+        "ai_cluster_suspicion": quality(cluster_flags, ai_victims),
+        "ai_individual_roles": quality(participants, ai_victims),
+        "stored_rule_baseline": quality(rule_flags, rule_victims, baseline_scope) if baseline else None,
+        "rule_baseline_alerts": len(baseline),
+        "non_rule_baselines_excluded": len(eligible) - len(baseline),
+        "statuses": dict(collections.Counter(row.get("status") for row in rows)),
+        "resource_errors": dict(collections.Counter(row.get("resource_error") or resource_error(row.get("reason")) for row in limited)),
+        "model_failure_reasons": dict(collections.Counter(row.get("reason") for row in eligible if row.get("status") != "completed")),
+        "latency": latencies(rows),
+    }
 
 
-rule_flag = set().union(*[set(r["rule_members"]) for r in rows if r["rule_verdict"] == "fraud_ring"])
-rule_vic = set().union(*[set(r["rule_victims"]) for r in rows])
-ai_vic = {a for r in rows for a, role in (r.get("roles") or {}).items() if role == "possible_victim"} | set().union(*[set(r["victims"]) for r in rows])
-ai_flag = {a for r in rows if r.get("cluster_level") == "suspicious" for a in r["app_ids"]} - ai_vic
-ai_part = {a for r in rows for a, role in (r.get("roles") or {}).items() if role == "suspected_participant"}
-print(f"{len(rows)} ca")
-print("LUẬT                 :", line(rule_flag, rule_vic))
-print("AI (cụm suspicious)  :", line(ai_flag, ai_vic))
-print("AI (gán vai trò nghi):", line(ai_part, ai_vic))
-print("trạng thái:", dict(collections.Counter(r["status"] for r in rows)), "· lý do:", dict(collections.Counter(r["reason"] for r in rows if r["status"] != "completed")))
-print("mức cụm:", dict(collections.Counter(r.get("cluster_level") for r in rows)))
-print("vai trò:", dict(collections.Counter(role for r in rows for role in (r.get("roles") or {}).values())))
-print("TB bước/ca:", round(sum(r["steps"] for r in rows) / len(rows), 1), "· TB giây/ca:", round(sum(r["seconds"] for r in rows) / len(rows), 1))
-by_ring = collections.defaultdict(lambda: [0, 0])
-ring = {a: r["ring"] for r in gt["fraud_rings"] for a in r["app_ids"]}
-for a in fraud:
-    by_ring[ring[a]][1] += 1
-    by_ring[ring[a]][0] += a in ai_flag
-print("AI theo đường dây:", {k: f"{v[0]}/{v[1]}" for k, v in sorted(by_ring.items())})
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("input", type=Path)
+    parser.add_argument("--ground-truth", type=Path, default=Path("data/ground_truth.json"))
+    args = parser.parse_args(argv)
+    rows, invalid = load_jsonl(args.input)
+    result = score(rows, json.loads(args.ground_truth.read_text(encoding="utf-8")))
+    result["invalid_log_lines"] = invalid
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return result
+
+
+if __name__ == "__main__":
+    main()

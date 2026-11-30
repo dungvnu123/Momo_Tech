@@ -129,7 +129,8 @@ class BackendIntegrationTests(unittest.TestCase):
         self.assertEqual(events[-1]["case"]["status"], "completed")
         stored = client.app.state.backend_tools.q("SELECT body FROM cases")[0]
         self.assertEqual(json.loads(stored["body"])["victims"], ["A"])
-        self.assertEqual(len(json.loads(stored["body"])["tool_steps"]), 2)
+        self.assertEqual([step["name"] for step in json.loads(stored["body"])["tool_steps"]],
+                         ["read_case_snapshot", "cluster_money_flow", "submit_case"])
         self.assertEqual(client.get("/").status_code, 200)
         self.assertEqual(client.get("/flows/").status_code, 200)
         self.assertIn("/api/ai/shield/analyze", client.get("/openapi.json").json()["paths"])

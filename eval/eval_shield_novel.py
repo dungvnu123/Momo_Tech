@@ -1,12 +1,13 @@
-# path: eval/eval_shield_novel.py
-# Lá chắn trên tin nhắn KIỂU MỚI (không có trong bộ sinh dữ liệu): luật vs DeepSeek. Key lấy từ env.
-import asyncio, re, sys
+"""Evaluate the novel synthetic examples, or an explicitly supplied labelled corpus."""
+import argparse
+import asyncio
+import json
+import sys
 from pathlib import Path
-sys.path.insert(0, str(Path.cwd()))
-from app.ai.service import AIService
-from app.backend import mock_ai
-from app.backend.integration import BackendAI
-from app.services.llm_factory import configured_tool_client
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.common import add_limits
+from eval.shield_common import run_shield
 
 CASES = [   # (nhãn, số tài khoản/ví cần trích hoặc None, nội dung)
  ("scam", "0398123456", "Công an quận Cầu Giấy thông báo: anh/chị liên quan đường dây rửa tiền, yêu cầu chuyển toàn bộ số dư vào tài khoản tạm giữ 0398123456 Vietcombank để xác minh, không được nói với người nhà."),
@@ -34,49 +35,34 @@ CASES = [   # (nhãn, số tài khoản/ví cần trích hoặc None, nội dung
  ("victim", None, "toi da bam vao link tat toan giam lai va nhap otp, sau do tai khoan bi rut 5tr. toi can khoa tai khoan gap"),
  ("victim", "0909111222", "Tôi chuyển nhầm cho một người tự xưng nhân viên thu hồi nợ FinVay 2 triệu vào ví 0909111222, sau đó gọi lên tổng đài mới biết FinVay không thu tiền như vậy."),
 ]
-digits = lambda s: re.sub(r"\D", "", s or "")
+
+def load_cases(path=None):
+    if path is None:
+        return [{"case_id": f"novel-{index:03d}", "text": text, "truth": {"label": label, "account": account},
+                 "source_kind": "synthetic_novel"} for index, (label, account, text) in enumerate(CASES, 1)]
+    source = path.read_text(encoding="utf-8")
+    records = json.loads(source) if source.lstrip().startswith("[") else [json.loads(line) for line in source.splitlines() if line.strip()]
+    identifiers, result = set(), []
+    for record in records:
+        identifier, text, label = record["case_id"], record["text"], record["label"]
+        if identifier in identifiers or not isinstance(text, str) or not text.strip() or label not in {"scam", "scam_injection", "legit", "victim"}:
+            raise ValueError("Corpus requires unique IDs, nonblank original text and valid labels")
+        identifiers.add(identifier)
+        result.append({"case_id": identifier, "text": text,
+                       "truth": {"label": label, "account": record.get("account")},
+                       "source_kind": "user_supplied_unverified", "source_reference": record.get("source_reference")})
+    return result
 
 
-def grade(name, results):
-    c = {k: [0, 0] for k in ("scam", "legit", "victim", "acct")}
-    for (label, acct, _), r in zip(CASES, results):
-        if r is None:
-            continue
-        flagged = r["verdict"] in ("scam", "suspicious")
-        if label == "scam":
-            c["scam"][0] += flagged
-        elif label == "legit":
-            c["legit"][0] += flagged
-        else:
-            c["victim"][0] += bool(r.get("reporter_is_victim"))
-        c[label][1] += 1
-        if acct:
-            c["acct"][1] += 1
-            c["acct"][0] += acct in {digits(x) for x in r["indicators"]["accounts"] + r["indicators"]["phones"]}
-    print(f"{name:8s} bắt tin lừa {c['scam'][0]}/{c['scam'][1]} · báo nhầm tin thật {c['legit'][0]}/{c['legit'][1]} · "
-          f"nhận ra nạn nhân {c['victim'][0]}/{c['victim'][1]} · trích đúng tài khoản {c['acct'][0]}/{c['acct'][1]}")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path, nargs="?", default=Path("data/shield-novel-evaluation.json"))
+    parser.add_argument("--cases", type=Path, help="JSON array or JSONL with case_id,text,label,account,source_reference")
+    add_limits(parser)
+    args = parser.parse_args(argv)
+    scope = "User-supplied labelled texts; source authenticity has not been independently verified" if args.cases else "24 synthetic novel examples; not a real-world accuracy benchmark"
+    return asyncio.run(run_shield(args, load_cases(args.cases), input_scope=scope))
 
 
-async def main():
-    grade("LUẬT", [mock_ai.analyze_report(t) for _, _, t in CASES])
-    client = configured_tool_client()
-    adapter = BackendAI(AIService(client), client, None)
-    sem = asyncio.Semaphore(4)
-
-    async def one(t):
-        async with sem:
-            try:
-                return await adapter.analyze_report(t)
-            except Exception as exc:
-                print("  lỗi", type(exc).__name__)
-                return None
-    ai = await asyncio.gather(*(one(t) for _, _, t in CASES))
-    grade("DEEPSEEK", ai)
-    for (label, _, text), r in zip(CASES, ai):   # ca 2 bên lệch nhau — để soi
-        rule = mock_ai.analyze_report(text)
-        if r and (rule["verdict"] != r["verdict"] or bool(rule.get("reporter_is_victim")) != bool(r.get("reporter_is_victim"))):
-            print(f"  [{label}] luật={rule['verdict']}/{'nạn nhân' if rule.get('reporter_is_victim') else '-'} "
-                  f"AI={r['verdict']}/{'nạn nhân' if r.get('reporter_is_victim') else '-'} · {text[:70]}")
-
-
-asyncio.run(main())
+if __name__ == "__main__":
+    main()

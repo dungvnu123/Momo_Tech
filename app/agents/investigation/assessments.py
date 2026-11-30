@@ -6,6 +6,11 @@ def observed_records(data):
     records = {}
     for row in data.get("credit_profiles", []):
         records[row["record_id"]] = {row["app_id"]}
+    for row in data.get("technical_profiles", []):
+        records[row["record_id"]] = {row["app_id"]}
+    for row in data.get("retrieved_records", []):
+        if isinstance(row.get("record"), dict) and row["record"].get("record_id"):
+            records[row["record"]["record_id"]] = set(row.get("app_ids", []))
     for row in data.get("application_summaries", []):
         records[row["record_id"]] = {row["app_id"]}
     for row in data.get("transfers", []) + ([data["transfer"]] if data.get("transfer") else []):
@@ -25,9 +30,9 @@ def observed_records(data):
 def validate_assessments(case, steps, scope, *, required=False):
     scope = set(scope)
     reads = {s.tool_call_id: s for s in steps if s.result.get("ok") and s.name != "submit_case"}
-    aggregates = [s for s in reads.values() if s.name == "cluster_money_flow" and set(s.result["data"]["app_ids"]) == scope]
+    aggregates = [s for s in reads.values() if s.name in {"cluster_money_flow", "read_case_snapshot"} and set(s.result["data"]["app_ids"]) == scope]
     if required and (case.cluster_assessment is None or not aggregates):
-        raise ValueError("Read cluster_money_flow for the entire requested scope and supply cluster_assessment; keep borrower roles separate")
+        raise ValueError("Read read_case_snapshot or cluster_money_flow for the entire requested scope and supply cluster_assessment; keep borrower roles separate")
     if case.cluster_assessment is None and not case.application_assessments:
         return case
 
@@ -36,8 +41,7 @@ def validate_assessments(case, steps, scope, *, required=False):
             raise ValueError("Assessment evidence must cite a successful read from this run")
         data = reads[evidence.source].result.get("data", {})
         records = observed_records(data)
-        # Mã bản ghi model tự đặt (không có trong kết quả tool) → LỌC BỎ, không lưu; bác cả bản kết luận chỉ vì 1 mã
-        # sai làm model nộp lại 2–3 lần (~5.000 token/lần) rồi hết lượt. Kiểm tra bằng chứng thuộc đúng hồ sơ vẫn giữ bên dưới.
+        # Discard unknown IDs; application attribution must still pass.
         evidence.record_ids = [record for record in evidence.record_ids if record in records]
         if app_id:
             direct = {data.get("app_id"), data.get("application", {}).get("app_id"), data.get("record", {}).get("app_id")}
@@ -63,8 +67,9 @@ def validate_assessments(case, steps, scope, *, required=False):
     protected = set()
     for s in reads.values():
         data = s.result.get("data", {})
+        protected.update(data.get("protected_victim_app_ids", []))
         for row in data.get("application_summaries", []):
-            if row.get("victim_self_report_count", 0):
+            if row.get("victim_self_report_count", 0) or row.get("possible_victim_signal"):
                 protected.add(row["app_id"])
         for row in data.get("reports", []):
             if row.get("reporter_is_victim"):
@@ -74,7 +79,7 @@ def validate_assessments(case, steps, scope, *, required=False):
         if item.app_id in assessed or item.app_id not in scope:
             raise ValueError("Application assessments must be unique and within the requested scope")
         if item.role == "suspected_participant" and item.app_id in protected:
-            raise ValueError("Victim self-report evidence requires review; do not assign suspected_participant")
+            raise ValueError("Victim self-report or rapid SIMO/normal-tech evidence requires review; do not assign suspected_participant")
         for evidence in item.evidence:
             check(evidence, item.app_id)
         assessed[item.app_id] = item

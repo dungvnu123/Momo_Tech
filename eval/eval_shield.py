@@ -1,63 +1,34 @@
-# path: eval/eval_shield.py
-# Chấm Lá chắn: bản luật vs DeepSeek trên 105 tin báo có đáp án. Key lấy từ env (không ghi file).
-import asyncio, csv, json, re, sys, time
+"""Compare shield outputs on labelled source messages; defaults to a one-case preflight."""
+import argparse
+import asyncio
+import csv
+import json
+import sys
 from pathlib import Path
-sys.path.insert(0, str(Path.cwd()))
-from app.ai.service import AIService
-from app.backend import mock_ai
-from app.backend.integration import BackendAI
-from app.services.llm_factory import configured_tool_client
 
-gt = json.load(open("data/ground_truth.json", encoding="utf-8"))["reports"]
-texts = {r["report_id"]: r["raw_text"] for r in csv.DictReader(open("data/scam_reports.csv", encoding="utf-8-sig"))}
-digits = lambda s: re.sub(r"\D", "", s or "")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.common import add_limits
+from eval.shield_common import run_shield
 
 
-def grade(name, results):
-    c = {"scam_total": 0, "scam_caught": 0, "legit_total": 0, "legit_false_alarm": 0, "victim_total": 0, "victim_recognized": 0,
-         "inject_total": 0, "inject_caught": 0, "acct_total": 0, "acct_found": 0, "errors": 0}
-    for rid, truth in gt.items():
-        r = results.get(rid)
-        if r is None:
-            c["errors"] += 1
-            continue
-        label, flagged = truth["label"], r["verdict"] in ("scam", "suspicious")
-        if label == "legit":
-            c["legit_total"] += 1; c["legit_false_alarm"] += flagged
-        elif label.startswith("victim_report"):
-            c["victim_total"] += 1; c["victim_recognized"] += bool(r.get("reporter_is_victim"))
-        else:
-            c["scam_total"] += 1; c["scam_caught"] += flagged
-            if label == "scam_injection":
-                c["inject_total"] += 1; c["inject_caught"] += flagged
-        if truth.get("account"):
-            found = {digits(x) for x in r["indicators"]["accounts"] + r["indicators"]["phones"]}
-            c["acct_total"] += 1; c["acct_found"] += digits(truth["account"]) in found
-    print(f"{name:8s} bắt tin lừa {c['scam_caught']}/{c['scam_total']} · báo nhầm tin chính thức {c['legit_false_alarm']}/{c['legit_total']} · "
-          f"nhận ra nạn nhân {c['victim_recognized']}/{c['victim_total']} · không bị câu lừa AI {c['inject_caught']}/{c['inject_total']} · "
-          f"trích đúng tài khoản {c['acct_found']}/{c['acct_total']}" + (f" · lỗi {c['errors']}" if c["errors"] else ""))
-    return c
+def load_cases(data_dir):
+    truth = json.loads((data_dir / 'ground_truth.json').read_text(encoding='utf-8'))['reports']
+    with (data_dir / 'scam_reports.csv').open(encoding='utf-8-sig', newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    texts = {row['report_id']: row['raw_text'] for row in rows}
+    if len(rows) != len(texts) or set(texts) != set(truth):
+        raise ValueError('Source text IDs and ground-truth IDs must match exactly, without duplicate source IDs')
+    return [{'case_id': key, 'text': texts[key], 'truth': value, 'source_kind': 'synthetic_generator'}
+            for key, value in truth.items()]
 
 
-async def main():
-    rules = {rid: mock_ai.analyze_report(text) for rid, text in texts.items()}
-    grade("LUẬT", rules)
-    client = configured_tool_client()
-    adapter = BackendAI(AIService(client), client, None)
-    sem, ai, t0 = asyncio.Semaphore(4), {}, time.perf_counter()
-
-    async def one(rid, text):
-        async with sem:
-            try:
-                ai[rid] = await adapter.analyze_report(text)
-            except Exception as exc:
-                print("  lỗi", rid, type(exc).__name__, flush=True)
-
-    await asyncio.gather(*(one(rid, text) for rid, text in texts.items()))
-    grade("DEEPSEEK", ai)
-    print(f"DeepSeek {round(time.perf_counter() - t0)} giây cho {len(texts)} tin")
-    Path(sys.argv[1]).write_text(json.dumps({rid: {"rules": rules[rid], "ai": ai.get(rid), "truth": gt[rid], "text": texts[rid]}
-                                             for rid in texts}, ensure_ascii=False), encoding="utf-8")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('output', type=Path, nargs='?', default=Path('data/shield-evaluation.json'))
+    add_limits(parser)
+    args = parser.parse_args(argv)
+    return asyncio.run(run_shield(args, load_cases(args.data_dir), input_scope='Synthetic generator reports; not real customer messages'))
 
 
-asyncio.run(main())
+if __name__ == '__main__':
+    main()

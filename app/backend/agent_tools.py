@@ -10,6 +10,7 @@ from .evidence.loans import application_at
 from .evidence.senders import account_senders
 from .cases.context import snapshot_reviews
 from .evidence.credit import credit_profile, instant
+from .evidence.case_snapshot import protected_victim_ids, read_case_snapshot
 
 
 class Arguments(BaseModel):
@@ -25,6 +26,7 @@ class Arguments(BaseModel):
 
 class BackendAgentTools:
     parameter_fields = {
+        "read_case_snapshot": ("cluster_id", "app_ids", "offset", "limit"),
         "credit_profile": ("app_ids",),
         "get_case_reviews": ("offset", "limit"),
         "cluster_money_flow": ("cluster_id", "app_ids", "offset", "limit"),
@@ -34,6 +36,7 @@ class BackendAgentTools:
         "timeline": ("app_id",), "get_transfer": ("transfer_id",),
     }
     descriptions = {
+        "read_case_snapshot": "Read cluster scope, money totals, per-application evidence, timestamped credit/technical observations, victim signals and reports in one bounded snapshot. Use first; no arguments reads full alert scope. Follow next_offset for transfer evidence.",
         "credit_profile": "Read timestamped eKYC observations and loan-scoped DPD at alert cutoff, with source IDs and coverage. Missing/live-loan schedules remain unknown. Arrears or failed eKYC alone do not identify an offender.",
         "get_case_reviews": "Read staff verification of prior Agent results for this alert. Frozen at run start, separate from transaction cutoff; human feedback is not independent transaction proof. Paginate with offset/limit.",
         "cluster_money_flow": "Read cluster-wide money aggregates, per-application summaries, shared recipients and source record IDs at the alert time. No arguments needed for full alert scope; paginate transfer evidence with limit/offset.",
@@ -69,6 +72,8 @@ class BackendAgentTools:
         for name, description in self.descriptions.items():
             schema = Arguments.model_json_schema()
             schema["properties"] = {k: v for k, v in schema["properties"].items() if k in self.parameter_fields[name]}
+            if name == "read_case_snapshot":
+                schema["properties"]["limit"]["default"] = 20
             if name in {"get_application", "timeline", "account_senders", "get_transfer"}:
                 schema["required"] = list(self.parameter_fields[name])
             result.append({"name": name, "description": description, "parameters": schema})
@@ -87,6 +92,10 @@ class BackendAgentTools:
 
     def validate_case(self, case, steps):
         validate_case(self, case, steps)
+        protected = protected_victim_ids(self)
+        if set(case.members) & protected or any(item.role == "suspected_participant" and item.app_id in protected
+                                                for item in case.application_assessments):
+            raise ValueError("Victim signals require support or further review; do not classify the borrower as an offender")
         if self.review_snapshot["items"]:
             latest = self.review_snapshot["items"][0]["record_id"]
             observed = {r["record_id"] for step in steps if step.result.get("ok")
@@ -112,7 +121,11 @@ class BackendAgentTools:
                 raise ValueError("Outside snapshot")
             if args.app_id and args.app_id not in self.readable_ids:
                 raise ValueError("Outside snapshot")
-            if name == "credit_profile":
+            if name == "read_case_snapshot":
+                if len(ids) != len(set(ids)):
+                    raise ValueError("Duplicate application scope")
+                data = read_case_snapshot(self, ids, limit=arguments.get("limit", 20), offset=args.offset)
+            elif name == "credit_profile":
                 data = credit_profile(self, ids)
             elif name == "get_case_reviews":
                 snapshot = self.review_snapshot
@@ -173,9 +186,8 @@ class BackendAgentTools:
                         "truncated": len(events) > 50}
                 data["live_transfers"] = [transaction_view(self, t, self.reports()) for t in transaction_rows(self, [args.app_id])
                                           if t.get("source_table") == "khach_transfers"][:50]
-            # Include scoped victim evidence with every read so an offender
-            # submission cannot bypass attribution by skipping the report tool.
-            data.setdefault("reports", [r for r in self.reports() if r["reporter_is_victim"]][:50])
+            # Recompute protection from complete cutoff data, independent of pagination.
+            data["protected_victim_app_ids"] = sorted(protected_victim_ids(self))
             return {"ok": True, "tool": name, "data": {**data, "as_of": self.cutoff}}
         except (ValidationError, ValueError, KeyError, IndexError, StopIteration, TypeError):
             return {"ok": False, "tool": name, "error": {"code": "invalid_snapshot_read"}}

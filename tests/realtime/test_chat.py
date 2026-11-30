@@ -181,6 +181,43 @@ class ChatTests(RealtimeFixture):
         self.assertEqual(changed.status_code, 409)
         self.assertEqual(self.store.q("SELECT COUNT(*) AS n FROM chat_turns")[0]["n"], 1)
 
+    def test_large_historical_sources_are_parsed_once_without_cutting_saved_answers(self):
+        model = ChatModel()
+        client = self.http(model)
+        conversation = self.create(client)
+        sources = [
+            {"id": f"historical-{index}", "kind": "web", "title": f"Public source {index}",
+             "url": "https://example.com/" + str(index) + "/" + "source" * 350,
+             "checked_at": "2026-11-30T09:00:00+07:00"}
+            for index in range(8)
+        ]
+        previous = {
+            "status": "not_enough_information", "message": "Giữ nguyên  kết luận trước và các nguồn.",
+            "follow_up": "Bạn đã cung cấp OTP chưa?", "sources": sources,
+            "limitations": ["Nguồn công khai không xác thực người gửi."],
+        }
+        self.assertGreater(len(json.dumps(previous, ensure_ascii=False)), 10000)
+        repository = ChatRepository(self.store)
+        for index in range(2):
+            identifier = str(uuid4())
+            _, attempt = repository.reserve("0900000001", conversation, identifier, "history-" + str(index), "Tin nhắn cũ")
+            self.assertTrue(repository.finish(conversation, identifier, previous, "", attempt))
+
+        response = self.send(client, conversation)
+        self.assertEqual(response.status_code, 200, response.text)
+        history = model.calls[0]
+        catalogs = [json.loads(message.content)["historical_source_catalog"] for message in history
+                    if message.role == "user" and message.content.startswith('{"historical_source_catalog":')]
+        self.assertEqual(catalogs, [sources])
+        previous_messages = [json.loads(message.content) for message in history if message.role == "assistant"]
+        self.assertEqual(len(previous_messages), 2)
+        for message in previous_messages:
+            self.assertEqual(message["message"], previous["message"])
+            self.assertEqual(message["source_catalog_ids"], [source["id"] for source in sources])
+        stored = repository.turns("0900000001", conversation)
+        self.assertEqual(stored[0]["response"], previous)
+        self.assertEqual(stored[1]["response"], previous)
+
     def test_customer_auth_and_cross_customer_ownership(self):
         client = self.http()
         conversation = self.create(client)

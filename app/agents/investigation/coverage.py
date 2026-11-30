@@ -17,7 +17,7 @@ def namespace_result(result, prefix):
         if isinstance(value, dict):
             return {
                 k: mapping.get(v, v)
-                if k in {"source", "tool_call_id"} and isinstance(v, str)
+                if k in {"source", "source_read", "tool_call_id"} and isinstance(v, str)
                 else rewrite(v)
                 for k, v in value.items()
             }
@@ -82,10 +82,14 @@ async def continue_assessments(agent, app_id, context):
             elif event != "started":
                 data = {**data, "run_id": parent_run_id, "assessment_pass": index + 1}
                 if prefix and event == "tool_result":
+                    result_data = data["result"].get("data", {})
+                    namespaced_result = {**data["result"], "tool_call_id": prefix + data["tool_call_id"]}
+                    if isinstance(result_data.get("source_read"), str):
+                        namespaced_result["data"] = {**result_data, "source_read": prefix + result_data["source_read"]}
                     data = {
                         **data,
                         "tool_call_id": prefix + data["tool_call_id"],
-                        "result": {**data["result"], "tool_call_id": prefix + data["tool_call_id"]},
+                        "result": namespaced_result,
                     }
                 yield event, data
         if result is None:
@@ -152,7 +156,7 @@ async def continue_assessments(agent, app_id, context):
     scope_truncated |= any(
         step.result.get("data", {}).get("coverage", {}).get("cohort_truncated", False)
         for step in all_steps
-        if step.name == "cluster_money_flow" and step.result.get("ok")
+        if step.name in {"cluster_money_flow", "read_case_snapshot"} and step.result.get("ok")
     )
     root.assessment_coverage = {
         "scope_size": len(scope),
