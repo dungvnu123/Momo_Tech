@@ -89,8 +89,12 @@ def review(store, who, indicator, status, reason, expected_version):
             raise HTTPException(409, "Chỉ báo vừa được người khác cập nhật — tải lại rồi thử")
         store.run("INSERT INTO indicator_reviews (indicator, status, reason, actor) VALUES (?,?,?,?)",
                   indicator, status, reason.strip(), who["user"])
-        audit(store, who, "indicator.review", indicator, status=status, reason=reason.strip())
-    return detail(store, indicator)
+        warned = 0
+        if status == "verified":
+            from .warnings import warn_customers
+            warned = warn_customers(store, indicator)
+        audit(store, who, "indicator.review", indicator, status=status, reason=reason.strip(), warned_customers=warned)
+    return {**detail(store, indicator), "warned_customers": warned}
 
 
 def statuses(store, keys):

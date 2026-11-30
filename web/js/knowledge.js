@@ -45,13 +45,14 @@ $("#k-list").onclick = async (e) => {
     <h4>Lịch sử</h4>${d.history.length ? `<ul>${d.history.map((h) => `<li>${KST[h.status][0]} — ${esc(h.reason)} <small class="muted">${esc(h.actor)} · ${esc(h.at.slice(0, 16))}</small></li>`).join("")}</ul>` : `<p class="muted">Chưa ai xét.</p>`}`;
   $("#k-save")?.addEventListener("click", async () => {
     try {
-      await staffWrite("knowledge/indicators/" + encodeURIComponent(d.indicator) + "/reviews", {
+      const r = await staffWrite("knowledge/indicators/" + encodeURIComponent(d.indicator) + "/reviews", {
         status: $("#k-new").value,
         reason: $("#k-reason").value.trim(),
         expected_version: d.version
       });
       b.click();
       knowledge();
+      if (r.warned_customers) alert(`Đã gửi cảnh báo chủ động tới ${r.warned_customers} khách từng lưu số hoặc chuyển tiền tới chỉ báo này.`);
     } catch (err) {
       $("#k-err").hidden = false;
       $("#k-err").textContent = err.message;

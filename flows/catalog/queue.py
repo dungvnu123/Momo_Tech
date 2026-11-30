@@ -5,7 +5,7 @@ def hang_doi():
     f = Flow("thienla-hang-doi", "Đội rủi ro dùng hàng đợi điều tra")
     f.group = GROUP
     f.meta(
-        subtitle="Từ 347 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động.",
+        subtitle="Từ 198 cảnh báo tới quyết định: lọc → chọn → xem đồ thị → xem dòng thời gian hồ sơ → điều tra → hành động.",
         duration="2 phút",
         level="Hướng dẫn",
         learn=[
@@ -86,7 +86,7 @@ def hang_doi():
         5,
         "Điều tra",
         "Cảnh báo dựng sẵn dùng luật mô phỏng. Khi bấm Điều tra, backend/integration/ gọi Agent và Gemini thật.",
-        note="Mốc bản giả lập: 58/58 kẻ gian, 0 nạn nhân bị nhầm, nhưng nhầm 298 hồ sơ vô hại — AI phải cắt phần này.",
+        note="Bản luật hiện tại: 58/58 kẻ gian, 0 nạn nhân bị nhầm, nhầm 33 hồ sơ vô hại (trước khi lọc nơi nhận công cộng: 298) — AI cắt tiếp phần còn lại.",
         note_type="warn",
     )
     f.narrate(

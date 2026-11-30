@@ -40,8 +40,8 @@ def kien_truc():
         "② Lưới",
         step=4,
         icon="chart",
-        badge="4.487 cụm",
-        explain="Đồ thị chỉ giữ điểm được dùng chung: các hồ sơ có điểm chung gom thành 4.487 cụm (đã đo). AI hợp nhất thực thể: 'Ng V. A, 12/5 P. Láng Hạ' = 'Nguyễn Văn A, số 12 ngõ 5 Láng Hạ'.",
+        badge="4.402 cụm",
+        explain="Đồ thị chỉ giữ điểm được dùng chung: các hồ sơ có điểm chung gom thành 4.402 cụm (đã đo). AI hợp nhất thực thể: 'Ng V. A, 12/5 P. Láng Hạ' = 'Nguyễn Văn A, số 12 ngõ 5 Láng Hạ'.",
     )
     triage = f.process(
         "③ Sàng lọc AI",
@@ -118,7 +118,7 @@ def kien_truc():
         note_type="warn",
         badge="VẤN ĐỀ",
     )
-    f.narrate(5, "AI sàng lọc", "Từ 4.487 cụm, AI giữ lại vài chục cụm đáng điều tra.", badge="AI")
+    f.narrate(5, "AI sàng lọc", "Từ 4.402 cụm, AI giữ lại vài chục cụm đáng điều tra.", badge="AI")
     f.narrate(
         6, "Agent điều tra", "Tách kẻ gian khỏi gia đình, ký túc xá — và khỏi nạn nhân.", badge="AI"
     )

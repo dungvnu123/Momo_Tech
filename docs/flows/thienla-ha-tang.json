@@ -233,7 +233,7 @@
       "n": 4,
       "title": "Phiên",
       "body": "Phiên khách không mở được API đội rủi ro và ngược lại.",
-      "note": "DEMO_AUTOFILL=1 chỉ tự đăng nhập màn đội rủi ro khi trình diễn; app ví nhập SĐT/PIN riêng và không công khai danh sách khách.",
+      "note": "DEMO_AUTOFILL=1 trả mật khẩu/PIN cho trình duyệt để tự đăng nhập — chỉ bật khi trình diễn.",
       "note_type": "warn",
       "badge": ""
     },

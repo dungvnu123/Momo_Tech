@@ -1,0 +1,213 @@
+{
+  "id": "thienla-phien-dieu-tra",
+  "title": "Phiên điều tra bền vững",
+  "kind": "flow",
+  "look": "flat",
+  "visibility": "private",
+  "doc_md": "",
+  "group": "Thiên La",
+  "subtitle": "Bấm Điều tra tạo 1 phiên chạy nền; mất mạng, tải lại trang hay hai người cùng bấm đều không gọi AI lần 2.",
+  "duration": "3 phút",
+  "level": "Điều tra",
+  "learn": [
+    "Mỗi lần điều tra có run_id và lịch sử",
+    "SSE nối lại bằng Last-Event-ID",
+    "Phiên lỗi không ghi đè kết luận tốt"
+  ],
+  "notes": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "start",
+      "label": "",
+      "explain": "",
+      "step": 0,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p2",
+      "type": "process",
+      "label": "Tạo phiên",
+      "explain": "POST /api/alerts/{id}/investigation-runs (điều tra viên trở lên). Đang có phiên chạy cho cảnh báo này → trả lại phiên đó (unique index một phần), không tạo phiên thứ 2.",
+      "step": 1,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p3",
+      "type": "process",
+      "label": "Chạy nền",
+      "explain": "Agent chạy trong task nền của máy chủ, độc lập với trình duyệt. Mỗi bước tool và kết luận được ghi vào investigation_events kèm số thứ tự.",
+      "step": 2,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p4",
+      "type": "process",
+      "label": "Theo dõi bằng SSE",
+      "explain": "GET /api/investigation-runs/{run}/events phát lại sự kiện đã lưu rồi chờ sự kiện mới. Rớt mạng → trình duyệt tự gửi Last-Event-ID, chỉ nhận phần còn thiếu.",
+      "step": 3,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p5",
+      "type": "process",
+      "label": "Tải lại trang",
+      "explain": "Mở lại cảnh báo → thấy danh sách các lần điều tra; phiên đang chạy được nối lại tự động. Đổi sang cảnh báo khác → kết quả cũ không đè màn mới.",
+      "step": 4,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p6",
+      "type": "process",
+      "label": "Kết thúc phiên",
+      "explain": "Hoàn thành → lưu case + phiên bản kết quả (version_id) để nhân viên xác minh đúng lần chạy. Lỗi/timeout → phiên failed với mã lỗi an toàn, case tốt trước đó giữ nguyên. Tắt máy chủ giữa chừng → phiên được đánh dấu interrupted.",
+      "step": 5,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p7",
+      "type": "process",
+      "label": "Worker sự kiện mới",
+      "explain": "Việc AI từ app khách đi qua outbox; worker hết lease thì không được ghi đè kết quả hay case của worker nhận lại sau (token = số lần nhận việc). Màn Công việc AI hiện trạng thái, lỗi, nút thử lại.",
+      "step": 6,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e8",
+      "type": "end",
+      "label": "",
+      "explain": "",
+      "step": 8,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "s1",
+      "target": "p2",
+      "label": ""
+    },
+    {
+      "source": "p2",
+      "target": "p3",
+      "label": ""
+    },
+    {
+      "source": "p3",
+      "target": "p4",
+      "label": ""
+    },
+    {
+      "source": "p4",
+      "target": "p5",
+      "label": ""
+    },
+    {
+      "source": "p5",
+      "target": "p6",
+      "label": ""
+    },
+    {
+      "source": "p6",
+      "target": "p7",
+      "label": ""
+    },
+    {
+      "source": "p7",
+      "target": "e8",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Tạo phiên",
+      "body": "POST /api/alerts/{id}/investigation-runs (điều tra viên trở lên). Đang có phiên chạy cho cảnh báo này → trả lại phiên đó (unique index một phần), không tạo phiên thứ 2.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 2,
+      "title": "Chạy nền",
+      "body": "Agent chạy trong task nền của máy chủ, độc lập với trình duyệt. Mỗi bước tool và kết luận được ghi vào investigation_events kèm số thứ tự.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 3,
+      "title": "Theo dõi bằng SSE",
+      "body": "GET /api/investigation-runs/{run}/events phát lại sự kiện đã lưu rồi chờ sự kiện mới. Rớt mạng → trình duyệt tự gửi Last-Event-ID, chỉ nhận phần còn thiếu.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 4,
+      "title": "Tải lại trang",
+      "body": "Mở lại cảnh báo → thấy danh sách các lần điều tra; phiên đang chạy được nối lại tự động. Đổi sang cảnh báo khác → kết quả cũ không đè màn mới.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 5,
+      "title": "Kết thúc phiên",
+      "body": "Hoàn thành → lưu case + phiên bản kết quả (version_id) để nhân viên xác minh đúng lần chạy. Lỗi/timeout → phiên failed với mã lỗi an toàn, case tốt trước đó giữ nguyên. Tắt máy chủ giữa chừng → phiên được đánh dấu interrupted.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 6,
+      "title": "Worker sự kiện mới",
+      "body": "Việc AI từ app khách đi qua outbox; worker hết lease thì không được ghi đè kết quả hay case của worker nhận lại sau (token = số lần nhận việc). Màn Công việc AI hiện trạng thái, lỗi, nút thử lại.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    }
+  ],
+  "arrows": [],
+  "groups": []
+}

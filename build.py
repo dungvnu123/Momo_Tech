@@ -113,6 +113,15 @@ for aid in latest.values():
     cur.execute("INSERT INTO cases VALUES (%s,%s,%s,%s,%s,%s)", (aid, a["cid"], case["verdict"], json.dumps(case["members"]),
                                                                   json.dumps(case["victims"]), json.dumps(case, ensure_ascii=False)))
     cur.execute("UPDATE alerts SET verdict=%s, case_conf=%s WHERE alert_id=%s", (case["verdict"], case["confidence"], aid))
+for al in eng.alerts:   # tạm giữ giao dịch lẻ: chỉ giữ ca NẠN NHÂN (không đẻ thêm báo nhầm "đường dây" từ 1 hồ sơ lẻ)
+    if al["kind"] != "transfer" or al["cid"]:
+        continue
+    a = tools.alert(al["alert_id"])
+    case = list(ai.investigate(a, tools, a["ts"]))[-1]["case"]
+    if case["verdict"] == "victims":
+        cur.execute("INSERT INTO cases VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING", (al["alert_id"], None, case["verdict"],
+                    json.dumps(case["members"]), json.dumps(case["victims"]), json.dumps(case, ensure_ascii=False)))
+        cur.execute("UPDATE alerts SET verdict=%s, case_conf=%s WHERE alert_id=%s", (case["verdict"], case["confidence"], al["alert_id"]))
 # Tài khoản nhận của đường dây đã điều tra: nhận tiền (khác tên) từ ≥ 2 hồ sơ trong cùng 1 vụ (thành viên hoặc nạn nhân).
 # Lúc khách chuyển tiền, app tra bảng này → nối quyết định thanh toán với kết quả điều tra đường dây.
 # + SIMO giả lập. Cả hai theo (loại, ngân hàng, số) — xem app/backend/knowledge/recipients.py

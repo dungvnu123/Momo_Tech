@@ -1,0 +1,187 @@
+{
+  "id": "thienla-kho-chi-bao",
+  "title": "Kho chỉ báo và cảnh báo chủ động",
+  "kind": "flow",
+  "look": "flat",
+  "visibility": "private",
+  "doc_md": "",
+  "group": "Thiên La",
+  "subtitle": "Tin báo → chỉ báo có nguồn → người duyệt xác minh → báo ngay cho khách đang bị nhắm.",
+  "duration": "3 phút",
+  "level": "Tri thức",
+  "learn": [
+    "Nhiều người báo không tự thành đã xác minh",
+    "Thu hồi thì ngừng tác động",
+    "Cảnh báo khách trước khi họ chuyển tiếp"
+  ],
+  "notes": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "start",
+      "label": "",
+      "explain": "",
+      "step": 0,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p2",
+      "type": "process",
+      "label": "Nguồn tin báo",
+      "explain": "Khách báo từ hộp tin, nhân viên Gửi báo tin từ Lá chắn (khác Phân tích thử — không lưu). Có khoá chống gửi lặp; gắn hồ sơ thì AI điều tra tiếp.",
+      "step": 1,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p3",
+      "type": "process",
+      "label": "Gom thành chỉ báo",
+      "explain": "Tài khoản/ví/SĐT/link rút từ tin báo: định danh chuẩn có ngân hàng, hoặc dãy số chưa rõ ngân hàng (ghi rõ). Số tin báo, lần thấy đầu/cuối.",
+      "step": 2,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p4",
+      "type": "process",
+      "label": "Người duyệt xét",
+      "explain": "Chưa xác minh → Đã xác minh / Bác bỏ / Hết hiệu lực, bắt buộc lý do, có version và lịch sử.",
+      "step": 3,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p5",
+      "type": "process",
+      "label": "Tác động lần tra sau",
+      "explain": "Bác bỏ/hết hiệu lực → tra cứu và chuyển tiền không còn tính các tin báo đó. Đã xác minh → app khách thấy nhãn đã xác minh.",
+      "step": 4,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p6",
+      "type": "process",
+      "label": "Cảnh báo chủ động",
+      "explain": "Vừa xác minh → tin cảnh báo chính thức vào hộp tin của khách đã lưu số đó hoặc chuyển tới đó trong 30 ngày. Mỗi khách 1 lần/chỉ báo; số khách được báo ghi vào audit.",
+      "step": 5,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e7",
+      "type": "end",
+      "label": "",
+      "explain": "",
+      "step": 7,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "s1",
+      "target": "p2",
+      "label": ""
+    },
+    {
+      "source": "p2",
+      "target": "p3",
+      "label": ""
+    },
+    {
+      "source": "p3",
+      "target": "p4",
+      "label": ""
+    },
+    {
+      "source": "p4",
+      "target": "p5",
+      "label": ""
+    },
+    {
+      "source": "p5",
+      "target": "p6",
+      "label": ""
+    },
+    {
+      "source": "p6",
+      "target": "e7",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Nguồn tin báo",
+      "body": "Khách báo từ hộp tin, nhân viên Gửi báo tin từ Lá chắn (khác Phân tích thử — không lưu). Có khoá chống gửi lặp; gắn hồ sơ thì AI điều tra tiếp.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 2,
+      "title": "Gom thành chỉ báo",
+      "body": "Tài khoản/ví/SĐT/link rút từ tin báo: định danh chuẩn có ngân hàng, hoặc dãy số chưa rõ ngân hàng (ghi rõ). Số tin báo, lần thấy đầu/cuối.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 3,
+      "title": "Người duyệt xét",
+      "body": "Chưa xác minh → Đã xác minh / Bác bỏ / Hết hiệu lực, bắt buộc lý do, có version và lịch sử.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 4,
+      "title": "Tác động lần tra sau",
+      "body": "Bác bỏ/hết hiệu lực → tra cứu và chuyển tiền không còn tính các tin báo đó. Đã xác minh → app khách thấy nhãn đã xác minh.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 5,
+      "title": "Cảnh báo chủ động",
+      "body": "Vừa xác minh → tin cảnh báo chính thức vào hộp tin của khách đã lưu số đó hoặc chuyển tới đó trong 30 ngày. Mỗi khách 1 lần/chỉ báo; số khách được báo ghi vào audit.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    }
+  ],
+  "arrows": [],
+  "groups": []
+}

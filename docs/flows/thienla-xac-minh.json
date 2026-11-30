@@ -1,0 +1,187 @@
+{
+  "id": "thienla-xac-minh",
+  "title": "Phân quyền và xác minh của người",
+  "kind": "flow",
+  "look": "flat",
+  "visibility": "private",
+  "doc_md": "",
+  "group": "Thiên La",
+  "subtitle": "AI đề nghị, người xác minh. Quyền kiểm tra ở máy chủ, mọi thao tác ghi có người chịu trách nhiệm.",
+  "duration": "3 phút",
+  "level": "Xác minh",
+  "learn": [
+    "4 vai trò: xem < điều tra < duyệt < quản trị",
+    "Xác minh gắn đúng phiên bản kết quả",
+    "Trạng thái vụ việc chống ghi đè"
+  ],
+  "notes": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "start",
+      "label": "",
+      "explain": "",
+      "step": 0,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p2",
+      "type": "process",
+      "label": "Đăng nhập",
+      "explain": "Đăng nhập nhân viên vào luôn màn đội rủi ro. Mật khẩu chung (demo) = điều tra viên: chạy AI được nhưng không xác minh/duyệt.",
+      "step": 1,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p3",
+      "type": "process",
+      "label": "Vai trò",
+      "explain": "Người xem chỉ xem; điều tra viên chạy điều tra, xử lý việc AI, đổi trạng thái vụ việc, gửi báo tin; người duyệt + xác minh, duyệt chỉ báo; quản trị + audit.",
+      "step": 2,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p4",
+      "type": "process",
+      "label": "Xác minh kết quả Agent",
+      "explain": "Chọn đúng phiên bản kết quả (lần điều tra có ✓): đồng ý / bác bỏ / cần thêm thông tin + lý do + bằng chứng. Bản ghi không sửa/xoá; đồng ý không đồng nghĩa đã chặn tiền.",
+      "step": 3,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p5",
+      "type": "process",
+      "label": "Trạng thái vụ việc",
+      "explain": "Mới → Đang xử lý → Cần thêm thông tin → Đã đóng, phân công người duyệt. Có version: hai người sửa cùng lúc → người sau nhận 409 thay vì ghi đè.",
+      "step": 4,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p6",
+      "type": "process",
+      "label": "Audit",
+      "explain": "Mọi thao tác ghi lưu user_id, vai trò, hành động, đối tượng, thời điểm; xem ở /api/audit (quản trị).",
+      "step": 5,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e7",
+      "type": "end",
+      "label": "",
+      "explain": "",
+      "step": 7,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "s1",
+      "target": "p2",
+      "label": ""
+    },
+    {
+      "source": "p2",
+      "target": "p3",
+      "label": ""
+    },
+    {
+      "source": "p3",
+      "target": "p4",
+      "label": ""
+    },
+    {
+      "source": "p4",
+      "target": "p5",
+      "label": ""
+    },
+    {
+      "source": "p5",
+      "target": "p6",
+      "label": ""
+    },
+    {
+      "source": "p6",
+      "target": "e7",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Đăng nhập",
+      "body": "Đăng nhập nhân viên vào luôn màn đội rủi ro. Mật khẩu chung (demo) = điều tra viên: chạy AI được nhưng không xác minh/duyệt.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 2,
+      "title": "Vai trò",
+      "body": "Người xem chỉ xem; điều tra viên chạy điều tra, xử lý việc AI, đổi trạng thái vụ việc, gửi báo tin; người duyệt + xác minh, duyệt chỉ báo; quản trị + audit.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 3,
+      "title": "Xác minh kết quả Agent",
+      "body": "Chọn đúng phiên bản kết quả (lần điều tra có ✓): đồng ý / bác bỏ / cần thêm thông tin + lý do + bằng chứng. Bản ghi không sửa/xoá; đồng ý không đồng nghĩa đã chặn tiền.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 4,
+      "title": "Trạng thái vụ việc",
+      "body": "Mới → Đang xử lý → Cần thêm thông tin → Đã đóng, phân công người duyệt. Có version: hai người sửa cùng lúc → người sau nhận 409 thay vì ghi đè.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 5,
+      "title": "Audit",
+      "body": "Mọi thao tác ghi lưu user_id, vai trò, hành động, đối tượng, thời điểm; xem ở /api/audit (quản trị).",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    }
+  ],
+  "arrows": [],
+  "groups": []
+}

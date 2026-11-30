@@ -84,6 +84,8 @@ Test đơn vị cần để trống `THIENLA_PASSWORD`, `DEMO_AUTOFILL`, `APP_AP
 
 ## Luồng trình chiếu
 
+**Tài liệu flow đầy đủ (19 luồng, sinh tự động từ định nghĩa):** [docs/flows.md](docs/flows.md).
+
 Dựng lại bằng `uv run python -X utf8 flows/build_flows.py`, mở `/flows/`, chọn nhóm **Thiên La**, bấm ▶ Trình chiếu:
 - `thienla-kien-truc`: từ 200.000 hồ sơ tới đường dây (khối 3D).
 - `thienla-ca-du-vay`: ca thật Công an An Giang cảnh báo 09/11/2026, ca demo chính.

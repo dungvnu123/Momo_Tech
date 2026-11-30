@@ -15,7 +15,17 @@ def investigate(c: dict, tools, as_of: str | None=None) -> 'iter[dict]':
     reps = tools.reports_mentioning(flows['recipients'], c['wallets'], as_of)
     yield {'type': 'step', 'tool': 'reports_mentioning', 'thought': 'Nơi nhận tiền có bị ai báo lừa đảo không? Có thành viên nào tự kể bị lừa không?', 'result': reps['summary']}
     victims, members = ([], [])
-    if reps['self_reported']:
+    simo_out = [x for x in flows['fast_out_stranger'] if tools.q(
+        "SELECT 1 FROM transfers t JOIN apps a ON a.phone=t.from_wallet WHERE a.app_id=? AND t.simo_flag='True' AND t.created_at<=?",
+        x, as_of or '9999')]
+    hubs = flows['shared_recipients'] or c['signals'].get('ref_hub') or c['signals'].get('device_hub')
+    if simo_out and not reps['self_reported'] and not tp['bad'] and not hubs:
+        # đo trên dữ liệu: tiền vay dồn vào tài khoản SIMO — nạn nhân 13 giao dịch, khách bình thường 0
+        victims = simo_out
+        verdict, rtype = ('victims', 'coached_loan_scam')
+        actions = [f'Liên hệ hỗ trợ {len(victims)} khách — có thể đã bị lừa chuyển tiền vay vào tài khoản bị SIMO gắn cờ',
+                   'Đề nghị ngân hàng nhận phong toả tài khoản; không xử lý như kẻ gian']
+    elif reps['self_reported']:
         victims = flows['fast_out_stranger'] or c['app_ids']
         verdict, rtype = ('victims', 'coached_loan_scam')
         actions = [f'Liên hệ hỗ trợ {len(victims)} khách — đây là nạn nhân, không đưa vào danh sách đen, không đòi nợ như kẻ gian', 'Đề nghị ngân hàng phong toả tài khoản nhận đã bị báo']

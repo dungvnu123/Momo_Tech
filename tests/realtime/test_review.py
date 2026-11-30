@@ -96,3 +96,20 @@ class WorkflowAndKnowledgeTests(RealtimeFixture):
         self.assertNotEqual(other.json()["report_id"], first.json()["report_id"])
         self.assertEqual(self.store.q("SELECT COUNT(*) AS n FROM ai_events WHERE kind='report'")[0]["n"], 2)
         self.assertEqual(self.http("xem").post("/api/reports", json=body).status_code, 403)
+
+    def test_verified_indicator_warns_exposed_customers_once(self):
+        from app.security import vntime_now
+        now = vntime_now().isoformat(timespec="seconds")
+        self.store.run("INSERT INTO khach_transfers(phone,ts,to_type,to_id,to_bank,to_name,amount,note,decision,reasons,status) "
+                       "VALUES ('0900000001',?,'bank','001234567890','ACB','X',100000,'','allow','[]','done')", now)
+        self.store.run("INSERT INTO khach_accounts(phone,app_id,display_name,pin_salt,pin_hash,balance) "
+                       "VALUES ('0900000009','Z','KHONG LIEN QUAN','x','x',0)")
+        reviewer = self.http("duyet")
+        url = "/api/knowledge/indicators/number:001234567890/reviews"
+        first = reviewer.post(url, json={"status": "verified", "reason": "đã đối chiếu", "expected_version": 0}).json()
+        self.assertEqual(first["warned_customers"], 1)
+        reviewer.post(url, json={"status": "unverified", "reason": "xét lại", "expected_version": 1})
+        again = reviewer.post(url, json={"status": "verified", "reason": "chắc chắn", "expected_version": 2}).json()
+        self.assertEqual(again["warned_customers"], 0)   # không gửi trùng
+        inbox = self.store.q("SELECT phone, kind FROM khach_inbox WHERE body LIKE '%CANH BAO%'")
+        self.assertEqual([(r["phone"], r["kind"]) for r in inbox], [("0900000001", "official")])

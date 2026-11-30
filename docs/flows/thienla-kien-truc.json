@@ -72,14 +72,14 @@
       "id": "p5",
       "type": "process",
       "label": "② Lưới",
-      "explain": "Đồ thị chỉ giữ điểm được dùng chung: các hồ sơ có điểm chung gom thành 4.487 cụm (đã đo). AI hợp nhất thực thể: 'Ng V. A, 12/5 P. Láng Hạ' = 'Nguyễn Văn A, số 12 ngõ 5 Láng Hạ'.",
+      "explain": "Đồ thị chỉ giữ điểm được dùng chung: các hồ sơ có điểm chung gom thành 4.402 cụm (đã đo). AI hợp nhất thực thể: 'Ng V. A, 12/5 P. Láng Hạ' = 'Nguyễn Văn A, số 12 ngõ 5 Láng Hạ'.",
       "step": 4,
       "color": "",
       "x": null,
       "y": null,
       "notes": [],
       "icon": "chart",
-      "badge": "4.487 cụm"
+      "badge": "4.402 cụm"
     },
     {
       "id": "p6",
@@ -235,7 +235,7 @@
     {
       "n": 5,
       "title": "AI sàng lọc",
-      "body": "Từ 4.487 cụm, AI giữ lại vài chục cụm đáng điều tra.",
+      "body": "Từ 4.402 cụm, AI giữ lại vài chục cụm đáng điều tra.",
       "note": "",
       "note_type": "info",
       "badge": "AI"

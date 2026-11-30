@@ -5,7 +5,7 @@ def realtime():
     f = Flow("thienla-realtime", "Bộ máy realtime: từ 1 sự kiện tới 1 cảnh báo")
     f.group, f.look = (GROUP, "iso")
     f.meta(
-        subtitle="app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 347 cảnh báo.",
+        subtitle="app/engine/engine.py — 741.593 sự kiện xử lý theo đúng thứ tự thời gian trong ~8 giây, sinh 198 cảnh báo (30 cụm, 60 giao dịch tạm giữ, 12 hồ sơ đơn lẻ rủi ro kỹ thuật).",
         duration="kỹ thuật",
         level="Chi tiết",
         learn=[

@@ -136,9 +136,17 @@ def m009_roles_runs_audit(store):
     store.run("ALTER TABLE audit_events ADD COLUMN IF NOT EXISTS actor_id TEXT")
 
 
+def m010_proactive_warnings(store):
+    """Cảnh báo chủ động: mỗi khách chỉ nhận 1 lần cho mỗi chỉ báo đã xác minh."""
+    store.run("""CREATE TABLE IF NOT EXISTS proactive_warnings (
+        phone TEXT NOT NULL, indicator TEXT NOT NULL, sent_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(phone, indicator)
+    )""")
+
+
 MIGRATIONS = [(1, m001_realtime_base), (2, m002_recipient_scope), (3, m003_idempotency),
               (4, m004_transfer_intents), (5, m005_case_verification), (6, m006_investigation_runs),
-              (7, m007_workflow_and_knowledge), (8, m008_customer_chat), (9, m009_roles_runs_audit)]
+              (7, m007_workflow_and_knowledge), (8, m008_customer_chat), (9, m009_roles_runs_audit),
+              (10, m010_proactive_warnings)]
 
 
 def ensure_schema(store):

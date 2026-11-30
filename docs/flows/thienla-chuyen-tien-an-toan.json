@@ -1,0 +1,239 @@
+{
+  "id": "thienla-chuyen-tien-an-toan",
+  "title": "Chuyển tiền an toàn trong app ví",
+  "kind": "flow",
+  "look": "flat",
+  "visibility": "private",
+  "doc_md": "",
+  "group": "Thiên La",
+  "subtitle": "Mỗi giao dịch được chấm theo đúng người nhận (loại + ngân hàng + số), chống gửi lặp và xác nhận đúng nội dung.",
+  "duration": "3 phút",
+  "level": "App ví",
+  "learn": [
+    "Cùng số ở 2 ngân hàng là 2 người nhận",
+    "Bấm nhiều lần không trừ tiền 2 lần",
+    "Cảnh báo → câu hỏi dừng lại → xác nhận"
+  ],
+  "notes": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "start",
+      "label": "",
+      "explain": "",
+      "step": 0,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p2",
+      "type": "process",
+      "label": "Tra cứu người nhận",
+      "explain": "Trước khi chuyển: nhãn đường dây đang điều tra, SIMO, số tin báo, đã được nhân viên xác minh; tin báo chưa rõ ngân hàng ghi rõ giới hạn.",
+      "step": 1,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p3",
+      "type": "process",
+      "label": "Ngữ cảnh thật lúc chuyển",
+      "explain": "Khoản vay vừa nhận, danh bạ + lúc lưu số, đã từng chuyển chưa, SIMO, tin báo, đường dây đã điều tra — tất cả theo (loại, ngân hàng, số).",
+      "step": 2,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p4",
+      "type": "process",
+      "label": "Chấm rủi ro",
+      "explain": "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại Gemini quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.",
+      "step": 3,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p5",
+      "type": "process",
+      "label": "Cảnh báo và câu hỏi dừng lại",
+      "explain": "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → tạm giữ.",
+      "step": 4,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p6",
+      "type": "process",
+      "label": "Xác nhận đúng nội dung",
+      "explain": "Xác nhận phải kèm intent_id; đổi người nhận/số tiền/nội dung → 409, chấm lại. Một intent chỉ thực thi 1 lần.",
+      "step": 5,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p7",
+      "type": "process",
+      "label": "Chống gửi lặp",
+      "explain": "Idempotency-Key ghi cùng transaction với giao dịch: gửi lại cùng nội dung → trả kết quả cũ; 2 request đồng thời chỉ trừ tiền 1 lần.",
+      "step": 6,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p8",
+      "type": "process",
+      "label": "Tạm giữ và cảnh báo đội rủi ro",
+      "explain": "Tạm giữ → tiền chưa rời ví, tin chính thức vào hộp tin, cảnh báo LV… lên hàng đợi và việc AI cho worker.",
+      "step": 7,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e9",
+      "type": "end",
+      "label": "",
+      "explain": "",
+      "step": 9,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "s1",
+      "target": "p2",
+      "label": ""
+    },
+    {
+      "source": "p2",
+      "target": "p3",
+      "label": ""
+    },
+    {
+      "source": "p3",
+      "target": "p4",
+      "label": ""
+    },
+    {
+      "source": "p4",
+      "target": "p5",
+      "label": ""
+    },
+    {
+      "source": "p5",
+      "target": "p6",
+      "label": ""
+    },
+    {
+      "source": "p6",
+      "target": "p7",
+      "label": ""
+    },
+    {
+      "source": "p7",
+      "target": "p8",
+      "label": ""
+    },
+    {
+      "source": "p8",
+      "target": "e9",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Tra cứu người nhận",
+      "body": "Trước khi chuyển: nhãn đường dây đang điều tra, SIMO, số tin báo, đã được nhân viên xác minh; tin báo chưa rõ ngân hàng ghi rõ giới hạn.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 2,
+      "title": "Ngữ cảnh thật lúc chuyển",
+      "body": "Khoản vay vừa nhận, danh bạ + lúc lưu số, đã từng chuyển chưa, SIMO, tin báo, đường dây đã điều tra — tất cả theo (loại, ngân hàng, số).",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 3,
+      "title": "Chấm rủi ro",
+      "body": "Đường nhanh cho người nhận quen/khoản nhỏ; còn lại Gemini quyết định, luật chỉ được nâng mức. Điểm 0–100 + thời gian xử lý + chế độ hiển thị cho khách.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 4,
+      "title": "Cảnh báo và câu hỏi dừng lại",
+      "body": "Cảnh báo → server lưu intent (nội dung đã chấm, hạn 15 phút). Khách trả lời 'có người hướng dẫn' → tạm giữ.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 5,
+      "title": "Xác nhận đúng nội dung",
+      "body": "Xác nhận phải kèm intent_id; đổi người nhận/số tiền/nội dung → 409, chấm lại. Một intent chỉ thực thi 1 lần.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 6,
+      "title": "Chống gửi lặp",
+      "body": "Idempotency-Key ghi cùng transaction với giao dịch: gửi lại cùng nội dung → trả kết quả cũ; 2 request đồng thời chỉ trừ tiền 1 lần.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 7,
+      "title": "Tạm giữ và cảnh báo đội rủi ro",
+      "body": "Tạm giữ → tiền chưa rời ví, tin chính thức vào hộp tin, cảnh báo LV… lên hàng đợi và việc AI cho worker.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    }
+  ],
+  "arrows": [],
+  "groups": []
+}

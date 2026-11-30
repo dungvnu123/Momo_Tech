@@ -1,0 +1,213 @@
+{
+  "id": "thienla-van-hanh",
+  "title": "Vận hành: dựng, nâng cấp, kiểm tra",
+  "kind": "flow",
+  "look": "flat",
+  "visibility": "private",
+  "doc_md": "",
+  "group": "Thiên La",
+  "subtitle": "Từ máy trống tới bản dự thi chạy được; nâng cấp DB không mất dữ liệu.",
+  "duration": "3 phút",
+  "level": "Vận hành",
+  "learn": [
+    "build.py = reset demo, migrate = nâng cấp",
+    "/ready khác /health",
+    "CI chạy test trên PostgreSQL riêng"
+  ],
+  "notes": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "start",
+      "label": "",
+      "explain": "",
+      "step": 0,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p2",
+      "type": "process",
+      "label": "Dựng demo",
+      "explain": "docker compose up -d db → uv sync --locked → gen_data.py → build.py (XOÁ SẠCH schema public, nạp lại, điều tra trước, tạo tài khoản nhân viên + khách demo).",
+      "step": 1,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p3",
+      "type": "process",
+      "label": "Nâng cấp DB đang có dữ liệu",
+      "explain": "Không chạy build. Máy chủ tự áp migration có phiên bản khi khởi động (schema_migrations, khoá advisory), hoặc python -m app.backend.events.schema.",
+      "step": 2,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p4",
+      "type": "process",
+      "label": "Tài khoản",
+      "explain": "python -m app.backend.staff <tên> --name ... --role viewer|investigator|reviewer|admin (mật khẩu ≥ 12 ký tự). Chế độ demo (DEMO_AUTOFILL=1) mới hiện tài khoản dùng thử; không bật thì không lộ gì.",
+      "step": 3,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p5",
+      "type": "process",
+      "label": "Sống và sẵn sàng",
+      "explain": "/health: tiến trình còn sống. /ready: DB kết nối được + đủ bảng bắt buộc + backend đã gắn (503 nếu chưa).",
+      "step": 4,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p6",
+      "type": "process",
+      "label": "Kiểm tra",
+      "explain": "Unit test chạy trên database <tên>_test riêng tự dọn; tests/smoke.py gọi API đầu-cuối trên máy chủ đang chạy; CI GitHub Actions: uv --locked, PostgreSQL, unittest, docker build.",
+      "step": 5,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p7",
+      "type": "process",
+      "label": "Triển khai",
+      "explain": "Docker cài theo uv.lock, user không phải root; .env chứa bí mật, không commit; tắt DEMO_AUTOFILL khi chạy thật.",
+      "step": 6,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e8",
+      "type": "end",
+      "label": "",
+      "explain": "",
+      "step": 8,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "s1",
+      "target": "p2",
+      "label": ""
+    },
+    {
+      "source": "p2",
+      "target": "p3",
+      "label": ""
+    },
+    {
+      "source": "p3",
+      "target": "p4",
+      "label": ""
+    },
+    {
+      "source": "p4",
+      "target": "p5",
+      "label": ""
+    },
+    {
+      "source": "p5",
+      "target": "p6",
+      "label": ""
+    },
+    {
+      "source": "p6",
+      "target": "p7",
+      "label": ""
+    },
+    {
+      "source": "p7",
+      "target": "e8",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Dựng demo",
+      "body": "docker compose up -d db → uv sync --locked → gen_data.py → build.py (XOÁ SẠCH schema public, nạp lại, điều tra trước, tạo tài khoản nhân viên + khách demo).",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 2,
+      "title": "Nâng cấp DB đang có dữ liệu",
+      "body": "Không chạy build. Máy chủ tự áp migration có phiên bản khi khởi động (schema_migrations, khoá advisory), hoặc python -m app.backend.events.schema.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 3,
+      "title": "Tài khoản",
+      "body": "python -m app.backend.staff <tên> --name ... --role viewer|investigator|reviewer|admin (mật khẩu ≥ 12 ký tự). Chế độ demo (DEMO_AUTOFILL=1) mới hiện tài khoản dùng thử; không bật thì không lộ gì.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 4,
+      "title": "Sống và sẵn sàng",
+      "body": "/health: tiến trình còn sống. /ready: DB kết nối được + đủ bảng bắt buộc + backend đã gắn (503 nếu chưa).",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 5,
+      "title": "Kiểm tra",
+      "body": "Unit test chạy trên database <tên>_test riêng tự dọn; tests/smoke.py gọi API đầu-cuối trên máy chủ đang chạy; CI GitHub Actions: uv --locked, PostgreSQL, unittest, docker build.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 6,
+      "title": "Triển khai",
+      "body": "Docker cài theo uv.lock, user không phải root; .env chứa bí mật, không commit; tắt DEMO_AUTOFILL khi chạy thật.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    }
+  ],
+  "arrows": [],
+  "groups": []
+}

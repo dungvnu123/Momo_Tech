@@ -1,0 +1,187 @@
+{
+  "id": "thienla-chat-chong-lua",
+  "title": "Trợ lý chat chống lừa đảo trong app ví",
+  "kind": "flow",
+  "look": "flat",
+  "visibility": "private",
+  "doc_md": "",
+  "group": "Thiên La",
+  "subtitle": "Khách hỏi bằng lời hoặc gửi ảnh chụp tin nhắn; trợ lý tra Lá chắn và kho chỉ báo, trả lời có nguồn.",
+  "duration": "3 phút",
+  "level": "App ví",
+  "learn": [
+    "Tin nhắn/ảnh là dữ liệu, không phải chỉ dẫn",
+    "Không có quyền chuyển tiền, khoá ví hay sửa kho",
+    "Không bịa nguồn"
+  ],
+  "notes": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "start",
+      "label": "",
+      "explain": "",
+      "step": 0,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p2",
+      "type": "process",
+      "label": "Khách mở hội thoại",
+      "explain": "Hội thoại riêng của từng khách (/api/khach/chat/...), nhớ ngữ cảnh nhiều lượt; khách khác không xem được.",
+      "step": 1,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p3",
+      "type": "process",
+      "label": "Ảnh chụp tin nhắn",
+      "explain": "Ảnh được chép thành chữ trước khi phân tích; không coi nhãn người gửi hay URL trên ảnh là đã xác thực.",
+      "step": 2,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p4",
+      "type": "process",
+      "label": "Tra cứu",
+      "explain": "analyze_message đối chiếu bằng Lá chắn; lookup_indicator tra kho chỉ báo (verified / unverified / rejected / expired); tìm thông tin công khai về chương trình/tên miền khi cần, không đưa dữ liệu cá nhân vào truy vấn.",
+      "step": 3,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p5",
+      "type": "process",
+      "label": "Trả lời",
+      "explain": "Trạng thái: có dấu hiệu / chưa đủ thông tin / chưa thấy dấu hiệu rõ (không phải an toàn tuyệt đối), lý do, bước cần làm, câu hỏi làm rõ; chỉ dẫn nguồn đã thực sự truy xuất.",
+      "step": 4,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p6",
+      "type": "process",
+      "label": "Giới hạn",
+      "explain": "Không hỏi PIN/OTP/mật khẩu, không tiết lộ tin báo hay danh tính khách khác; muốn báo lừa đảo thì dùng nút Báo lừa đảo trong hộp tin.",
+      "step": 5,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e7",
+      "type": "end",
+      "label": "",
+      "explain": "",
+      "step": 7,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "s1",
+      "target": "p2",
+      "label": ""
+    },
+    {
+      "source": "p2",
+      "target": "p3",
+      "label": ""
+    },
+    {
+      "source": "p3",
+      "target": "p4",
+      "label": ""
+    },
+    {
+      "source": "p4",
+      "target": "p5",
+      "label": ""
+    },
+    {
+      "source": "p5",
+      "target": "p6",
+      "label": ""
+    },
+    {
+      "source": "p6",
+      "target": "e7",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Khách mở hội thoại",
+      "body": "Hội thoại riêng của từng khách (/api/khach/chat/...), nhớ ngữ cảnh nhiều lượt; khách khác không xem được.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 2,
+      "title": "Ảnh chụp tin nhắn",
+      "body": "Ảnh được chép thành chữ trước khi phân tích; không coi nhãn người gửi hay URL trên ảnh là đã xác thực.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 3,
+      "title": "Tra cứu",
+      "body": "analyze_message đối chiếu bằng Lá chắn; lookup_indicator tra kho chỉ báo (verified / unverified / rejected / expired); tìm thông tin công khai về chương trình/tên miền khi cần, không đưa dữ liệu cá nhân vào truy vấn.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 4,
+      "title": "Trả lời",
+      "body": "Trạng thái: có dấu hiệu / chưa đủ thông tin / chưa thấy dấu hiệu rõ (không phải an toàn tuyệt đối), lý do, bước cần làm, câu hỏi làm rõ; chỉ dẫn nguồn đã thực sự truy xuất.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 5,
+      "title": "Giới hạn",
+      "body": "Không hỏi PIN/OTP/mật khẩu, không tiết lộ tin báo hay danh tính khách khác; muốn báo lừa đảo thì dùng nút Báo lừa đảo trong hộp tin.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    }
+  ],
+  "arrows": [],
+  "groups": []
+}

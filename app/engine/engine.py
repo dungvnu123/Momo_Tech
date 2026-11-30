@@ -4,6 +4,10 @@ from app.backend import mock_ai as ai
 from .titles import _title
 
 SEV_W = {"khan": 3, "cao": 2, "tb": 1}
+# Người nhận "công cộng" (trường, chủ trọ, cửa hàng trả góp): nhận tiền từ nhiều người không liên quan, đều đặn nhiều tuần.
+# Tài khoản gom của đường dây thì ngược lại: vài người gửi, dồn trong vài ngày–2 tuần, ngay sau giải ngân.
+# Chỉ dùng dữ liệu TỚI thời điểm giao dịch (không nhìn trước). ponytail: ngưỡng cố định, hiệu chỉnh khi có dữ liệu thật.
+PAYEE_MIN_SENDERS, PAYEE_MIN_DAYS = 5, 14
 
 
 class Engine:
@@ -17,6 +21,7 @@ class Engine:
         self.cid, self.next_cid, self.last_sig = ({}, 1, {})
         self.alerts = []
         self.paid = defaultdict(set)
+        self.payee_senders, self.payee_first = defaultdict(set), {}
 
     def find(self, x):
         self.uf.setdefault(x, x)
@@ -76,7 +81,25 @@ class Engine:
             root = self._key(x, "ip:" + a["ip"].rsplit(".", 1)[0], "ip_block")
         if int(a["sim_age_days"]) < 30:
             root = self._key(x, "sim:" + a["phone"][:8], "sim_block")
+        self._single_app_risk(a, ts)
         return self.evaluate(root, ts, "apply")
+
+    def _single_app_risk(self, a, ts):
+        """Cảnh báo NGAY hồ sơ đầu tiên của trại SIM/VPN — không chờ hồ sơ thứ 2 để thành "cụm" (đường dây D nộp 1 hồ sơ/ngày
+        → cảnh báo cụm muộn 1 ngày). ≥ 4/5 tín hiệu kỹ thuật mạnh cùng lúc; đo trên 200k hồ sơ mô phỏng: chỉ trúng hồ sơ gian lận.
+        Chỉ ĐỀ NGHỊ tạm dừng giải ngân + xác minh, không kết luận. Dùng dữ liệu lúc nộp (không dùng trạng thái sau đó).
+        ponytail: ngưỡng cố định 4/5, hiệu chỉnh lại khi có dữ liệu thật (người dùng VPN ban đêm + SIM mới vẫn có thể là khách thật)."""
+        tech = [label for label, on in (
+            ("IP VPN/datacenter", a["ip_type"] in ("vpn", "datacenter")), ("máy giả lập", a["is_emulator"] == "True"),
+            ("SIM < 7 ngày", int(a["sim_age_days"]) < 7), ("nộp lúc 0–5h", int(a["applied_at"][11:13]) < 6),
+            ("điền đơn < 90 giây", int(a["fill_time_sec"]) < 90)) if on]
+        if len(tech) < 4:
+            return
+        self._emit({"kind": "application", "ts": ts, "cid": None, "app_ids": [a["app_id"]], "transfer_id": None,
+                    "title": f"Hồ sơ {a['app_id']}: tổ hợp kỹ thuật rủi ro cao — {', '.join(tech)}",
+                    "severity": "cao", "confidence": 0.7, "signals": ["tech_combo"], "size": 1, "n_pending": 1, "n_reports": 0,
+                    "suspected_type": "tech_risk_single",
+                    "reason": "Đề nghị tạm dừng giải ngân và xác minh trước — chưa phải kết luận gian lận."})
 
     def transfer(self, t, ts):
         x = self.by_wallet.get(t["from_wallet"])
@@ -131,8 +154,14 @@ class Engine:
             if self.out2h[x] >= 0.8 * int(a["amount"]):
                 self.sig[x].add("fast_out_stranger")
         root = self.find("A:" + x)
+        rcv, now = t["to_id"], datetime.fromisoformat(t["created_at"])
+        public_payee = (len(self.payee_senders[rcv] - {x}) >= PAYEE_MIN_SENDERS
+                        and (now - self.payee_first.get(rcv, now)).days >= PAYEE_MIN_DAYS)
+        self.payee_senders[rcv].add(x)
+        self.payee_first.setdefault(rcv, now)
         if (
-            m <= 120
+            not public_payee   # trả học phí / tiền phòng cho cùng 1 nơi không nối những người vay lạ với nhau
+            and m <= 120
             and stranger
             and (t["to_id"] not in self.by_wallet)
             and (t["to_is_merchant"] != "True")

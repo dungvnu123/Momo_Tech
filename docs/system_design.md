@@ -52,7 +52,7 @@ flowchart LR
 | Thành phần | File | Vai trò |
 |---|---|---|
 | Sinh dữ liệu | `gen_data.py` | 7 bảng có mốc thời gian, cài sẵn đường dây + nhiễu; tự kiểm tra + baseline luật; `--seed` cho bộ chấm chéo |
-| Dựng sẵn | `build.py` | Nạp **PostgreSQL** (COPY hàng loạt, ~1,3 triệu dòng) → cho bộ máy chạy qua **741.593 sự kiện** (~8 giây) → 347 cảnh báo → điều tra trước cảnh báo mới nhất của mỗi cụm |
+| Dựng sẵn | `build.py` | Nạp **PostgreSQL** (COPY hàng loạt, ~1,3 triệu dòng) → cho bộ máy chạy qua **741.593 sự kiện** (~8 giây) → 198 cảnh báo → điều tra trước cảnh báo mới nhất của mỗi cụm |
 | Bộ máy realtime | `app/engine/engine.py` | Xử lý từng sự kiện, cập nhật dần đồ thị, sinh cảnh báo; không nhìn trước tương lai |
 | **AI** | `app/ai/`, `app/agents/investigation/`, `app/backend/integration/` | Gemini qua schema; Agent kế thừa BaseAgent, gọi tool và kiểm chứng nguồn; không đọc đáp án. Chưa có key → tự rơi về bản luật |
 | Bản luật | `app/backend/mock_ai/` | Build/engine/mô phỏng dùng luật để dựng cảnh báo, kết luận mẫu và kiểm tra chuyển tiền nhanh; ghi rõ `mode` |
@@ -114,7 +114,7 @@ Cửa sổ dữ liệu **01/06 → 25/11/2026**. **Không có cột "quá hạn"
 
 **Quá hạn kỳ đầu đứng riêng = rủi ro tín dụng, không cảnh báo.** Nằm trong cụm có quan hệ thì làm cụm nặng thêm (7 cảnh báo loại này).
 
-**Kết quả trên seed chuẩn:** 741.593 sự kiện → **347 cảnh báo** (123 cụm, 60 giao dịch tạm giữ), ~8 giây. Bản thi **phát lại** kết quả theo đồng hồ tua nhanh (`/api/live`); chạy thật thì bộ máy đọc thẳng hàng đợi sự kiện — code xử lý giống hệt. *ponytail:* trạng thái giữ trong RAM 1 tiến trình; chạy thật cần lưu snapshot.
+**Kết quả trên seed chuẩn:** 741.593 sự kiện → **198 cảnh báo** (30 cụm, 60 giao dịch tạm giữ, 12 hồ sơ đơn lẻ rủi ro kỹ thuật), ~8 giây. Bản thi **phát lại** kết quả theo đồng hồ tua nhanh (`/api/live`); chạy thật thì bộ máy đọc thẳng hàng đợi sự kiện — code xử lý giống hệt. *ponytail:* trạng thái giữ trong RAM 1 tiến trình; chạy thật cần lưu snapshot.
 
 ---
 
@@ -228,7 +228,7 @@ Luật cũ trượt vì 2 lỗ kinh điển: **chia nhỏ tiền** (A chuyển 2
 
 **Cảnh báo lúc chuyển tiền:** gộp 2h ≥ 80% cho người khác tên → 627 cờ; thêm ngữ cảnh người nhận (ngoài danh bạ hoặc mới lưu < 3h, chưa từng chuyển, hoặc SIMO) → **320 cờ**, vẫn 28/28 nạn nhân. Luật từ khoá "phí/xác minh" bắt 8/8 nhóm E nhưng **0/20 nhóm H** (ghi chú vô hại) và dính "học phí" — chỗ cần AI đọc ngữ cảnh.
 
-**Toàn bộ đường đi ở chế độ chưa có AI (mốc để AI phải vượt):** kết luận 356 hồ sơ là kẻ gian → đúng **58/58**, **0 nạn nhân bị nhầm**, nhưng **nhầm 298 hồ sơ vô hại**; nhận ra **22/28** nạn nhân. Mục tiêu khi cắm AI: < 150 hồ sơ phải xem tay, precision ≥ 80%, recall ≥ 85%, 0 nạn nhân bị nhầm.
+**Toàn bộ đường đi ở chế độ chưa có AI (mốc để AI phải vượt):** kết luận 91 hồ sơ là kẻ gian → đúng **58/58**, **0 nạn nhân bị nhầm**, **nhầm 33 hồ sơ vô hại** (trước khi lọc nơi nhận công cộng: 298, precision 16% → 64%; kiểm chéo bộ seed khác: 303 → 33); nhận ra **24/28** nạn nhân. Đường dây trại SIM/VPN được cảnh báo ngay hồ sơ đầu (trước: chờ 24,6 giờ tới hồ sơ thứ 2). Mục tiêu khi cắm AI: < 150 hồ sơ phải xem tay, precision ≥ 80%, recall ≥ 85%, 0 nạn nhân bị nhầm.
 
 **Thời gian phát hiện** (hồ sơ đầu tiên của nhóm → cảnh báo đầu tiên): A **18 phút** · E **42 phút** · H **48 phút** · D **1 ngày** · B **1 ngày** · G **1 ngày** · F **4 ngày** · C **27 ngày**. Kẻ lẻ loi: không cảnh báo; chỉ còn dấu vết hậu kiểm (quá hạn 47–49 ngày tại 25/11).
 
@@ -286,7 +286,7 @@ thien-la/
 | Rủi ro | Mức | Giảm thiểu |
 |---|---|---|
 | Dữ liệu tự sinh bị xem là dàn dựng | Cao | Seed chấm chéo; công khai cơ chế; nhiễu cho từng tín hiệu; công bố cả ca không bắt được (lẻ loi 0/5, C chậm 27 ngày) |
-| Chưa cắm AI thật → luận điểm "AI là lõi" chưa có số | Cao | Mốc giả lập đã đo (nhầm 298 vô hại); đo AI trên đúng các mốc đó ngay khi có key |
+| Chưa cắm AI thật → luận điểm "AI là lõi" chưa có số | Cao | Mốc giả lập đã đo (nhầm 33 vô hại, sau lọc nơi nhận công cộng); đo AI trên đúng các mốc đó ngay khi có key |
 | Sàng lọc gạt nhầm cụm thật | Trung bình | Đo recall riêng; cụm có tin báo luôn giữ |
 | Bị lạm dụng khi giám khảo dùng thử | Thấp | Đăng nhập + giới hạn lượt + hạn mức chi tiêu API |
 

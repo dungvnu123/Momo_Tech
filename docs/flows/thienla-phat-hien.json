@@ -1,0 +1,265 @@
+{
+  "id": "thienla-phat-hien",
+  "title": "Bộ máy phát hiện: nối cụm, lọc nhiễu, cảnh báo sớm",
+  "kind": "flow",
+  "look": "flat",
+  "visibility": "private",
+  "doc_md": "",
+  "group": "Thiên La",
+  "subtitle": "Engine realtime đọc từng sự kiện theo thời gian, chỉ dùng dữ liệu tới thời điểm đó.",
+  "duration": "3 phút",
+  "level": "Lõi phát hiện",
+  "learn": [
+    "Nối cụm qua điểm dùng chung, không qua nơi nhận công cộng",
+    "Cảnh báo ngay hồ sơ đầu của trại SIM/VPN",
+    "Tách nạn nhân khỏi kẻ gian"
+  ],
+  "notes": [],
+  "nodes": [
+    {
+      "id": "s1",
+      "type": "start",
+      "label": "",
+      "explain": "",
+      "step": 0,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p2",
+      "type": "process",
+      "label": "Sự kiện theo thời gian",
+      "explain": "Nộp hồ sơ, giải ngân, chuyển tiền, trả nợ, tin báo được phát lại đúng thứ tự (741.593 sự kiện). Không nhìn trước tương lai.",
+      "step": 1,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p3",
+      "type": "process",
+      "label": "Tín hiệu từng hồ sơ",
+      "explain": "IP VPN/datacenter, SIM mới, máy giả lập, eKYC bất thường, điền đơn nhanh, nộp lúc 0–5h; sau giải ngân: chuyển ≥ 80% tiền vay cho người lạ trong 2 giờ, SIMO.",
+      "step": 2,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p4",
+      "type": "process",
+      "label": "Cảnh báo hồ sơ đơn lẻ",
+      "explain": "≥ 4/5 tín hiệu kỹ thuật mạnh cùng lúc → cảnh báo NGAY lúc nộp, đề nghị tạm dừng giải ngân + xác minh (không kết luận). Đường dây trại SIM/VPN: 24,6 giờ → 0 giờ; 200k hồ sơ mô phỏng không bắn nhầm ai.",
+      "step": 3,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p5",
+      "type": "process",
+      "label": "Nối cụm qua điểm dùng chung",
+      "explain": "Thiết bị, SĐT tham chiếu, dải IP VPN, lô SIM, ví nhận mở từ cùng máy, tài khoản gom nhận phần lớn tiền vay ngay sau giải ngân (union-find tăng dần).",
+      "step": 4,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p6",
+      "type": "process",
+      "label": "Bỏ qua nơi nhận công cộng",
+      "explain": "Trường, chủ trọ, cửa hàng trả góp: đã nhận tiền từ ≥ 5 người khác nhau trong ≥ 14 ngày → không dùng để nối người lạ. Báo nhầm 298 → 33, vẫn bắt 58/58 kẻ gian; kiểm chéo bộ dữ liệu khác cho kết quả tương tự.",
+      "step": 5,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p7",
+      "type": "process",
+      "label": "Cảnh báo cụm",
+      "explain": "Cụm vượt ngưỡng hoặc có bằng chứng mới → cảnh báo có mức độ, độ ưu tiên, tiêu đề dễ đọc; cùng cụm cập nhật thay vì sinh trùng.",
+      "step": 6,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p8",
+      "type": "process",
+      "label": "Nạn nhân, không phải kẻ gian",
+      "explain": "Tự kể bị lừa, hoặc chuyển gần hết tiền vay vào tài khoản SIMO gắn cờ mà hồ sơ sạch → nạn nhân cần hỗ trợ, không vào danh sách đen. Nhận ra 24/28; 4 ca còn lại không tách được khỏi khách thường, được lớp chuyển tiền bảo vệ.",
+      "step": 7,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "p9",
+      "type": "process",
+      "label": "Đo bằng số",
+      "explain": "Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu cho từng kiểu đường dây.",
+      "step": 8,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    },
+    {
+      "id": "e10",
+      "type": "end",
+      "label": "",
+      "explain": "",
+      "step": 10,
+      "color": "",
+      "x": null,
+      "y": null,
+      "notes": [],
+      "icon": "",
+      "badge": ""
+    }
+  ],
+  "edges": [
+    {
+      "source": "s1",
+      "target": "p2",
+      "label": ""
+    },
+    {
+      "source": "p2",
+      "target": "p3",
+      "label": ""
+    },
+    {
+      "source": "p3",
+      "target": "p4",
+      "label": ""
+    },
+    {
+      "source": "p4",
+      "target": "p5",
+      "label": ""
+    },
+    {
+      "source": "p5",
+      "target": "p6",
+      "label": ""
+    },
+    {
+      "source": "p6",
+      "target": "p7",
+      "label": ""
+    },
+    {
+      "source": "p7",
+      "target": "p8",
+      "label": ""
+    },
+    {
+      "source": "p8",
+      "target": "p9",
+      "label": ""
+    },
+    {
+      "source": "p9",
+      "target": "e10",
+      "label": ""
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Sự kiện theo thời gian",
+      "body": "Nộp hồ sơ, giải ngân, chuyển tiền, trả nợ, tin báo được phát lại đúng thứ tự (741.593 sự kiện). Không nhìn trước tương lai.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 2,
+      "title": "Tín hiệu từng hồ sơ",
+      "body": "IP VPN/datacenter, SIM mới, máy giả lập, eKYC bất thường, điền đơn nhanh, nộp lúc 0–5h; sau giải ngân: chuyển ≥ 80% tiền vay cho người lạ trong 2 giờ, SIMO.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 3,
+      "title": "Cảnh báo hồ sơ đơn lẻ",
+      "body": "≥ 4/5 tín hiệu kỹ thuật mạnh cùng lúc → cảnh báo NGAY lúc nộp, đề nghị tạm dừng giải ngân + xác minh (không kết luận). Đường dây trại SIM/VPN: 24,6 giờ → 0 giờ; 200k hồ sơ mô phỏng không bắn nhầm ai.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 4,
+      "title": "Nối cụm qua điểm dùng chung",
+      "body": "Thiết bị, SĐT tham chiếu, dải IP VPN, lô SIM, ví nhận mở từ cùng máy, tài khoản gom nhận phần lớn tiền vay ngay sau giải ngân (union-find tăng dần).",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 5,
+      "title": "Bỏ qua nơi nhận công cộng",
+      "body": "Trường, chủ trọ, cửa hàng trả góp: đã nhận tiền từ ≥ 5 người khác nhau trong ≥ 14 ngày → không dùng để nối người lạ. Báo nhầm 298 → 33, vẫn bắt 58/58 kẻ gian; kiểm chéo bộ dữ liệu khác cho kết quả tương tự.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 6,
+      "title": "Cảnh báo cụm",
+      "body": "Cụm vượt ngưỡng hoặc có bằng chứng mới → cảnh báo có mức độ, độ ưu tiên, tiêu đề dễ đọc; cùng cụm cập nhật thay vì sinh trùng.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 7,
+      "title": "Nạn nhân, không phải kẻ gian",
+      "body": "Tự kể bị lừa, hoặc chuyển gần hết tiền vay vào tài khoản SIMO gắn cờ mà hồ sơ sạch → nạn nhân cần hỗ trợ, không vào danh sách đen. Nhận ra 24/28; 4 ca còn lại không tách được khỏi khách thường, được lớp chuyển tiền bảo vệ.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    },
+    {
+      "n": 8,
+      "title": "Đo bằng số",
+      "body": "Trang đánh giá so với đáp án mô phỏng: kẻ gian bắt được, báo nhầm, nạn nhân, thời gian từ hồ sơ đầu tới cảnh báo đầu cho từng kiểu đường dây.",
+      "note": "",
+      "note_type": "info",
+      "badge": ""
+    }
+  ],
+  "arrows": [],
+  "groups": []
+}
