@@ -6,6 +6,13 @@ const KST = {
   rejected: ["Bác bỏ", ""],
   expired: ["Hết hiệu lực", ""]
 };
+const IND_KIND = { account: "Tài khoản", number: "Dãy số", phone: "SĐT", url: "Link" };
+// "phone:0926…" → nhãn loại + giá trị; account:BANK:SỐ giữ phần sau loại.
+const indLabel = (ind) => {
+  const i = ind.indexOf(":");
+  const kind = IND_KIND[ind.slice(0, i)];
+  return kind ? `<span class="ind-kind">${kind}</span>${esc(ind.slice(i + 1))}` : esc(ind);
+};
 let kCursor = "";
 async function knowledge(more) {
   if (!more) {
@@ -22,7 +29,7 @@ async function knowledge(more) {
   const r = await api("knowledge/indicators?" + p);
   kCursor = r.next_cursor || "";
   const html = r.items.map((i) => `<button class="item" data-ind="${esc(i.indicator)}">
-      <div class="row"><b>${esc(i.indicator)}</b><span class="tag ${KST[i.status][1]}">${KST[i.status][0]}</span></div>
+      <div class="row"><b>${indLabel(i.indicator)}</b><span class="tag ${KST[i.status][1]}">${KST[i.status][0]}</span></div>
       <small>${i.n_reports} tin báo · thấy đầu ${esc(i.first_seen.slice(0, 10))} · gần nhất ${esc(i.last_seen.slice(0, 10))}
         · ${i.scope === "exact" ? "đúng ngân hàng" : "<b>chưa rõ ngân hàng</b>"}</small></button>`).join("");
   if (more) $("#k-list").insertAdjacentHTML("beforeend", html);
@@ -34,7 +41,7 @@ $("#k-list").onclick = async (e) => {
   if (!b) return;
   const d = await api("knowledge/indicators/" + encodeURIComponent(b.dataset.ind) + "/detail");
   $("#k-detail").classList.remove("empty");
-  $("#k-detail").innerHTML = `<h3>${esc(d.indicator)}</h3>
+  $("#k-detail").innerHTML = `<h3>${indLabel(d.indicator)}</h3>
     <p><span class="tag ${KST[d.status][1]}">${KST[d.status][0]}</span> · ${d.n_reports} tin báo · phiên bản ${d.version}
       ${d.updated_by ? ` · ${esc(d.updated_by)} ${esc((d.updated_at || "").slice(0, 16))}` : ""}</p>
     <p class="muted">${d.indicator.startsWith("account:") ? "Định danh chuẩn có ngân hàng." : "Tin báo cũ chỉ có dãy số — chưa xác định đúng ngân hàng/người nhận."}

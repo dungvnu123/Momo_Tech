@@ -607,3 +607,27 @@ table.ttd tr:last-child td {
   width: 13px;
   height: 13px;
 }
+
+/* Khung chi tiết bên phải đứng yên khi cuộn danh sách dài bên trái. */
+@media (min-width: 721px) {
+  .two>.card:last-child {
+    position: sticky;
+    top: calc(var(--header-height) + 20px);
+    max-height: calc(100dvh - var(--header-height) - 40px);
+    overflow-y: auto;
+  }
+}
+
+.ind-kind {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  vertical-align: 2px;
+}
