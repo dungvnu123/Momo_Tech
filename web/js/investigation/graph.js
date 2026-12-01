@@ -121,7 +121,23 @@ function fitGraph() {
 // khung đổi kích thước (thu nhỏ cửa sổ, zoom trình duyệt, đổi bố cục) → vẽ lại + căn giữa
 new ResizeObserver(() => fitGraph()).observe($("#graph"));
 $("#fit").onclick = fitGraph;
+// Phóng to: gắn lại chính đồ thị cytoscape (giữ thao tác bấm hồ sơ) vào dialog bằng mount/unmount; đóng (✕/Esc) thì gắn về #graph.
+function remountGraph(box) {
+  if (!cy) return;
+  cy.unmount();
+  cy.mount(box);
+  cy.resize();
+  cy.fit(undefined, 24);
+}
+$("#graph-zoom").onclick = () => {
+  $("#graph-dialog").showModal();
+  remountGraph($("#graph-dialog-slot"));
+};
+$("#graph-dialog-fit").onclick = () => cy && cy.fit(undefined, 24);
+$("#graph-dialog-close").onclick = () => $("#graph-dialog").close();
+$("#graph-dialog").addEventListener("close", () => remountGraph($("#graph")));
 async function openDossier(appId, asOf) {
+  if ($("#graph-dialog").open) $("#graph-dialog").close(); // dòng thời gian hiện dưới đồ thị → thu về để thấy
   const r = await api(`apps/${appId}?as_of=${encodeURIComponent(asOf)}`),
     p = r.profile,
     box = $("#dossier");

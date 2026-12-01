@@ -865,3 +865,26 @@
   background: var(--green-soft);
   color: var(--green);
 }
+
+.graph-actions { display: flex; gap: 8px; }
+.graph-dialog {
+  width: calc(100vw - 48px);
+  max-width: none;
+  height: calc(100dvh - 48px);
+  max-height: none;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 25px 100px #18223540;
+}
+.graph-dialog::backdrop { background: #18223566; }
+.graph-dialog header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.graph-dialog h3 { margin: 0; }
+#graph-dialog-slot {
+  height: calc(100dvh - 48px - 32px - 56px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background-color: #fbfcfe;
+  background-image: radial-gradient(#bbc7db65 .7px, transparent .7px);
+  background-size: 18px 18px;
+}

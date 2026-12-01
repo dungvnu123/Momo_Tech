@@ -582,7 +582,7 @@
                     <h3>Mạng lưới quan hệ</h3>
                     <p>Chọn một hồ sơ trên graph để xem dòng thời gian.</p>
                   </div>
-                  <button id="fit" class="chip">⤢ Vừa khung</button>
+                  <span class="graph-actions"><button id="fit" class="chip">⤢ Vừa khung</button><button id="graph-zoom" class="chip">⛶ Phóng to</button></span>
                 </div>
                 <div id="graph" aria-label="Đồ thị quan hệ hồ sơ và dấu vết"></div>
                 <div class="legend"><span><i class="dot app"></i>Hồ sơ vay</span><span><i class="dot dev"></i>Thiết bị</span><span><i class="dot ref"></i>Tham chiếu</span><span><i class="dot rcv"></i>Người nhận</span><span><i class="dot ip"></i>IP / SIM</span></div>
@@ -733,6 +733,11 @@
 </footer>
       </main>
     </div>
+    <dialog id="graph-dialog" class="graph-dialog" aria-labelledby="graph-dialog-title">
+      <header><h3 id="graph-dialog-title">Mạng lưới quan hệ</h3>
+        <span class="graph-actions"><button id="graph-dialog-fit" class="chip">⤢ Vừa khung</button><button id="graph-dialog-close" class="chip">✕ Đóng</button></span></header>
+      <div id="graph-dialog-slot"></div>
+    </dialog>
     <dialog id="staff-login" class="login" aria-labelledby="staff-login-title">
       <button id="staff-login-close"
         type="button"
