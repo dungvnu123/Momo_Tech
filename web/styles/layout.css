@@ -317,17 +317,6 @@ main {
   background: #fff;
 }
 
-.workspace-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  border-top: 1px solid var(--line);
-  margin-top: 32px;
-  padding-top: 18px;
-  color: #8a93a2;
-  font-size: 10px;
-}
-
 .top .menu-toggle,
 .sidebar-backdrop {
   display: none;

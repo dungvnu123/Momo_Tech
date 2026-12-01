@@ -5,3 +5,28 @@
   flex: none;
   object-fit: contain;
 }
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 32px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line, #e6e8ef);
+  color: var(--muted, #8a93a2);
+  font-size: 12px;
+}
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink, #1c2433);
+  font-weight: 700;
+  text-decoration: none;
+}
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.site-footer nav a { color: inherit; text-decoration: none; }
+.site-footer nav a:hover { color: var(--pink, #d82d8b); }
+.site-footer small { flex-basis: 100%; font-size: 11px; }

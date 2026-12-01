@@ -631,3 +631,5 @@ table.ttd tr:last-child td {
   letter-spacing: .02em;
   vertical-align: 2px;
 }
+
+.dialog-icon img { width: 32px; height: 32px; object-fit: contain; }

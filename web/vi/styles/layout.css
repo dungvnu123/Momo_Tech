@@ -323,3 +323,6 @@ a {
     margin-top: 15px;
   }
 }
+
+.vi-footer { max-width: 1100px; margin: 0 auto; padding: 0 36px 24px; }
+@media (max-width: 720px) { .vi-footer { padding: 0 16px 16px; } }
