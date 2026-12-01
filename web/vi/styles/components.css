@@ -360,3 +360,14 @@ input[type=checkbox] {
 .persona:hover { border-color: #d9accc; background: #fdf8fc; }
 .persona b { color: var(--pink); font-weight: 600; }
 .persona small { display: block; color: var(--muted); font-size: 10px; line-height: 1.8; margin-top: 4px; }
+
+.report-badge {
+  margin: 4px 0 10px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: var(--red);
+  color: white;
+  font-size: 13px;
+}
+.report-badge b { font-size: 16px; }
+.report-badge small { opacity: .85; font-size: 11px; }

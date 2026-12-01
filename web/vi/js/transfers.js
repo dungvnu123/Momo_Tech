@@ -6,6 +6,10 @@ function txBody(confirm) {
            to_name: $("#tx-name").value.trim(), amount: Number(digits($("#tx-amt").value)), note: $("#tx-note").value.trim(),
            save_contact: $("#tx-save").checked, confirm };
 }
+// Số người đã báo tài khoản nhận — đặt lên đầu cho khách thấy ngay.
+// exact = khớp đúng ngân hàng/loại; unscoped = chỉ trùng dãy số (tin báo không ghi ngân hàng) → nói rõ, không thổi phồng.
+const reportBadge = (exact, unscoped) => exact > 0 ? `<p class="report-badge">⚠ <b>${Number(exact)}</b> người đã báo lừa đảo tài khoản này</p>`
+  : unscoped > 0 ? `<p class="report-badge">⚠ <b>${Number(unscoped)}</b> tin báo lừa đảo trùng dãy số này <small>(chưa rõ ngân hàng)</small></p>` : "";
 async function sendTx(body, btn) {
   try {
     const r = await payApi("transfer", body, btn), [t, cls] = DEC[r.decision];
@@ -14,6 +18,7 @@ async function sendTx(body, btn) {
     const title = r.needs_confirm ? (r.decision === "hold" ? "Rủi ro cao — nên huỷ" : "Khoan đã!")
                 : r.flagged ? "Đã chuyển · đánh dấu rủi ro cao" : "Chuyển thành công";
     $("#r-box").innerHTML = `<div class="verdict ${r.status === "done" && !r.flagged ? "v-allow" : cls}"><h2>${title}</h2>
+        ${reportBadge(r.context?.times_reported, r.context?.unscoped_report_count)}
         ${r.message_for_customer ? `<p>${esc(r.message_for_customer)}</p>` : ""}
         ${(r.scenario_checks || []).length ? `<div class="card"><b>Bạn nên biết</b><ul class="reasons">${r.scenario_checks.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
         ${r.reasons.length ? `<ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
@@ -35,7 +40,7 @@ $("#tx-look").onclick = async () => {
   const box = $("#tx-look-r");
   try {
     const r = await api("lookup?to_id=" + encodeURIComponent(digits($("#tx-id").value)) + "&to_type=" + encodeURIComponent(document.querySelector("[name=to_type]:checked").value) + "&to_bank=" + encodeURIComponent($("#tx-bank").value.trim()));
-    box.innerHTML = r.risky ? `<div class="verdict v-hold"><b>Cảnh báo người nhận</b><ul class="reasons">${r.labels.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`
+    box.innerHTML = r.risky ? `<div class="verdict v-hold"><b>Cảnh báo người nhận</b>${reportBadge(r.exact_report_count, r.unscoped_report_count)}<ul class="reasons">${r.labels.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`
                             : `<p class="score">Chưa có dữ liệu xấu về người nhận này — vẫn cần chắc chắn bạn biết họ.</p>`;
   } catch (err) { box.textContent = err.message; }
 };
