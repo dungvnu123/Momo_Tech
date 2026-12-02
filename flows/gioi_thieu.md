@@ -21,8 +21,8 @@ Thiên La **chỉ cảnh báo và đề xuất** — không tự chặn tiền h
 
 - Bắt **58/58** kẻ gian của 6 kiểu đường dây, **không xếp nhầm nạn nhân nào** là kẻ gian; trại SIM/VPN và chiếm ví được
   cảnh báo **ngay từ hồ sơ đầu tiên**.
-- Trên tin nhắn lừa **kiểu mới chưa từng gặp**: AI bắt **12/12** (luật 9/12), **0** báo nhầm tin thật, nhận ra **6/6**
-  nạn nhân (luật 2/6).
+- Trên **169 tin nhắn mô phỏng kiểu mới** (có bộ do người khác viết độc lập): AI bắt **61/62** tin lừa (cùng luật dự phòng
+  62/62), nhận ra **42/43** nạn nhân, **0/64** báo nhầm tin thường. Trên bộ độc lập: AI 10/10 tin lừa, luật cũ 1/10.
 - **Phòng ngừa:** 77/86 hồ sơ gian lận được cảnh báo **trước khi giải ngân** — 960 triệu đồng chưa rời ví.
 - Báo nhầm **0,0165%** hồ sơ vô hại (cận trên 95%: 0,0232%); **0/349** giao dịch bị cảnh báo oan khi chạy mô phỏng liên tục.
 

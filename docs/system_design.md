@@ -318,6 +318,23 @@ hai (vd rút tiền cho người lạ) mới thành cảnh báo; IP di động b
 | Lưới + hàng đợi xác minh | Ưu tiên theo số tiền còn chặn kịp (khoản vay chưa giải ngân lúc cảnh báo), hiện trên từng dòng | Top-10 hàng đợi giữ 206 tr thay vì 191 tr (tổng 379 tr còn chặn kịp); 58/58, báo nhầm 33, nạn nhân 24/28 giữ nguyên |
 | Thám tử AI | Thử đưa giả thuyết của luật làm điểm xuất phát | 9/58 kẻ gian, 8 nạn nhân bị coi là gian (bản không giả thuyết lần trước 25/58) → **không giữ** |
 
+### 8e. Lá chắn đo lại trên 169 tin kiểu mới (03/12/2026)
+
+Thay cho bộ 24 tin ở 8b. Năm bộ mô phỏng (frozen 30, ba bộ tự viết 109 tin, **một bộ 30 tin do thành viên khác viết độc lập**),
+DeepSeek `deepseek-flash`, bản `f790bc4`:
+
+| | DeepSeek | Luật cũ (bộ độc lập, chấm lần đầu) |
+|---|---|---|
+| Phản hồi hợp lệ | 168/169 | — |
+| Tin lừa được cảnh báo | **61/62** (cùng luật dự phòng: 62/62) | 1/10 |
+| Lời kể nạn nhân được cảnh báo / nhận ra | 43/43 · 42/43 | 0/10 nhận ra |
+| Báo nhầm tin thường | **0/64** | 0/10 |
+
+Đã sửa trong lượt này: lỗi đầu ra AI (~12% → ~1%: mã Vietinbank VTB/ICB, tổng đài 1900, bắt chép y hệt số chưa xác minh,
+nạn nhân bị chấm "safe"), prompt bớt báo nhầm và nhận ra nạn nhân bị chiếm tài khoản/giả chữ ký. Luật dự phòng viết lại theo
+ý định nhưng **vẫn học tủ**: bộ độc lập chấm lần đầu chỉ 0/10 tin lừa → chỉ dùng làm lưới an toàn khi AI lỗi.
+Chi tiết: `eval/evidence/shield-rules-ai-20261203/ket_qua.md`.
+
 ## 9. Bảo mật (đã rà soát và sửa — `app/security/`)
 
 | Lớp | Biện pháp | Đã kiểm tra |

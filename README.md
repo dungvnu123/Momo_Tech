@@ -149,6 +149,13 @@ Sau khi sửa bộ luật, cả ba ca trên đều có cảnh báo khi phát l�
 giữ biên lai và liên hệ ngân hàng hoặc ví qua kênh chính thức. Khi chạy riêng bộ luật trên đủ 30 tin, hệ thống cảnh báo
 9/10 tin lừa và báo nhầm 3/10 tin hợp lệ. [Kết quả trước và sau khi sửa, theo từng nhóm tin](eval/evidence/shield-repeat-20261203/kiem_tra_du_phong.md).
 
+**Lượt đo mới nhất (03/12, bản `f790bc4`), 169 tin mô phỏng trong 5 bộ, trong đó một bộ 30 tin do thành viên khác viết
+độc lập:** DeepSeek phản hồi hợp lệ 168/169, cảnh báo **61/62 tin lừa** (ca còn lại là lỗi AI, luật dự phòng bắt được → **62/62**),
+cảnh báo 43/43 lời kể nạn nhân và nhận ra 42/43, **báo nhầm 0/64 tin thường**. Trên bộ độc lập, lần chấm đầu: AI 10/10 tin lừa,
+bộ luật cũ chỉ 1/10 và luật mới (trước khi mở rộng theo bộ này) 0/10 — luật dự phòng chỉ là lưới an toàn khi AI lỗi.
+Prompt đã được chỉnh sau lượt đầu (bớt báo nhầm, thêm nạn nhân bị chiếm tài khoản/giả chữ ký), nên đây không phải phép thử mù hoàn toàn.
+[Báo cáo đầy đủ và kết quả từng tin](eval/evidence/shield-rules-ai-20261203/ket_qua.md).
+
 Các số liệu 24 tin, 58 hồ sơ gian lận và giá trị khoản vay trong [docs/system_design.md — mục 8b–8c](docs/system_design.md)
 là thử nghiệm lịch sử trên dữ liệu mô phỏng, không phải tiền đã cứu được hoặc độ chính xác vận hành thật.
 Lượt đo Lá chắn này không đánh giá độ chính xác của Thám tử điều tra hay phần kiểm tra giả thuyết IP.

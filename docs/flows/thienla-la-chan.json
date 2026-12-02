@@ -46,7 +46,7 @@
       "id": "p3",
       "type": "process",
       "label": "AI đọc hiểu",
-      "explain": "DeepSeek phán Lừa đảo / Đáng ngờ / An toàn, nhận ra người gửi có phải nạn nhân kể lại, trích tài khoản/SĐT/link. Trên 24 tin kiểu mới: AI bắt 12/12 tin lừa (luật 9/12), 0/6 báo nhầm tin thật (luật 2/6), nhận ra 6/6 nạn nhân (luật 2/6).",
+      "explain": "DeepSeek phán Lừa đảo / Đáng ngờ / An toàn, nhận ra người gửi có phải nạn nhân kể lại, trích tài khoản/SĐT/link. Trên 169 tin kiểu mới: AI bắt 61/62 tin lừa (cùng luật dự phòng 62/62), nhận ra 42/43 nạn nhân, 0/64 báo nhầm tin thường; trên bộ do người khác viết độc lập AI 10/10, luật cũ 1/10.",
       "step": 2,
       "color": "",
       "x": null,
@@ -188,7 +188,7 @@
     {
       "n": 2,
       "title": "AI đọc hiểu",
-      "body": "DeepSeek phán Lừa đảo / Đáng ngờ / An toàn, nhận ra người gửi có phải nạn nhân kể lại, trích tài khoản/SĐT/link. Trên 24 tin kiểu mới: AI bắt 12/12 tin lừa (luật 9/12), 0/6 báo nhầm tin thật (luật 2/6), nhận ra 6/6 nạn nhân (luật 2/6).",
+      "body": "DeepSeek phán Lừa đảo / Đáng ngờ / An toàn, nhận ra người gửi có phải nạn nhân kể lại, trích tài khoản/SĐT/link. Trên 169 tin kiểu mới: AI bắt 61/62 tin lừa (cùng luật dự phòng 62/62), nhận ra 42/43 nạn nhân, 0/64 báo nhầm tin thường; trên bộ do người khác viết độc lập AI 10/10, luật cũ 1/10.",
       "note": "",
       "note_type": "info",
       "badge": ""
