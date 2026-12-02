@@ -133,7 +133,12 @@ Lượt đo ngày 02/12/2026 dùng **30 tin mô phỏng mới, nhãn được ch
 
 Lượt đo ngày 02/12 ghi nhận **4 lỗi đầu ra**. *Khi đó, 13 số nhận tiền thiếu tên ngân hàng hoặc thuộc loại ví ngoài định dạng được hỗ trợ.
 Bản cập nhật sau lượt đo giữ số có ngữ cảnh nhận tiền trong mục **Số nhận tiền cần xác minh** và hỏi tên ngân hàng hoặc ví trên biên lai.
-Cần đo trên bộ tin mới để biết thay đổi này ảnh hưởng thế nào đến tỷ lệ trích số và bốn lỗi đã gặp. [Kết quả gốc và cách kiểm tra](docs/minh_chung_hackathon_20261202.md).
+[Kết quả gốc và cách kiểm tra](docs/minh_chung_hackathon_20261202.md).
+
+Ngày 03/12, chạy lại đúng 30 tin với DeepSeek trên bản `d8a8801` cho **27/30 phản hồi AI hợp lệ**, cảnh báo 8/10 tin lừa,
+báo nhầm 0/10 tin hợp lệ và nhận ra 9/10 nạn nhân. Luồng AI giữ 10/13 số nhận tiền để hỏi thêm, bộ luật giữ 13/13.
+Ba trong bốn ca từng lỗi đã chạy được, một ca vẫn lỗi và hai ca phát sinh lỗi. Khi thử lại nhánh dự phòng cho ba ca AI lỗi,
+bộ luật gắn nhãn an toàn cho một tin lừa và một lời kể của nạn nhân. [Đối chiếu hai lượt trên cùng dữ liệu](eval/evidence/shield-repeat-20261203/so_sanh.md).
 
 Các số liệu 24 tin, 58 hồ sơ gian lận và giá trị khoản vay trong [docs/system_design.md — mục 8b–8c](docs/system_design.md)
 là thử nghiệm lịch sử trên dữ liệu mô phỏng, không phải tiền đã cứu được hoặc độ chính xác vận hành thật.
