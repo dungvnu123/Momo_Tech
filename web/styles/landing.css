@@ -694,3 +694,12 @@ html:not(.motion) #transform {
 /* Nền nút tối cố định, còn --bone đã bị theme hồng đổi sang màu tối → ép chữ sáng cho khỏi chìm. */
 .vol__cue, .reader__close { color: #fff; }
 .foot__tab .wordmark { color: #fff; }
+/* Thẻ "Ví khách F1 Vay" nền rượu vang: các phần lấy màu theme sáng (--bone/--slate tối) bị chìm → ép màu sáng. */
+.tier--focus .tier__p { color: #ffffff; }
+.tier--focus .tier__q .micro { color: rgba(255, 228, 240, .75); }
+.tier--focus .tier__d { color: rgba(255, 228, 240, .85); }
+.tier--focus .tier__list li::before { border-color: #fa74a9; }
+.tier--focus .btn--solid::before { background: #ffe4f0; }
+/* Nền rượu vang chỉ cho tờ thẻ, KHÔNG cho cả <article>: article phủ luôn cột tab → che tab "Đội rủi ro" khi thẻ Ví nằm trên,
+   và lộ viền tối sau thẻ trắng khi thẻ Bàn điều hành nằm trên. */
+.divider.tier--focus { background: none; border-color: transparent; }
