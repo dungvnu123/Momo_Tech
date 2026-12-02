@@ -3,7 +3,7 @@ from . import persistence as writes
 from .runtime import me, now_iso
 from .notifications import live_alert
 from .decisions import ai_report
-from .recipients import times_reported
+from ..http.common import report_history_count
 
 
 def register(router, wallet):
@@ -33,7 +33,7 @@ def register(router, wallet):
             raise HTTPException(404, "Không thấy tin nhắn")
         res = await ai_report(wallet, rows[0]["body"], rows[0]["kind"] == "official")
         ind = res["indicators"]
-        seen_before = times_reported(wallet, ind["accounts"] + ind["phones"])
+        seen_before = report_history_count(wallet.tools, res)
 
         def notify():
             acc_txt = ", ".join(ind["accounts"] + ind["phones"] + ind["urls"]) or "—"

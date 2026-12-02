@@ -5,6 +5,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from app import db
+from app.graph.normalize import account as recipient_account
 
 from . import mock_ai as ai
 
@@ -68,18 +69,22 @@ class Tools:
         rows = {r["phone"]: r for r in self.apps(ids)}
         ts = self.q(f"SELECT * FROM transfers WHERE from_wallet IN ({','.join('?' * len(rows))}) AND created_at <= ? ORDER BY created_at",
                     *rows, as_of or "9999")
-        out, recips, senders = defaultdict(int), set(), defaultdict(set)
+        out, senders = defaultdict(int), defaultdict(set)
         for t in ts:
             a = rows[t["from_wallet"]]
             m = (datetime.fromisoformat(t["created_at"]) - datetime.fromisoformat(a["disbursed_at"])).total_seconds() / 60
             if 0 <= m <= 120 and t["to_name"] != ai.plain(a["full_name"]).upper():
                 out[a["app_id"]] += int(t["amount"])
-                recips.add(t["to_id"]); senders[t["to_id"]].add(a["app_id"])
+                try:
+                    recipient = recipient_account(t["to_type"], t["to_bank"] or "", t["to_id"])
+                except ValueError:
+                    continue  # The transfer still counts as outflow, but its recipient cannot be resolved.
+                senders[recipient].add(a["app_id"])
         fast = sorted(x for x, s in out.items() if s >= 0.8 * int(next(r for r in rows.values() if r["app_id"] == x)["amount"]))
         shared = {k: sorted(v) for k, v in senders.items() if len(v) >= 2}
         summary = (f"{len(fast)}/{len(rows)} hồ sơ chuyển ≥ 80% tiền vay cho người khác tên trong 2 giờ sau giải ngân"
                    + (f"; {len(shared)} tài khoản nhận tiền từ ≥ 2 hồ sơ trong cụm" if shared else ""))
-        return {"fast_out_stranger": fast, "recipients": sorted(recips), "shared_recipients": shared, "summary": summary,
+        return {"fast_out_stranger": fast, "recipients": sorted(senders), "shared_recipients": shared, "summary": summary,
                 "transfers": [{**t, "from_wallet": mask(t["from_wallet"]), "to_id": mask(t["to_id"])} for t in ts]}
 
     def timeline(self, app_id, as_of=None):
@@ -143,10 +148,15 @@ class Tools:
     def reports_mentioning(self, recipients, wallets=(), as_of=None):
         hits, victims, self_rep = [], [], []
         wallets = set(wallets)
+        recipient_keys = set(recipients)
+        numbers = {key.rsplit(":", 1)[-1] for key in recipient_keys}
         for r in self.q("SELECT report_id, reporter_phone, raw_text, analysis FROM reports WHERE reported_at <= ?", as_of or "9999"):
             an = json.loads(r["analysis"])
-            ind = set(an["indicators"]["accounts"] + an["indicators"]["phones"])
-            if ind & set(recipients) or r["reporter_phone"] in wallets:
+            if "canonical_indicators" in an:
+                matched = recipient_keys.intersection(an["canonical_indicators"])
+            else:
+                matched = numbers.intersection(an["indicators"]["accounts"] + an["indicators"]["phones"])
+            if matched or r["reporter_phone"] in wallets:
                 hits.append({"report_id": r["report_id"], "verdict": an["verdict"], "excerpt": r["raw_text"][:140]})
                 if an["reporter_is_victim"]:
                     victims.append(r["report_id"])

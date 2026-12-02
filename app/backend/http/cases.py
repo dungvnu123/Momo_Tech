@@ -8,6 +8,7 @@ from app.security import vntime_now
 from ..cases import workflow as wf
 from ..knowledge import indicators as kb
 from ..staff.sessions import actor
+from .shield import analyze_with_fallback
 
 
 class WorkflowIn(BaseModel):
@@ -87,7 +88,7 @@ def register(app, tools, adapter, META):
             old = writes.stored(tools, sender, "report", idempotency_key, writes.request_hash(payload))
             if old:
                 return old
-        analysis = await adapter.analyze_report(body.text)
+        analysis = await analyze_with_fallback(adapter, body.text)
         ts = vntime_now().isoformat(timespec="seconds")
         with tools.transaction():
             old = writes.replay(tools, sender, "report", idempotency_key, payload)
@@ -99,5 +100,6 @@ def register(app, tools, adapter, META):
             event = publish(tools, "report", rid, body.app_id, ts) if body.app_id else None
             wf.audit(tools, who, "report.submit", rid, app_id=body.app_id, verdict=analysis.get("verdict"))
             out = {"report_id": rid, "verdict": analysis.get("verdict"), "mode": analysis.get("mode"), "event_id": event,
+                   "unresolved_receivers": analysis.get("unresolved_receivers", []),
                    "note": None if event else "Chưa gắn hồ sơ — đã lưu nguồn tin, chưa kích hoạt AI điều tra."}
             return writes.remember(tools, sender, "report", idempotency_key, out)

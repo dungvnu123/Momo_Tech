@@ -140,6 +140,8 @@ class ChatTools:
             "reasons": result.reasons,
             "advice": result.advice,
             "indicators": keys,
+            **({"receiver_follow_up": _TEXT['receiver_follow_up']}
+               if result.unresolved_receivers else {}),
             "limitations": _TEXT['analysis_limitation'],
         }
 

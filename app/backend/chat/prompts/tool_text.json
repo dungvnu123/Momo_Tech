@@ -6,6 +6,7 @@
   "invalid_arguments": "Tham số phải đúng schema và xuất phát từ tin nhắn khách gửi",
   "source_unavailable": "Không truy xuất được nguồn này. Nêu rõ chưa xác minh, không tự tạo kết quả.",
   "analysis_limitation": "Đây là phân tích nội dung, chưa xác thực người gửi hoặc độ an toàn của đường link.",
+  "receiver_follow_up": "Có số nhận tiền đang chờ đối chiếu. Hỏi khách ngân hàng hoặc ví nhận nào được ghi cạnh số đó trên biên lai.",
   "lookup_limitation": "Không có tin báo không chứng minh an toàn. rejected/expired không phải chỉ báo đang hiệu lực; nhiều tin báo chưa phải đã xác minh.",
   "search_disabled": "Tra cứu Internet chưa được bật hoặc mô hình không hỗ trợ.",
   "search_quota": "Tra cứu nguồn công khai đang tạm giới hạn lượt sử dụng; chưa thể xác minh qua Internet.",

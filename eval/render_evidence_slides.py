@@ -152,14 +152,14 @@ indicators
     if other_processing:
         failure_caption += f"; {other_processing} lỗi xử lý"
     failure_caption += f"; {resource_provider} lỗi tài nguyên/provider" if resource_provider else "; không có lỗi HTTP"
-    pages.append(page(4, "KẾT QUẢ ĐO / AI VÀ BẢN LUẬT HIỆN CÓ", "Công bố đánh đổi, không gộp thành “độ chính xác”.", f'''
+    pages.append(page(4, "LƯỢT ĐO GỐC / 02.12.2026", "AI và luật xử lý 30 tin báo như thế nào?", f'''
       <p class="small muted">{selected} ca đã chọn · {coverage['completed_selected']} ca hoàn tất · {valid} phản hồi AI hợp lệ · {selected-valid} ca thiếu phản hồi hợp lệ.</p>
       <table><thead><tr><th>Nhiệm vụ trên tập mô phỏng</th><th>Bản luật</th><th>AI · {esc(model)}</th></tr></thead><tbody>{rows}</tbody></table>
       <div class="three" style="margin-top:19px">
         <div class="card"><div class="metric" style="font-size:28px">{decimal(latency['p50_seconds'])} / {decimal(latency['p95_seconds'])} s</div><div class="metric-label">p50 / p95 thời gian mỗi ca<br>trên {latency['samples']} phản hồi AI hợp lệ</div></div>
         <div class="card"><div class="metric" style="font-size:28px">{integer(usage['tokens']['total_tokens'])}</div><div class="metric-label">token ghi nhận từ metadata<br>{esc(failure_caption)}</div></div>
         <div class="card soft"><div class="metric" style="font-size:27px">Chưa xác định</div><div class="metric-label">chi phí tiền tệ<br>chưa xác minh cấu hình giá</div></div>
-      </div><p class="tiny muted" style="margin-top:15px">(*) Hợp đồng chuẩn hóa hiện chưa biểu diễn số thiếu ngân hàng / ví ngoài định dạng; đây là giới hạn đầu ra pipeline, chưa tách riêng khả năng đọc số của model. Hàng báo nhầm tính trên phản hồi hợp lệ; các hàng thành công dùng toàn bộ ca tương ứng đã chọn.</p>'''))
+      </div><p class="tiny muted" style="margin-top:15px">(*) Khi đo, 12 tin thiếu tên ngân hàng và một tin ghi số ví ngoài định dạng được hỗ trợ. Hàng báo nhầm tính trên phản hồi hợp lệ. Các hàng thành công tính trên toàn bộ ca đã chọn trong từng nhóm.</p>'''))
     account_misses = sum(case["ai"]["account_found"] is False for case in summary["cases"])
     candidate_count = systems["ai"]["unexpected_indicator_candidates"]["cases_with_candidates_among_valid"]["count"]
     flagged = [case for case in summary["cases"] if case.get("errors")]
@@ -177,14 +177,14 @@ indicators
     error_rows = "".join(f'<tr><td class="mono">{esc(case["case_id"])}</td><td>{esc(case["label"])}</td><td>{esc(issue_text(case))}</td></tr>' for case in flagged[:4])
     if not error_rows:
         error_rows = '<tr><td colspan="3">Không ghi nhận lỗi theo các tiêu chí đã đo trên tập này.</td></tr>'
-    pages.append(page(5, "ĐỌC KẾT QUẢ / LỖI VÀ HỢP ĐỒNG DỮ LIỆU", "Một giới hạn quan trọng nằm ở pipeline chuẩn hóa.", f'''
+    pages.append(page(5, "LƯỢT ĐO GỐC / CÁC CA CẦN XEM LẠI", "Những tin báo còn thiếu thông tin về nơi nhận tiền", f'''
       <div class="three">
         <div class="card"><div class="metric">{selected-valid}</div><div class="metric-label">ca AI thiếu đầu ra hợp lệ<br>trên toàn bộ tập đã chọn</div></div>
         <div class="card"><div class="metric">{account_misses}</div><div class="metric-label">ca đầu ra AI hợp lệ thiếu<br>tài khoản mục tiêu đã ghi nhãn</div></div>
         <div class="card soft"><div class="metric">{candidate_count}</div><div class="metric-label">ca trả chỉ báo khi nhãn<br>không có tài khoản đích</div></div>
       </div><table class="tight"><thead><tr><th>Ca</th><th>Nhãn</th><th>Lỗi hoặc ứng viên cần đối chiếu</th></tr></thead><tbody>{error_rows}</tbody></table>
       <p class="tiny muted">Ưu tiên ca AI thiếu phản hồi hợp lệ, sau đó theo mã ca; hiển thị tối đa 4 ca. Báo cáo lưu đầy đủ mọi ca lỗi và trường hợp cần đối chiếu.</p>
-      <div class="banner warning">Hợp đồng chuẩn hóa chưa giữ được tài khoản thiếu ngân hàng / ví ngoài định dạng. Giữ nguyên kết quả pipeline; chưa suy ra riêng năng lực trích số của model. Hướng sửa chưa triển khai: giữ chỉ báo thô và yêu cầu xác minh ngân hàng.</div>
+      <div class="banner warning">Sau lượt đo, Lá chắn đã bổ sung mục <b>Số nhận tiền cần xác minh</b>. Nếu tin báo chỉ nêu số tài khoản, nhân viên có thể giữ số đó làm đầu mối và hỏi tên ngân hàng nhận trên biên lai.</div>
       <p class="tiny muted">Chỉ báo ngoài nhãn mục tiêu là ứng viên cần kiểm tra, chưa tự động được coi là trích sai.</p>'''))
     pages.append(page(6, "GIỚI HẠN / PHẠM VI CỦA MINH CHỨNG", "Kết quả nhỏ, giới hạn phải rõ.", f'''
       <div class="note-grid">
@@ -193,7 +193,7 @@ indicators
         <div class="note"><h3>Chỉ đo Lá chắn tin báo</h3><p>Chưa đo lại chất lượng agent điều tra. Cờ nạn nhân của tin nhắn không xác minh vai trò pháp lý của người vay.</p></div>
         <div class="note"><h3>Chưa có nghiên cứu vận hành</h3><p>Chưa đo thời gian chuyên viên tiết kiệm, tiền thực tế được bảo vệ hoặc tác động trên khách thật.</p></div>
         <div class="note"><h3>Luật và đồ thị vẫn giữ vai trò</h3><p>Bỏ IP là phép thử độ nhạy của luật. Chưa tính lại ngưỡng tín hiệu riêng cho mọi nhóm con sau tách.</p></div>
-        <div class="note"><h3>Hợp đồng dữ liệu cần cải thiện</h3><p>Tách riêng dữ liệu số thô và chỉ báo đã xác minh. Giữ được số chưa rõ ngân hàng, rồi kiểm chứng bản sửa trên bộ ca mới.</p></div>
+        <div class="note"><h3>Đánh giá bản cập nhật</h3><p>Cần bộ tin mới để đo tỷ lệ giữ đúng số nhận tiền và số phản hồi AI hợp lệ sau khi bổ sung đầu mối chưa rõ ngân hàng.</p></div>
       </div>'''))
     pages.append(page(7, "GIẢ THUYẾT TÁC ĐỘNG / NGUỒN VÀ TÁI LẬP", "Bước tiếp theo: đo giá trị cho chuyên viên.", f'''
       <div class="columns">

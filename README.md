@@ -131,9 +131,9 @@ Lượt đo ngày 02/12/2026 dùng **30 tin mô phỏng mới, nhãn được ch
 | Nhận ra người báo là nạn nhân | 3/10 | 9/10 |
 | Trích đúng số nhận tiền được gắn nhãn* | 13/13 | 0/13 |
 
-AI còn **4 lỗi đầu ra**, được giữ trong mẫu số. *Bộ số nhận tiền thiếu tên ngân hàng hoặc dùng ví ngoài hợp đồng
-chuẩn hóa hiện tại: kết quả 0/13 phản ánh giới hạn của pipeline, chưa cho phép kết luận model không đọc được số.
-Không có kết luận AI tốt hơn tổng thể. [Dữ liệu, kết quả từng ca, giới hạn và lệnh tái lập](docs/minh_chung_hackathon_20261202.md).
+Lượt đo ngày 02/12 ghi nhận **4 lỗi đầu ra**. *Khi đó, 13 số nhận tiền thiếu tên ngân hàng hoặc thuộc loại ví ngoài định dạng được hỗ trợ.
+Bản cập nhật sau lượt đo giữ số có ngữ cảnh nhận tiền trong mục **Số nhận tiền cần xác minh** và hỏi tên ngân hàng hoặc ví trên biên lai.
+Cần đo trên bộ tin mới để biết thay đổi này ảnh hưởng thế nào đến tỷ lệ trích số và bốn lỗi đã gặp. [Kết quả gốc và cách kiểm tra](docs/minh_chung_hackathon_20261202.md).
 
 Các số liệu 24 tin, 58 hồ sơ gian lận và giá trị khoản vay trong [docs/system_design.md — mục 8b–8c](docs/system_design.md)
 là thử nghiệm lịch sử trên dữ liệu mô phỏng, không phải tiền đã cứu được hoặc độ chính xác vận hành thật.

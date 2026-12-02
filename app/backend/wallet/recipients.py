@@ -42,12 +42,16 @@ def register(router, wallet):
                     wallet.tools.q(f"SELECT 1 FROM simo_list WHERE {where}", *args),
                     "Nằm trong danh sách nghi gian lận của hệ thống SIMO (NHNN)" + hint,
                 ),
-                (n, f"Có {n} tin báo liên quan người nhận"),
+                (n, f"Có {n} tin báo liên quan người nhận" if scoped else f"Có {n} tin báo trùng dãy số. Cần đối chiếu ngân hàng."),
             )
             if on
         ]
-        if scoped and "verified" in indicator_states(wallet.tools, to_type, to_bank, to_id):
-            labels.insert(0, "Đã được nhân viên xác minh là tài khoản lừa đảo")
+        if scoped:
+            exact_state, number_state = indicator_states(wallet.tools, to_type, to_bank, to_id)
+            if exact_state == "verified":
+                labels.insert(0, "Đã được nhân viên xác minh là tài khoản lừa đảo")
+            elif number_state == "verified":
+                labels.insert(0, "Nhân viên đã xác minh tin báo về dãy số này. Cần đối chiếu ngân hàng và người nhận.")
         if related:
             labels.append("Có liên kết tới vụ việc AI đề nghị kiểm tra; chưa xác minh là lừa đảo")
         if (to_bank or to_type == "momo_wallet") and unscoped:

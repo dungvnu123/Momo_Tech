@@ -99,10 +99,16 @@ class BackendIntegrationTests(unittest.TestCase):
 
     def test_shield_samples_load_without_calling_the_model(self):
         model = ScriptedClient()
-        response = self.client(model).get("/api/shield/samples")
+        client = self.client(model)
+        store = client.app.state.backend_tools
+        for rid, text, verdict in (("TB0001", "Seed demo sample", "safe"), ("TBN1234", "Staff source", "scam"),
+                                   ("TBL1234", "Wallet source", "suspicious")):
+            store.run("INSERT INTO reports VALUES (?,?,?,?,?,?)", rid, "2026-11-01", "", "app", text,
+                      json.dumps({"verdict": verdict, "reporter_is_victim": False}))
+        response = client.get("/api/shield/samples")
         self.assertEqual(response.status_code, 200, response.text)
         self.assertEqual(len(response.json()), 1)
-        self.assertEqual(response.json()[0]["text"], "PRIVATE REPORT")
+        self.assertEqual(response.json()[0]["text"], "Seed demo sample")
         self.assertTrue(response.json()[0]["label"])
         self.assertEqual(model.history, [])
 

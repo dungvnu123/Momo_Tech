@@ -1,8 +1,10 @@
+import json
 import os
 import time
 from unittest.mock import patch
 from fastapi.testclient import TestClient
 from app.backend.staff.accounts import create_user
+from app.backend.knowledge.recipients import recipient_reports
 from app.main import create_app
 from .fixtures import RealtimeFixture
 
@@ -97,6 +99,51 @@ class WorkflowAndKnowledgeTests(RealtimeFixture):
         self.assertEqual(self.store.q("SELECT COUNT(*) AS n FROM ai_events WHERE kind='report'")[0]["n"], 2)
         self.assertEqual(self.http("xem").post("/api/reports", json=body).status_code, 403)
 
+    def test_staff_unresolved_receivers_stay_on_each_report_even_when_ai_fails(self):
+        investigator = self.http("dieutra")
+        number = "001234567890"
+        receiver = {"kind": "bank_account", "raw": number, "number": number}
+        first_text = f"Chuyển tiền vào số tài khoản {number} để xác minh."
+        self.store.run("INSERT INTO ring_accounts VALUES ('bank', 'ACB', ?, 'C1', 'suspicious', 2)", number)
+        with patch("app.backend.integration.BackendAI.analyze_report", side_effect=TimeoutError):
+            preview = investigator.post("/api/shield/analyze", json={"text": first_text}).json()
+            self.assertEqual(preview["unresolved_receivers"], [receiver])
+            self.assertEqual((preview["graph_memory"], preview["times_reported"]), ([], 0))
+            for key, text in (("one", first_text), ("two", f"Họ yêu cầu nộp vào STK {number}.")):
+                response = investigator.post("/api/reports", json={"text": text}, headers={"Idempotency-Key": key})
+                self.assertEqual(response.status_code, 200, response.text)
+                self.assertEqual(response.json()["unresolved_receivers"], [receiver])
+                replay = investigator.post("/api/reports", json={"text": text}, headers={"Idempotency-Key": key})
+                self.assertEqual(replay.json(), response.json())
+        saved = self.store.q("SELECT raw_text, analysis FROM reports WHERE report_id LIKE 'TBN%'")
+        self.assertEqual(len(saved), 2)
+        for row in saved:
+            analysis = json.loads(row["analysis"])
+            self.assertIn(number, row["raw_text"])
+            self.assertEqual(analysis["mode"], "rules_fallback")
+            self.assertEqual(analysis["unresolved_receivers"], [receiver])
+            self.assertNotIn(number, analysis["indicators"]["accounts"] + analysis["indicators"]["phones"])
+
+    def test_shield_memory_requires_the_named_bank_for_report_and_ring_hits(self):
+        investigator = self.http("dieutra")
+        number = "980111222333"
+        self.store.run("INSERT INTO ring_accounts VALUES ('bank','VCB',?,'C1','suspicious',2)", number)
+        self.store.run("INSERT INTO simo_list VALUES ('bank','VCB',?)", number)
+        saved = investigator.post("/api/reports", json={"text": f"Chuyển vào STK {number} VCB để xác minh hồ sơ."})
+        self.assertEqual(saved.status_code, 200, saved.text)
+        self.assertIn(saved.json()["verdict"], {"suspicious", "scam"})
+        for bank, hits in (("ACB", 0), ("VCB", 1)):
+            text = f"Chuyển vào STK {number} {bank}."
+            response = investigator.post("/api/shield/analyze", json={"text": text})
+            self.assertEqual(response.status_code, 200, response.text)
+            result = response.json()
+            self.assertEqual((len(result["graph_memory"]), result["times_reported"]), (hits, hits))
+            self.assertEqual(recipient_reports(self.store, "bank", bank, number, "9999"), (hits, 0))
+            self.assertEqual(self.store.reports_mentioning([f"account:bank:{bank}:{number}"])["n"], hits)
+            if hits:
+                self.assertEqual(result["graph_memory"][0]["recipient_label"], f"VCB {number}")
+                self.assertEqual(len(result["graph_memory"][0]["labels"]), 2)
+
     def test_verified_indicator_warns_exposed_customers_once(self):
         from app.security import vntime_now
         now = vntime_now().isoformat(timespec="seconds")
@@ -111,5 +158,12 @@ class WorkflowAndKnowledgeTests(RealtimeFixture):
         reviewer.post(url, json={"status": "unverified", "reason": "xét lại", "expected_version": 1})
         again = reviewer.post(url, json={"status": "verified", "reason": "chắc chắn", "expected_version": 2}).json()
         self.assertEqual(again["warned_customers"], 0)   # không gửi trùng
-        inbox = self.store.q("SELECT phone, kind FROM khach_inbox WHERE body LIKE '%CANH BAO%'")
+        inbox = self.store.q("SELECT phone, kind, body FROM khach_inbox WHERE body LIKE '%CANH BAO%'")
         self.assertEqual([(r["phone"], r["kind"]) for r in inbox], [("0900000001", "official")])
+        self.assertIn("xác minh tin báo về dãy số", inbox[0]["body"])
+        customer = self.http()
+        customer.post("/api/khach/login", json={"phone": "0900000001", "pin": "123456"})
+        lookup = customer.get("/api/khach/lookup?to_id=001234567890&to_bank=VCB").json()
+        self.assertEqual(lookup["exact_report_count"], 0)
+        self.assertTrue(any("đối chiếu ngân hàng" in label for label in lookup["labels"]))
+        self.assertFalse(any("là tài khoản lừa đảo" in label for label in lookup["labels"]))

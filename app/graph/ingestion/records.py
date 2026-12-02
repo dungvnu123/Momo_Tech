@@ -117,7 +117,8 @@ def report(store, row, analysis):
         "DELETE FROM edges WHERE source_table='scam_reports' AND source_id=?", (row["report_id"],)
     )
     node = writer.node("report:" + row["report_id"], "Report")
-    wallet = writer.node(normalize.account("momo_wallet", "", row["reporter_phone"]), "Account")
-    writer.edge(node, wallet, "REPORTED_BY", "scam_reports", row["report_id"], row["reported_at"])
+    if row.get("reporter_phone"):
+        wallet = writer.node(normalize.account("momo_wallet", "", row["reporter_phone"]), "Account")
+        writer.edge(node, wallet, "REPORTED_BY", "scam_reports", row["report_id"], row["reported_at"])
     if analysis is not None:
         store.persist_report(row["report_id"], row["raw_text"], analysis, transaction=False)

@@ -17,8 +17,15 @@ $("#m-report").onclick = async () => {
   $("#m-report").disabled = true;
   try {
     const r = await api(`report/${CUR.msg_id}`, {}), [t, cls] = VERDICT[r.verdict];
-    $("#m-result").innerHTML = `<div class="verdict ${cls}"><h2>${t}</h2>${r.times_reported ? `Đã có ${r.times_reported} người báo cùng tài khoản này.` : ""}
-      <ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><b>${esc(r.advice)}</b></div>`;
+    $("#m-result").innerHTML = `<div class="verdict ${cls}"><h2>${t}</h2>${r.times_reported ? `Đã có ${Number(r.times_reported)} tin báo cùng dấu vết.` : ""}
+      <ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><b>${esc(r.advice)}</b></div>
+      ${unresolvedReceiversHtml(r.unresolved_receivers)}
+      ${r.unresolved_receivers?.length ? '<button id="m-clarify" type="button" class="link">Soạn câu hỏi cho trợ lý về nơi nhận tiền ↗</button>' : ""}`;
+    const clarify = $("#m-clarify");
+    if (clarify) clarify.onclick = () => {
+      const numbers = r.unresolved_receivers.map(receiver => receiver.raw).join(", ");
+      openInboxChatDraft(`Tôi muốn đối chiếu số nhận tiền ${numbers}. Theo biên lai, tên ngân hàng hoặc ví nhận là `);
+    };
   } catch (err) { $("#m-result").innerHTML = `<p class="err">${esc(err.message)}</p>`; $("#m-report").disabled = false; }
 };
 // Đóng vai nạn nhân: điền sẵn form chuyển tiền theo đúng tin nhắn

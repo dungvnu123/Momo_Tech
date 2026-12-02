@@ -13,7 +13,7 @@ Thiên La là trợ lý cho nhân viên rủi ro: đọc tin báo, nối quan h�
 
 Chỉ nội dung tin được gửi cho model, không gửi nhãn hay đáp án. Prompt, luật và cơ chế sửa đầu ra giữ nguyên trong lượt đo. Không dùng cache phản hồi của ứng dụng; provider có ghi nhận cache token đầu vào. Biên bản lưu hash byte của các nguồn trong môi trường Windows lúc chạy thay vì chỉ dựa vào tên commit; Git có thể đổi CRLF/LF khi xuất mã nguồn. Các JSON minh chứng và corpus được giữ nguyên byte bằng `.gitattributes`.
 
-## Kết quả và giới hạn
+## Kết quả ngày 02/12/2026 trước khi bổ sung đầu mối chưa rõ ngân hàng
 
 | Chỉ tiêu | Luật | AI | Cách đọc |
 |---|---:|---:|---|
@@ -27,7 +27,9 @@ Trong bộ này, AI giảm cảnh báo nhầm và nhận diện lời kể của
 
 Bốn ca `FROZEN-006`, `FROZEN-007`, `FROZEN-022`, `FROZEN-028` kết thúc bằng `AIOutputError`. HTTP đều trả 200; lỗi ở bước chấp nhận đầu ra của ứng dụng, không phải hết tiền hay mất kết nối. Không lưu nguyên văn mọi đầu ra model trước khi sửa, nên chưa thể khẳng định nguyên nhân chính xác của từng ca.
 
-Các số nhận tiền được gắn nhãn chưa đủ ngữ cảnh để biểu diễn bằng hợp đồng chỉ báo hiện tại: tài khoản thiếu ngân hàng hoặc ví không thuộc định dạng được hỗ trợ. Bản typed output và bản hiển thị đều có danh sách chỉ báo rỗng; chưa thấy lỗi làm mất dữ liệu khi xuất báo cáo. **0/13 là thất bại đầu cuối quan sát được**, chưa phải phép so sánh công bằng về khả năng đọc số của model. [Chẩn đoán hợp đồng và hướng sửa](shield_contract_diagnosis_20261202.md).
+Trong phiên bản được đo, 12 số tài khoản thiếu tên ngân hàng và một số ví nằm ngoài định dạng được hỗ trợ. Cả chín phản hồi hợp lệ trong nhóm này đều có danh sách chỉ báo rỗng. Kết quả **0/13** phản ánh đầu ra cuối cùng của phiên bản đó.
+
+Sau lượt đo, Lá chắn đã bổ sung mục **Số nhận tiền cần xác minh**. Tin báo có thể giữ nguyên dãy số người báo nêu và yêu cầu đối chiếu ngân hàng hoặc ví trên biên lai. Muốn đánh giá chất lượng bản sửa cần một bộ tin mới có nhãn chốt trước. [Chẩn đoán và thay đổi sau lượt đo](shield_contract_diagnosis_20261202.md).
 
 Độ trễ cả 30 ca, gồm retry: trung vị **3,595 giây**, p95 **6,953 giây**; riêng 26 ca hợp lệ là **3,461 / 6,156 giây**. Đây là một lượt chạy đồng thời hai ca, chưa phải kiểm thử tải. Có **43 HTTP attempt** trong trần 45; **92.209 token** quan sát được. Chưa có bảng giá được xác minh trong báo cáo nên chi phí tiền tệ để **chưa xác định**.
 

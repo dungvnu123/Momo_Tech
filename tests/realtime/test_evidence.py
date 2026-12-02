@@ -119,6 +119,34 @@ class EvidenceTests(RealtimeFixture):
         self.assertEqual(related_case_count(self.store, "bank", "ACB", "001234567890"), 1)
         self.assertEqual(related_case_count(self.store, "bank", "VCB", "001234567890"), 0)
 
+    def test_staff_report_preserves_unknown_receiver_without_linking_an_account(self):
+        number = "001234567890"  # also used by an existing ACB transfer in this case
+        text = f"Yêu cầu chuyển tiền vào số tài khoản {number}."
+        receiver = {"kind": "bank_account", "raw": number, "number": number}
+        analysis = ReportAnalysis(verdict="scam", confidence=.8, reporter_is_victim=False,
+                                  unresolved_receivers=[receiver], reasons=["Tin đòi chuyển tiền"], advice="Xác minh ngân hàng")
+        at = "2026-11-01T09:00:00"
+        self.store.run("INSERT INTO reports VALUES (?,?,?,?,?,?)", "STAFF1", at, "", "staff", text,
+                       json.dumps(report_view(analysis)))
+        event_id = publish(self.store, "report", "STAFF1", "A", at)
+        event = jobs.claim(self.store)
+        app = self.store.apps(["A"])[0]
+        source = self.store.q("SELECT * FROM reports WHERE report_id='STAFF1'")[0]
+        self.assertEqual(event["event_id"], event_id)
+        self.assertTrue(ingest_event(self.graph, event, app, source, analysis=analysis))
+        with AIStore(self.graph, read_only=True) as graph:
+            payload = graph.connection.execute("SELECT payload FROM ai_report_analysis WHERE id='STAFF1'").fetchone()[0]
+            self.assertEqual(json.loads(payload)["unresolved_receivers"], [receiver])
+            self.assertFalse(graph.connection.execute("SELECT 1 FROM edges WHERE source='report:STAFF1'").fetchall())
+        reports = BackendAgentTools(self.store, snapshot(self.store, event, ["A"])).reports()
+        evidence = next(report for report in reports if report["report_id"] == "STAFF1")
+        self.assertEqual(evidence["matched_recipient_node_ids"], [])
+        self.assertEqual(evidence["reporter_app_ids"], [])
+        self.assertEqual(evidence["match_basis"], "staff_linked_report")
+        self.assertEqual(evidence["unresolved_receiver_count"], 1)
+        self.assertNotIn(number, json.dumps(evidence))
+        self.assertEqual(recipient_reports(self.store, "bank", "ACB", number, at), (0, 1))  # legacy fixture only
+
     def test_report_matching_does_not_join_other_bank_with_same_digits(self):
         typed = ReportAnalysis(
             verdict="scam",

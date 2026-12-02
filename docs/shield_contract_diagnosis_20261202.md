@@ -18,10 +18,10 @@ SHA-256 corpus đã khóa: `98f6cd993fdfd74ad3dc8ef042235dac4e49a204b6b3eb61f272
 `eval/shield_common.py` đọc các nhóm số đó để chấm và giữ đủ 13 ca trong mẫu số, kể cả bốn ca lỗi.
 Kiểm tra ngoại tuyến tái tạo `ReportAnalysis` từ phần `analysis` đã lưu cho ra đúng các danh sách rỗng hiện có.
 
-## Khoảng trống trong hợp đồng hiện tại
+## Khoảng trống trong phiên bản được đo ngày 02/12/2026
 
 12 đích trong corpus là số tài khoản không nêu ngân hàng; một đích là số ví Đom Đóm hư cấu, gồm 12 chữ số.
-Chúng có ý nghĩa là đích nhận tiền trong câu, nhưng chưa có cách biểu diễn trung thực bằng các loại chỉ báo số hiện có:
+Chúng có ý nghĩa là đích nhận tiền trong câu. Tại thời điểm đo, các loại chỉ báo sau đòi hỏi thêm thông tin.
 
 1. `bank` được khai báo tùy chọn trong `app/ai/shield/schemas.py:8`, nhưng khi chuẩn hóa `bank_account`,
    `app/graph/normalize.py:24` lại yêu cầu ngân hàng không rỗng.
@@ -34,7 +34,7 @@ Chúng có ý nghĩa là đích nhận tiền trong câu, nhưng chưa có cách
 
 Kiểm thử ngoại tuyến cả 13 số theo ba cách `bank_account` không ngân hàng, `wallet`, `phone` đều bị từ chối.
 Điền ACB khi nguồn không nhắc ACB cũng bị từ chối. Một ví dụ đối chứng riêng trong bộ nhớ có cùng số và nêu rõ ACB thì được chấp nhận;
-`report_view` giữ nguyên số đó. Xem `tests/test_shield_contract_diagnosis.py`.
+`report_view` giữ nguyên số đó. Mã kiểm thử tại thời điểm chẩn đoán nằm trong `tests/test_shield_contract_diagnosis.py` ở commit `666918e`.
 
 ## Điều chưa thể kết luận
 
@@ -43,15 +43,12 @@ Chuỗi hai lượt gọi rồi danh sách rỗng phù hợp với khả năng m
 Lượt đo chỉ lưu phản hồi cuối đã qua kiểm tra cùng metadata sử dụng; không lưu raw tool arguments hoặc lỗi kiểm chứng chi tiết của từng lượt.
 `AIOutputError` có thể xuất phát từ định dạng, schema hoặc grounding; chưa thể quy chính xác nguyên nhân của từng ca lỗi.
 
-Vì vậy 0/13 là kết quả thất bại của **luồng trích đích nhận tiền hiện tại**, không chứng minh model không đọc được chữ số.
+Kết quả 0/13 mô tả đầu ra cuối cùng của **phiên bản được đo**. Khả năng đọc chữ số của riêng model vẫn chưa được xác định.
 13/13 của luật chỉ chứng minh tìm được dãy số đích trong bộ này, không chứng minh ngân hàng/chủ tài khoản đã được xác minh.
 Giữ nguyên số đo; không loại 13 ca sau khi đã thấy kết quả để tăng điểm.
 
-## Đề xuất cho phiên bản tương lai — chưa triển khai
+## Thay đổi sau lượt đo
 
-Thêm loại chỉ báo số chưa xác định ngân hàng/nhà cung cấp, giữ nguyên đoạn nguồn và trạng thái chưa xác minh.
-Tách việc trích số khỏi việc xác định danh tính tài khoản; yêu cầu nhân viên bổ sung ngân hàng và đối chiếu trước khi dùng như tài khoản đã xác nhận.
-Không tự suy ra MoMo, không ghép trùng dãy số giữa nhiều ngân hàng thành một người nhận.
-Ghi lỗi kiểm chứng có cấu trúc trong các lượt đo tiếp theo để phân biệt lỗi model với giới hạn hợp đồng.
+Lá chắn giữ số có ngữ cảnh nhận tiền trong trường `unresolved_receivers` khi chưa xác định được ngân hàng hoặc ví. Mỗi đầu mối gắn với tin báo đã nêu dãy số đó. Giao diện hiển thị số gốc và đề nghị đối chiếu với biên lai. Việc nối một tin báo với tài khoản nhận cụ thể cần thông tin xác định ngân hàng hoặc ví.
 
-Nếu sửa, công bố là phiên bản mới và đo lại theo giao thức mới. Bộ 30 tin này đã trở thành bộ chẩn đoán, không còn là tập hoàn toàn chưa thấy đối với lần sửa tiếp theo.
+Bộ 30 tin ban đầu dùng được cho kiểm tra hồi quy. Đánh giá bản cập nhật cần một bộ tin mới được chốt nhãn trước khi gọi model. Bốn lỗi đầu ra của lượt đo gốc vẫn cần được kiểm chứng riêng.

@@ -10,7 +10,11 @@ Trích ngân hàng, ví, số hỗ trợ, URL dưới dạng indicators. raw ph�
 nguyên văn có thật trong text, giữ nguyên khoảng trắng/chấm/chữ o thay 0.
 Không dựng số còn thiếu hoặc dùng chữ số đã chuẩn hóa thay raw. bank là mã
 ngân hàng như TCB, ACB, VCB, MBB; chỉ điền bank cho bank_account. SĐT số hỗ trợ
-là phone; ví nhận tiền là wallet. Không trích số tiền, OTP hay số hợp đồng
+là phone; wallet cần ghi rõ MoMo bên cạnh số ví. Tài khoản thiếu ngân hàng,
+ví thiếu nhà cung cấp hoặc ví khác MoMo được giữ làm đầu mối chưa xác minh
+bằng trích xuất từ văn bản. Bỏ qua chúng trong indicators, để unresolved_receivers
+rỗng cho hệ thống điền. Không lấy tên ngân hàng ở chỗ khác để đoán ngân hàng
+của người nhận. Không trích số tiền, OTP hay số hợp đồng
 thành tài khoản. Không có indicator thì trả danh sách rỗng. URL giữ nguyên
 chuỗi nguồn, không tự thêm https://. reasons/advice không nhắc họ tên hoặc
 số định danh; nêu tín hiệu và cách xử lý an toàn, không khẳng định đã phong tỏa.

@@ -10,6 +10,12 @@ class Indicator(Contract):
     raw: str = Field(min_length=1, max_length=250)
     bank: str | None = Field(default=None, max_length=30)
 
+
+class UnresolvedReceiver(Contract):
+    kind: Literal["bank_account", "wallet", "receiver"]
+    raw: str = Field(min_length=1, max_length=80)
+    number: str = Field(pattern=r"^[0-9]{6,20}$")
+
 class ReportRequest(Contract):
     text: str = Field(min_length=1, max_length=2000)
 
@@ -25,6 +31,7 @@ class ReportAnalysis(Contract):
     confidence: Confidence
     tactics: list[str] = Field(default_factory=list, max_length=10)
     indicators: list[Indicator] = Field(default_factory=list, max_length=30)
+    unresolved_receivers: list[UnresolvedReceiver] = Field(default_factory=list)
     reporter_is_victim: bool
     reasons: list[Reason] = Field(min_length=1, max_length=5)
     advice: Reason

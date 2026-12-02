@@ -84,7 +84,7 @@ $('#chat-reload').onclick = async () => {
     chatError(error);
   }
 };
-$('#m-chat').onclick = () => {
+function openInboxChatDraft(text) {
   if (CHAT.busy) {
     go('chat');
     return;
@@ -92,8 +92,9 @@ $('#m-chat').onclick = () => {
   selectChat('');
   CHAT.loaded = true;
   go('chat');
-  $('#chat-text').value = 'Tin nhắn này có đáng ngờ không?\n\n' + (CUR?.body || '');
+  $('#chat-text').value = text.slice(0, $('#chat-text').maxLength);
   $('#chat-text').dispatchEvent(new Event('input'));
   $('#chat-text').focus();
   chatConversations().catch(chatError);
-};
+}
+$('#m-chat').onclick = () => openInboxChatDraft('Tin nhắn này có đáng ngờ không?\n\n' + (CUR?.body || ''));
