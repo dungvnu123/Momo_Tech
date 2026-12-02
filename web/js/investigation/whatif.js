@@ -56,7 +56,7 @@ function renderWhatIfSnapshot(r) {
     </div>
     ${r.n_reports ? `<p>Vẫn còn <b>${esc(r.n_reports)} tin báo</b> liên quan cần đối chiếu.</p>` : ""}
     <p><b>Có thể chỉ là:</b> ${esc(r.benign)}</p>
-    ${groups ? `<p><b>Hồ sơ còn liên kết sau khi bỏ dấu hiệu:</b></p><ul>${groups}</ul>` : ""}
+    ${groups ? `<p><b>Hồ sơ còn liên kết sau khi bỏ dấu hiệu${kept ? "" : " <small>(liên kết chưa tới ngưỡng cảnh báo)</small>"}:</b></p><ul>${groups}</ul>` : ""}
     ${r.detached.length ? `<p><b>Cần đánh giá lại</b> (chỉ nối vào cụm nhờ dấu hiệu vừa bỏ): ${r.detached.map(esc).join(", ")}</p>` : ""}
     <p><b>${kept ? "Nên kiểm tra thêm" : "Cần xác minh trước khi xử lý"}:</b></p><ul>${r.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>`;
 }
