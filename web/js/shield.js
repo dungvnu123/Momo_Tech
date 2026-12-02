@@ -13,7 +13,9 @@ async function submitReport() {
     if (r.status === 401) { await askLogin(); btn.disabled = false; return submitReport(); }
     if (!r.ok) throw new Error(typeof d.detail === "string" ? d.detail : API_ERR[r.status] || "Lỗi");
     reportKey = null;
-    out.textContent = `Đã lưu báo tin ${d.report_id.slice(0, 12)}… (${d.verdict || "?"}, ${d.mode || ""}). ` + (d.note || "Đã đưa vào hàng việc AI.");
+    const verdict = shieldVerdictView(d);
+    out.textContent = [`Đã lưu báo tin ${d.report_id.slice(0, 12)}…`, verdict.title, verdict.source,
+                       d.note || "Đã đưa vào hàng việc AI."].filter(Boolean).join(" · ");
     out.insertAdjacentHTML("beforeend", unresolvedReceiversHtml(d.unresolved_receivers));
   } catch (err) { out.textContent = "Chưa gửi được: " + err.message; }
   finally { btn.disabled = false; }
@@ -48,11 +50,11 @@ async function runShield() {
       ${r.times_reported ? `<p><span class="tag hot">Đã có ${Number(r.times_reported)} tin báo có dấu vết trùng</span></p>` : ""}
       ${(r.graph_memory || []).length ? `<h3>Hệ thống đã biết số này</h3><ul class="reasons">${r.graph_memory.map((m) => `<li><b>${esc(m.recipient_label || m.id)}</b>: ${m.labels.map(esc).join(" · ")}</li>`).join("")}</ul>` : ""}
       ${verdict.source ? `<p class="muted">${verdict.source}</p>` : ""}
-      <h3>Vì sao</h3><ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+      <h3>Vì sao</h3><ul class="reasons">${verdict.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       ${all.length ? `<h3>Dấu vết trích được</h3><p>${all.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</p>` : ""}
       ${unresolvedReceiversHtml(r.unresolved_receivers)}
       ${r.unresolved_receivers?.length ? '<button type="button" class="chip" id="shield-clarify">Bổ sung ngân hàng hoặc ví vào nội dung</button>' : ""}
-      <div class="advice">${esc(r.advice)}</div>`;
+      <div class="advice">${esc(verdict.advice)}</div>`;
     const clarify = $("#shield-clarify");
     if (clarify) clarify.onclick = () => {
       const input = $("#shield-text"), number = r.unresolved_receivers[0].raw;

@@ -1,0 +1,23 @@
+.shield-recovery {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+
+.shield-recovery summary {
+  padding: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shield-recovery ol {
+  margin: 0 12px 12px;
+  padding-left: 22px;
+  line-height: 1.6;
+}
+
+.shield-recovery li + li {
+  margin-top: 8px;
+}

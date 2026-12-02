@@ -114,7 +114,7 @@ def report(store, acc, msg_id, text, result, ts, notify):
             rid,
             msg_id,
         )
-        alert_id = notify() if result["verdict"] != "safe" else None
+        alert_id = notify() if result["verdict"] in {"suspicious", "scam"} else None
         publish(store, "report", rid, acc["app_id"], ts, alert_id=alert_id)
     return result
 

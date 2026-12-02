@@ -106,11 +106,16 @@ class RealtimeService:
             ingest_event, self.graph_database, event, app, source, analysis=analysis
         )
         if analysis is not None:
-            store.run(
-                "UPDATE reports SET analysis=? WHERE report_id=?",
-                json.dumps(report_view(analysis), ensure_ascii=False),
-                event["source_id"],
-            )
+            with store.transaction():
+                store.run(
+                    "UPDATE reports SET analysis=? WHERE report_id=?",
+                    json.dumps(report_view(analysis), ensure_ascii=False),
+                    event["source_id"],
+                )
+                store.run(
+                    "UPDATE khach_inbox SET reported_verdict=? WHERE report_id=? AND reported_verdict IS DISTINCT FROM ?",
+                    analysis.verdict, event["source_id"], analysis.verdict,
+                )
         if official:
             jobs.finish(
                 store,
@@ -137,7 +142,7 @@ class RealtimeService:
         ids = sorted({event["app_id"], *sorted(discovered - {event["app_id"]})[:99]})
         alert = snapshot(store, event, ids, truncated=truncated)
         summary, relevant = summarize(store, alert, truncated=truncated)
-        relevant |= analysis is not None and analysis.verdict != "safe"
+        relevant |= analysis is not None and analysis.verdict in {"suspicious", "scam"}
         if not relevant:
             store.run("UPDATE alerts SET latest=FALSE WHERE alert_id=?", alert["alert_id"])
             jobs.finish(

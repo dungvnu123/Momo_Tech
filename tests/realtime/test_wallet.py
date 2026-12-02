@@ -1,14 +1,60 @@
+import asyncio
 import json
 import os
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch, AsyncMock, Mock
 from fastapi.testclient import TestClient
 from app.ai.shield.schemas import ReportAnalysis
 from app.backend.knowledge.reports import report_view
+from app.backend.http.common import report_history_count, times_reported
+from app.backend.events import wallet as event_writes
+from app.backend.wallet import persistence
 from app.main import create_app
 from .fixtures import RealtimeFixture
 
 
 class WalletTests(RealtimeFixture):
+    def test_inconclusive_report_is_saved_and_replayed_without_emitting_a_fraud_alert(self):
+        acc = {"phone": "0900000001", "app_id": "A"}
+        ts = "2026-11-01T09:00:00"
+        account = "000000000986"
+        text = f"Đối chiếu STK {account} ACB với biên nhận ghi tài khoản 000000000987."
+        lead = {"kind": "bank_account", "raw": "000000000987", "number": "000000000987"}
+        result = {"verdict": "inconclusive", "assessment_status": "inconclusive", "mode": "rules_fallback",
+                  "reasons": ["Chưa đủ thông tin."], "reporter_is_victim": False,
+                  "indicators": {"accounts": [account], "phones": [], "urls": []}, "unresolved_receivers": [lead],
+                  "canonical_indicators": [f"account:bank:ACB:{account}"]}
+        notify = Mock()
+        for write in (persistence.report, event_writes.report):
+            with self.subTest(writer=write.__module__):
+                msg_id = self.store.q(
+                    "INSERT INTO khach_inbox(phone,ts,body,kind) VALUES (?,?,?,'unknown') RETURNING msg_id",
+                    acc["phone"], ts, text,
+                )[0]["msg_id"]
+                self.assertEqual(write(self.store, acc, msg_id, text, result, ts, notify), result)
+                replayed = write(self.store, acc, msg_id, text, {"verdict": "scam"}, ts, notify)
+                self.assertEqual(replayed, result)
+                record = self.store.q("SELECT report_id,reported_verdict FROM khach_inbox WHERE msg_id=?", msg_id)[0]
+                self.assertEqual(record["reported_verdict"], "inconclusive")
+                events = self.store.q("SELECT payload FROM ai_events WHERE source_id=?", record["report_id"])
+                self.assertEqual(len(events), 1)
+                self.assertIsNone(json.loads(events[0]["payload"])["alert_id"])
+        notify.assert_not_called()
+        self.assertEqual(report_history_count(self.store, result), 0)
+        self.assertEqual(times_reported(self.store, [account]), 0)
+        self.assertEqual(self.store.reports_mentioning(result["canonical_indicators"])["n"], 2)
+
+        model_result = ReportAnalysis(
+            verdict="safe", confidence=.8, reporter_is_victim=False, unresolved_receivers=[lead],
+            reasons=["Biên nhận chưa có yêu cầu thanh toán."], advice="Đối chiếu thông tin trong ứng dụng.",
+        )
+        with patch.object(self.service.service, "analyze_report", new=AsyncMock(return_value=model_result)) as analyze:
+            for _ in range(2):
+                self.assertTrue(asyncio.run(self.service.process_one()))
+            self.assertEqual(analyze.await_count, 2)
+        for row in self.store.q("SELECT i.reported_verdict,r.analysis FROM khach_inbox i JOIN reports r USING(report_id)"):
+            self.assertEqual(row["reported_verdict"], "safe")
+            self.assertEqual(json.loads(row["analysis"])["verdict"], row["reported_verdict"])
+
     def test_demo_accounts_only_when_demo_mode(self):
         """Bản dự thi: DEMO_AUTOFILL=1 → ghi chú tài khoản khách dùng thử; không bật → 404, không lộ tên/SĐT/PIN."""
         for demo in (False, True):

@@ -73,6 +73,11 @@ Chưa có key → Lá chắn, kiểm tra chuyển tiền và điều tra cảnh 
 ghi rõ `mode` trên giao diện — demo vẫn chạy được. `build.py` luôn dựng cảnh báo và kết luận mẫu bằng luật (không gọi LLM);
 bấm **Điều tra** để chạy model đã cấu hình và thay kết luận mẫu. Chi tiết: [docs/backend_integration.md](docs/backend_integration.md).
 
+**Lá chắn dùng DeepSeek làm chính** cho tin nhắn chưa xác thực. Nếu DeepSeek lỗi hoặc chưa được cấu hình,
+luật dự phòng chỉ đưa cảnh báo khi có dấu hiệu rõ. Khi thiếu căn cứ, API trả `verdict: "inconclusive"`
+và giao diện hiện **“Chưa thể kết luận”**. Trên ví khách, mục **“Tôi đã chuyển tiền hoặc thấy giao dịch lạ”**
+cho phép mở hướng dẫn báo ngân hàng hoặc ví ngay cả khi chưa phân tích được tin.
+
 Cấu hình DeepSeek trong `.env`:
 
 ```dotenv

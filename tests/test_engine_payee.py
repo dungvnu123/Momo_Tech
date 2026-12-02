@@ -29,6 +29,16 @@ class PublicPayeeTests(unittest.TestCase):
     def linked(self, engine, a, b):
         return engine.find("A:" + a) == engine.find("A:" + b)
 
+    def test_inconclusive_report_does_not_add_recipient_risk_or_graph_links(self):
+        engine = Engine()
+        reporter = {"report_id": "R1", "reporter_phone": "0000000000"}
+        indicators = {"accounts": ["000000000987"], "phones": []}
+        engine.report(reporter, {"verdict": "inconclusive", "indicators": indicators}, T0.isoformat())
+        self.assertFalse(engine.reported)
+        self.assertFalse(engine.uf)
+        engine.report(reporter, {"verdict": "suspicious", "indicators": indicators}, T0.isoformat())
+        self.assertEqual(engine.reported["000000000987"], 1)
+
     def test_established_payee_does_not_link_but_new_collector_does(self):
         e = Engine()
         for i in range(PAYEE_MIN_SENDERS + 2):   # trường nhận học phí đều đặn nhiều tuần

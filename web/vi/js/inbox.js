@@ -2,14 +2,16 @@ let MSGS = [], CUR;
 async function inbox() {
   MSGS = await api("inbox");
   $("#inbox").innerHTML = MSGS.map((m, i) => `<button class="msg ${m.is_read ? "" : "unread"}" data-i="${i}">
-      <b><span>${esc(m.sender)}${m.kind === "official" ? ' <span class="tag ok">chính thức</span>' : ""}${m.reported_verdict ? ` <span class="tag ${m.reported_verdict === "safe" ? "ok" : "bad"}">đã báo</span>` : ""}</span><small>${fmtTs(m.ts)}</small></b>
+      <b><span>${esc(m.sender)}${m.kind === "official" ? ' <span class="tag ok">chính thức</span>' : ""}${m.reported_verdict ? ' <span class="tag">đã báo</span>' : ""}</span><small>${fmtTs(m.ts)}</small></b>
       <p>${esc(m.body)}</p></button>`).join("") || '<p class="muted">Chưa có tin nhắn.</p>';
 }
 $("#inbox").onclick = async (e) => {
   const b = e.target.closest(".msg"); if (!b) return;
   CUR = MSGS[b.dataset.i];
   $("#m-sender").textContent = CUR.sender; $("#m-ts").textContent = fmtTs(CUR.ts); $("#m-body").textContent = CUR.body;
-  $("#m-result").innerHTML = ""; $("#m-report").disabled = !!CUR.reported_verdict;
+  $("#m-result").innerHTML = CUR.reported_verdict === "inconclusive"
+    ? '<div class="verdict"><h2>Chưa thể kết luận</h2></div>' : "";
+  $("#m-report").disabled = !!CUR.reported_verdict;
   go("msg"); api(`inbox/${CUR.msg_id}/read`, {}).catch(() => {});
 };
 $("#m-report").onclick = async () => {
@@ -17,7 +19,7 @@ $("#m-report").onclick = async () => {
   try {
     const r = await api(`report/${CUR.msg_id}`, {}), verdict = shieldVerdictView(r);
     $("#m-result").innerHTML = `<div class="verdict ${verdict.style}"><h2>${verdict.title}</h2>${r.times_reported ? `Đã có ${Number(r.times_reported)} tin báo cùng dấu vết.` : ""}
-      <ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><b>${esc(r.advice)}</b></div>
+      <ul class="reasons">${verdict.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><b>${esc(verdict.advice)}</b></div>
       ${verdict.source ? `<p class="muted">${verdict.source}</p>` : ""}
       ${unresolvedReceiversHtml(r.unresolved_receivers)}
       ${r.unresolved_receivers?.length ? '<button id="m-clarify" type="button" class="link">Soạn câu hỏi cho trợ lý về nơi nhận tiền ↗</button>' : ""}`;

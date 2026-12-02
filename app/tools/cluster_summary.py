@@ -59,7 +59,8 @@ def summarize_money(applications, transfers, reports, *, cluster_id=None, limit=
         for node in report.get("matched_recipient_node_ids", []):
             recipient = recipients.get(node)
             if recipient:
-                recipient["report_ids"].add(report["report_id"])
+                if report.get("verdict") != "inconclusive":
+                    recipient["report_ids"].add(report["report_id"])
                 related.update(recipient["sender_app_ids"])
         report["related_app_ids"] = sorted(related)
         for app_id in related:

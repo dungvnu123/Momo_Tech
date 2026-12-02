@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel, Field
 from app import db
 from .. import mock_ai as ai
+from ..integration.reports import fallback_report
 from ..knowledge.indicators import statuses
 from .common import report_history_count
 
@@ -47,7 +48,7 @@ async def analyze_with_fallback(adapter, text):
         return await adapter.analyze_report(text)
     except Exception:
         # Keep the report available for review when the provider or its output fails.
-        return {**ai.analyze_report(text), "mode": "rules_fallback"}
+        return fallback_report(text, mode="rules_fallback")
 
 
 def register(app, tools, adapter, META):
@@ -63,8 +64,12 @@ def register(app, tools, adapter, META):
         res = await analyze_with_fallback(adapter, text)
         res["times_reported"] = report_history_count(tools, res)
         res["graph_memory"] = graph_memory(tools, res.get("canonical_indicators", []))
-        if res["verdict"] == "safe" and (res["graph_memory"] or res["times_reported"]):
-            # tin nhắn nghe vô hại nhưng số tài khoản đã có tiền sử → không để chữ "an toàn" che mất trí nhớ của đồ thị
+        known_recipient = bool(res["graph_memory"])
+        if ((res["verdict"] == "safe" and (known_recipient or res["times_reported"]))
+                or (res["verdict"] == "inconclusive" and known_recipient)):
+            if res["verdict"] == "inconclusive":
+                res.pop("assessment_status", None)
+                res["reasons"] = []
             res["verdict"] = "suspicious"
             res["reasons"] = ["Có dấu vết trùng với dữ liệu đã ghi nhận. Hãy đối chiếu ngân hàng và người nhận trên biên lai."] + res["reasons"]
             res["advice"] = "Đừng chuyển tiền tới số này khi chưa gọi xác minh qua kênh chính thức."

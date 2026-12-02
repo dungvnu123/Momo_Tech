@@ -235,7 +235,7 @@ class Engine:
         return self.evaluate(self.find("A:" + app_id), ts, "fpd")
 
     def report(self, r, analysis, ts):
-        if analysis["verdict"] == "safe":
+        if analysis["verdict"] not in {"suspicious", "scam"}:
             return None
         node = "R:" + r["report_id"]
         root = self.find(node)

@@ -60,7 +60,7 @@ class ShieldFallbackAdviceTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(text=text):
                 result = await analyze_with_fallback(self.adapter, text)
                 self.assertFalse(result['reporter_is_victim'])
-                self.assertEqual(result['verdict'], 'safe')
+                self.assertEqual(result['verdict'], 'inconclusive')
 
 
 if __name__ == '__main__':

@@ -100,6 +100,9 @@ def register(app, tools, adapter, META):
             event = publish(tools, "report", rid, body.app_id, ts) if body.app_id else None
             wf.audit(tools, who, "report.submit", rid, app_id=body.app_id, verdict=analysis.get("verdict"))
             out = {"report_id": rid, "verdict": analysis.get("verdict"), "mode": analysis.get("mode"), "event_id": event,
+                   "confidence": analysis.get("confidence"),
                    "unresolved_receivers": analysis.get("unresolved_receivers", []),
                    "note": None if event else "Chưa gắn hồ sơ — đã lưu nguồn tin, chưa kích hoạt AI điều tra."}
+            if "assessment_status" in analysis:
+                out["assessment_status"] = analysis["assessment_status"]
             return writes.remember(tools, sender, "report", idempotency_key, out)

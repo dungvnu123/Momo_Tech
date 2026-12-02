@@ -15,6 +15,7 @@ from app.graph import build_graph
 from app.graph.ai_store import AIStore
 from app.ai.shield.schemas import ReportAnalysis
 from app.tools import GraphTools
+from app.tools.cluster_summary import summarize_money
 from test_investigation import ScriptedClient, turn
 
 
@@ -31,6 +32,18 @@ def assessment_case(source="scope", record_id="applications:A", *, app="A", role
             "evidence": [{"claim": "Application-specific flow summary", "source": source, "record_ids": [record_id]}],
             "missing_information": ["Verify actual intent and ownership"]}],
     }
+
+
+class UncertainReportRiskTests(unittest.TestCase):
+    def test_inconclusive_evidence_stays_readable_without_scoring_the_recipient(self):
+        app = {"app_id": "A", "amount": 100, "record_id": "loan-A"}
+        payment = {"transfer_id": "T", "record_id": "payment-T", "app_id": "A", "amount": 20,
+                   "recipient_node_id": "account-X"}
+        report = {"report_id": "R", "verdict": "inconclusive", "matched_recipient_node_ids": ["account-X"]}
+        data = summarize_money([app], [payment], [report])
+        self.assertEqual(data["recipients"][0]["report_ids"], [])
+        self.assertEqual(data["application_summaries"][0]["report_ids"], ["R"])
+        self.assertEqual(data["reports"][0]["verdict"], "inconclusive")
 
 
 class ClusterAssessmentTests(unittest.TestCase):

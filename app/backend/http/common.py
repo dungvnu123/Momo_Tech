@@ -5,7 +5,8 @@ def times_reported(tools, ids, as_of="9999", *, suspicious_only=False):
     ids = sorted({x for x in ids if x})
     if not ids:
         return 0
-    verdict_filter = " AND analysis::jsonb->>'verdict' IN ('scam','suspicious')" if suspicious_only else ""
+    verdict_filter = (" AND analysis::jsonb->>'verdict' IN ('scam','suspicious')" if suspicious_only
+                      else " AND (analysis::jsonb->>'verdict') IS DISTINCT FROM 'inconclusive'")
     with tools.lock:
         return tools.db.raw.execute(
             "SELECT COUNT(*) FROM reports WHERE reported_at <= %s" + verdict_filter + " AND ((analysis::jsonb->'indicators'->'accounts') ?| %s "
@@ -21,9 +22,10 @@ def report_history_count(tools, analysis):
     keys = [key for key in analysis.get("canonical_indicators", []) if key.startswith(("account:", "phone:"))]
     with tools.lock:
         return tools.db.raw.execute(
-            "SELECT COUNT(*) FROM reports WHERE (analysis::jsonb->'canonical_indicators') ?| %s OR "
+            "SELECT COUNT(*) FROM reports WHERE (analysis::jsonb->>'verdict') IS DISTINCT FROM 'inconclusive' "
+            "AND ((analysis::jsonb->'canonical_indicators') ?| %s OR "
             "(NOT jsonb_exists(analysis::jsonb,'canonical_indicators') AND "
-            "((analysis::jsonb->'indicators'->'accounts') ?| %s OR (analysis::jsonb->'indicators'->'phones') ?| %s))",
+            "((analysis::jsonb->'indicators'->'accounts') ?| %s OR (analysis::jsonb->'indicators'->'phones') ?| %s)))",
             (keys, numbers, numbers),
         ).fetchone()[0]
 

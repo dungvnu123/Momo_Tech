@@ -1,4 +1,5 @@
 from app.backend import mock_ai as ai
+from app.backend.integration.reports import RULES, fallback_report
 
 
 def ai_ready(wallet) -> bool:
@@ -10,16 +11,14 @@ def ai_ready(wallet) -> bool:
 
 
 async def ai_report(wallet, text: str, verified: bool) -> dict:
-    if verified or wallet.adapter is None or (not ai_ready(wallet)):
-        return {
-            **ai.analyze_report(text, sender_verified=verified),
-            "mode": "kênh xác thực" if verified else "luật (chưa cấu hình AI)",
-        }
+    if verified:
+        return {**ai.analyze_report(text, sender_verified=True), "mode": "kênh xác thực"}
+    if wallet.adapter is None or not ai_ready(wallet):
+        return fallback_report(text, mode=RULES)
     try:
-        res = await wallet.adapter.analyze_report(text)
-        return res
+        return await wallet.adapter.analyze_report(text)
     except Exception:
-        return {**ai.analyze_report(text), "mode": "luật (AI lỗi)"}
+        return fallback_report(text, mode="luật (AI lỗi)")
 
 
 def transfer_rule(ctx: dict) -> dict:

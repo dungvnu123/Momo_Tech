@@ -25,7 +25,7 @@ def report(store, acc, msg_id, text, result, ts, notify):
                   json.dumps(result, ensure_ascii=False))
         store.run("UPDATE khach_inbox SET reported_verdict=?,is_read=TRUE,report_id=? WHERE msg_id=?",
                   result["verdict"], rid, msg_id)
-        alert_id = notify() if result["verdict"] != "safe" else None
+        alert_id = notify() if result["verdict"] in {"suspicious", "scam"} else None
         publish(store, "report", rid, acc["app_id"], ts, alert_id=alert_id)
     return result
 
