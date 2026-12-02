@@ -192,7 +192,7 @@ def independent_refs(refs, critical, *, case=None, app_id=None):
     reviewer still evaluates the content. IDs alone, derived snapshots, normal
     transactions and evidence about another person cannot satisfy the guard.
     """
-    if not case or not app_id or not critical:
+    if not case or not app_id:   # critical rỗng (cảnh báo chỉ từ tin báo) vẫn phải xét nguồn, không chặn cứng
         return []
     critical, selected = set(critical), set(refs)
     records = _review_records(case)

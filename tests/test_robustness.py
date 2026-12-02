@@ -169,6 +169,15 @@ class IndependentRefTests(unittest.TestCase):
                         {"reporter_is_victim": True, "reporter_app_ids": ["A"]}):
             self.check_guard(self.case({"reports": [{**report, **changes}], "transfers": [self.transfer]}), ["reports:TB1"])
 
+    def test_report_only_alert_accepts_verified_report(self):   # cảnh báo không có dấu hiệu kỹ thuật, chỉ từ tin báo
+        report = {"record_id": "reports:TB1", "report_id": "TB1", "source": {"table": "reports", "id": "TB1"},
+                  "verification_status": "verified", "verdict": "scam",
+                  "recipient_match_basis": {"recipient_1": "bank_qualified_identifier"}}
+        alert = {**self.alert, "signals_on": [], "n_reports": 1}
+        case = self.case({"reports": [report], "transfers": [self.transfer]})
+        self.check_guard(case, ["reports:TB1"], alert=alert, allowed=True)
+        self.check_guard(case, ["apps:A"], alert=alert)
+
     def test_legacy_members_also_require_source_proof(self):
         case = self.case({})
         case["application_assessments"] = []
