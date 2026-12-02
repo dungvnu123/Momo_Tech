@@ -9,8 +9,12 @@ from .schemas import Indicator, UnresolvedReceiver
 BANKS = {
     "ACB": ("acb", "a chau"), "TCB": ("tcb", "techcombank"),
     "VCB": ("vcb", "vietcombank", "vietcom bank"), "MBB": ("mbb", "mb", "mbbank", "mb bank", "quan doi"),
-    "VPB": ("vpb", "vpbank"), "BIDV": ("bidv",), "CTG": ("ctg", "vietinbank"),
+    "VPB": ("vpb", "vpbank"), "BIDV": ("bidv",), "CTG": ("ctg", "vietinbank", "vietin bank", "vtb", "icb"),
     "TPB": ("tpb", "tpbank"), "STB": ("stb", "sacombank"), "VIB": ("vib",),
+    # Bổ sung các ngân hàng lớn còn thiếu (model hay ghi đúng tên mà bảng không nhận → từng làm hỏng cả lượt AI)
+    "AGR": ("agribank", "agr", "vbard"), "SHB": ("shb",), "HDB": ("hdbank", "hd bank", "hdb"),
+    "OCB": ("ocb",), "MSB": ("msb",), "SEAB": ("seabank", "sea bank"), "EIB": ("eximbank", "eib"),
+    "LPB": ("lpbank", "lienvietpostbank", "lpb"),
 }
 ALIASES = {alias: code for code, aliases in BANKS.items() for alias in aliases}
 _BANK = "(?P<alias>" + "|".join(sorted(ALIASES, key=len, reverse=True)) + ")"

@@ -54,12 +54,18 @@ def _explicit_other_bank(bank, text, mention):
     return bool(re.search(qualifier + r"\s*[:\-]?$", before) or re.match(r"^[(,:\-]?\s*" + qualifier + r"\b", after))
 
 
+def _is_personal_phone(raw):
+    digits = re.sub(r"\D", "", raw.replace("o", "0").replace("O", "0"))
+    return bool(re.fullmatch(r"(?:0|84)[0-9]{9}", digits))
+
+
 def validate_report(result, text):
     mentions = receiver_mentions(text)
     # Chỉ từ chối khi model BỊA số (không phải số nhận tiền nào trong tin, vd lấy mã OTP). Lệch loại/đoạn chữ thì bỏ qua:
     # cuối hàm danh sách này luôn được tính lại từ chính văn bản. Trước đây bắt khớp y hệt làm 7/7 ca AIOutputError
     # (đều là tin có số thiếu tên ngân hàng) dù kết quả của model bị ghi đè.
-    lead_numbers = {lead.number for lead in unresolved_receivers(mentions)}
+    # Số nhận tiền có thật trong tin (kể cả đã ghi rõ ngân hàng); mã OTP, số dư, hợp đồng… không thuộc đây
+    lead_numbers = {m.number for m in mentions if m.kind in {"bank_account", "wallet", "receiver"}}
     if any(item.number not in lead_numbers for item in getattr(result, "unresolved_receivers", ())):
         raise ValueError("Số nhận tiền chưa xác minh phải là đoạn số có trong tin báo.")
     scoped = []
@@ -69,6 +75,8 @@ def validate_report(result, text):
             raise ValueError(render_prompt(Path(__file__).parent / "prompts" / "indicator_raw.md", index=index))
         if indicator.kind in {"bank_account", "wallet", "phone"}:
             matched = _mentioned_numbers(mentions, text, indicator.raw)
+            if indicator.kind == "phone" and not _is_personal_phone(indicator.raw):
+                continue   # tổng đài 1900/1800, số ngắn: không phải số nhận tiền → bỏ chỉ báo, không hỏng cả lượt
             if not matched:
                 raise ValueError(render_prompt(Path(__file__).parent / "prompts" / "indicator_type.md", index=index))
             # No bank/provider identity can be assigned to an explicitly
@@ -77,6 +85,11 @@ def validate_report(result, text):
                                   and _explicit_other_bank(indicator.bank, text, m)}
             if all(m.unresolved() for m in matched) and not other_bank_matches:
                 continue
+            named = {m.provider for m in matched if m.provider}
+            if indicator.kind == "bank_account" and not (indicator.bank or "").strip() and len(named) == 1:
+                # Model để trống ngân hàng nhưng văn bản ghi rõ cạnh số → lấy theo văn bản (không phải mâu thuẫn).
+                # Ghi SAI ngân hàng (vd TCB thành ACB) vẫn bị từ chối bên dưới.
+                indicator.bank = named.pop()
             if indicator.kind == "bank_account" and not any(
                 m.provider == bank_code(indicator.bank) or m in other_bank_matches
                 for m in matched

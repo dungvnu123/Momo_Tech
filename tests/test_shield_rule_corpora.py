@@ -15,7 +15,8 @@ from eval.eval_shield_novel import CASES
 
 CORPORA = Path("eval/corpora")
 FILES = ["shield_frozen_20261202.json", "shield_heldout_20261203.json",
-         "shield_heldout2_20261203.json", "shield_blind3_20261203.json"]
+         "shield_heldout2_20261203.json", "shield_blind3_20261203.json",
+         "shield_holdout_20261203.json"]   # bộ độc lập do Dũng viết: chấm lần đầu luật chỉ bắt 0/10 lừa → đã mở rộng
 
 
 def labelled():

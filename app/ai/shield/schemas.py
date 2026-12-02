@@ -38,6 +38,8 @@ class ReportAnalysis(Contract):
 
     @model_validator(mode="after")
     def coherent_victim_verdict(self):
+        # Lời kể của nạn nhân không bao giờ hiển thị "an toàn". Model hay chấm bản thân lời kể là safe nhưng đánh dấu
+        # nạn nhân đúng (đo 03/12: B3-013 hỏng 3/4 lần vì bị từ chối) → nâng lên suspicious thay vì làm hỏng cả lượt.
         if self.reporter_is_victim and self.verdict == "safe":
-            raise ValueError("A report describing an actual scam victim cannot be labeled safe")
+            self.verdict = "suspicious"
         return self

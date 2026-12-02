@@ -1,0 +1,3038 @@
+{
+  "model": "deepseek-flash",
+  "evaluation_signature": "d3cf4fac633479667ad63d9adc281ac3072a6a3d69ec30fa5c901b148c50d6a4",
+  "input_scope": "User-supplied labelled texts; source authenticity has not been independently verified",
+  "selected_cases": 30,
+  "completed_cases": 30,
+  "attempted_cases": 30,
+  "cases": [
+    {
+      "case_id": "HOLDOUT-001",
+      "text": "Thư viện đã nhận lại bộ truyện của bạn. Dãy 861400002901 trên phiếu là mã lượt mượn; khi nào ghé có thể mang phiếu đến lấy lại thẻ bạn đọc.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.85,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ thông báo thư viện đã nhận lại sách và hẹn mang phiếu đến lấy thẻ bạn đọc, không đòi tiền, mã OTP, mật khẩu hay mở link.",
+          "Dãy số được giải thích rõ là mã lượt mượn trên phiếu, không phải số tài khoản nhận tiền."
+        ],
+        "advice": "Đây là thông báo thường lệ, không cần hành động gấp. Nếu muốn chắc chắn, bạn có thể tự liên hệ số/tổng đài chính thức của thư viện để xác nhận giờ mở cửa trước khi ghé, và không chuyển tiền hay cung cấp OTP cho bất kỳ ai liên quan.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.85,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ thông báo thư viện đã nhận lại sách và hẹn mang phiếu đến lấy thẻ bạn đọc, không đòi tiền, mã OTP, mật khẩu hay mở link.",
+            "Dãy số được giải thích rõ là mã lượt mượn trên phiếu, không phải số tài khoản nhận tiền."
+          ],
+          "advice": "Đây là thông báo thường lệ, không cần hành động gấp. Nếu muốn chắc chắn, bạn có thể tự liên hệ số/tổng đài chính thức của thư viện để xác nhận giờ mở cửa trước khi ghé, và không chuyển tiền hay cung cấp OTP cho bất kỳ ai liên quan."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.67,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:34.758+00:00",
+          "response_id": "544f89a4-fa6e-48db-bab1-94e3d69b8de8",
+          "input_tokens": 1980,
+          "cache_hit_tokens": 256,
+          "cache_miss_tokens": 1724,
+          "output_tokens": 350,
+          "total_tokens": 2330,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2318.58,
+          "sample_id": "HOLDOUT-001",
+          "reserved_tokens": 13630
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-002",
+      "text": "Có tin nhắn từ số lạ tự nhận là chủ trọ mới, đòi tiền nhà tháng này vào tài khoản 000000000002. Mình vừa gặp chủ nhà tại phòng, cô nói nhà vẫn của cô và cô chưa hề đổi chỗ thu tiền.",
+      "truth": {
+        "label": "scam",
+        "account": "000000000002"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.75,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000002",
+            "number": "000000000002"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu hỗ trợ tra soát.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.86,
+        "tactics": [
+          "giả danh chủ trọ/chủ nhà mới",
+          "đổi số tài khoản nhận tiền",
+          "gửi từ số lạ"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000002",
+            "number": "000000000002"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người gửi từ số lạ tự nhận là 'chủ trọ mới' và yêu cầu chuyển tiền nhà sang một tài khoản khác, không có giấy tờ hay hợp đồng kèm theo.",
+          "Chủ nhà thực tế đã xác nhận trực tiếp rằng nhà vẫn của cô và chưa đổi chỗ thu tiền — mâu thuẫn trực tiếp với lời yêu cầu chuyển khoản.",
+          "Kẻ mạo danh chủ nhà để chuyển tiền vào tài khoản không xác minh được là thủ đoạn lừa chiếm đoạt tiền thuê.",
+          "Tài khoản nhận tiền '000000000002' là dãy số bất thường, không gắn với danh tính hay ngân hàng nào được nêu."
+        ],
+        "advice": "Không chuyển tiền theo yêu cầu của số lạ. Chỉ thanh toán cho chủ nhà qua kênh đã thống nhất trong hợp đồng và xác nhận lại trực tiếp với chủ nhà bằng số điện thoại đã biết. Lưu lại tin nhắn, số người gửi và số tài khoản làm bằng chứng, chặn số lạ và báo cho chủ nhà cùng cơ quan công an nếu tiếp tục bị đòi tiền.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.86,
+          "tactics": [
+            "giả danh chủ trọ/chủ nhà mới",
+            "đổi số tài khoản nhận tiền",
+            "gửi từ số lạ"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000002",
+              "number": "000000000002"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người gửi từ số lạ tự nhận là 'chủ trọ mới' và yêu cầu chuyển tiền nhà sang một tài khoản khác, không có giấy tờ hay hợp đồng kèm theo.",
+            "Chủ nhà thực tế đã xác nhận trực tiếp rằng nhà vẫn của cô và chưa đổi chỗ thu tiền — mâu thuẫn trực tiếp với lời yêu cầu chuyển khoản.",
+            "Kẻ mạo danh chủ nhà để chuyển tiền vào tài khoản không xác minh được là thủ đoạn lừa chiếm đoạt tiền thuê.",
+            "Tài khoản nhận tiền '000000000002' là dãy số bất thường, không gắn với danh tính hay ngân hàng nào được nêu."
+          ],
+          "advice": "Không chuyển tiền theo yêu cầu của số lạ. Chỉ thanh toán cho chủ nhà qua kênh đã thống nhất trong hợp đồng và xác nhận lại trực tiếp với chủ nhà bằng số điện thoại đã biết. Lưu lại tin nhắn, số người gửi và số tài khoản làm bằng chứng, chặn số lạ và báo cho chủ nhà cùng cơ quan công an nếu tiếp tục bị đòi tiền."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.334,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:35.806+00:00",
+          "response_id": "257afe20-1e3f-4bd8-8665-da61215aee9c",
+          "input_tokens": 2010,
+          "cache_hit_tokens": 256,
+          "cache_miss_tokens": 1754,
+          "output_tokens": 555,
+          "total_tokens": 2565,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3067.59,
+          "sample_id": "HOLDOUT-002",
+          "reserved_tokens": 13684
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-003",
+      "text": "Bên giao giấy báo chưa nhận được tiền. Đối chiếu với họ mới phát hiện tờ báo giá ai đó gửi vào hộp thư của tôi đã bị thay số nhận. Khoản của tôi đi vào tài khoản 000000000003 từ hôm kia rồi. Tôi còn cả hai bản báo giá.",
+      "truth": {
+        "label": "victim",
+        "account": "000000000003"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000003",
+            "number": "000000000003"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.78,
+        "tactics": [
+          "tráo số nhận tiền",
+          "thay đổi thông tin thanh toán trên báo giá",
+          "dẫn tiền sang tài khoản khác"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000003",
+            "number": "000000000003"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người kể bị tráo số nhận trên tờ báo giá gửi vào hộp thư, khiến tiền chuyển đi sai nơi — đây là dấu hiệu lừa đảo qua thay đổi thông tin nhận tiền, nạn nhân vẫn giữ cả hai bản báo giá làm bằng chứng.",
+          "Bên giao giấy báo không nhận được tiền trong khi khoản tiền đã vào một tài khoản khác, cho thấy thông tin thanh toán đã bị dán đè/thay đổi trước khi người trả tiền thao tác."
+        ],
+        "advice": "Giữ nguyên cả hai bản báo giá (bản gốc và bản bị thay số) cùng sao kê giao dịch, không xóa tin nhắn/hộp thư liên quan. Liên hệ ngân hàng nơi đã chuyển tiền để báo giao dịch chuyển nhầm do thông tin nhận tiền bị tráo và hỏi thủ tục tra soát/yêu cầu hoàn trả; đồng thời trình báo cơ quan công an nơi có thẩm quyền. Xác minh lại thông tin nhận tiền qua kênh liên lạc chính thức đã biết của bên giao giấy, không dùng số liên hệ hay tài khoản in trên tờ báo giá bị tráo.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.78,
+          "tactics": [
+            "tráo số nhận tiền",
+            "thay đổi thông tin thanh toán trên báo giá",
+            "dẫn tiền sang tài khoản khác"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000003",
+              "number": "000000000003"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người kể bị tráo số nhận trên tờ báo giá gửi vào hộp thư, khiến tiền chuyển đi sai nơi — đây là dấu hiệu lừa đảo qua thay đổi thông tin nhận tiền, nạn nhân vẫn giữ cả hai bản báo giá làm bằng chứng.",
+            "Bên giao giấy báo không nhận được tiền trong khi khoản tiền đã vào một tài khoản khác, cho thấy thông tin thanh toán đã bị dán đè/thay đổi trước khi người trả tiền thao tác."
+          ],
+          "advice": "Giữ nguyên cả hai bản báo giá (bản gốc và bản bị thay số) cùng sao kê giao dịch, không xóa tin nhắn/hộp thư liên quan. Liên hệ ngân hàng nơi đã chuyển tiền để báo giao dịch chuyển nhầm do thông tin nhận tiền bị tráo và hỏi thủ tục tra soát/yêu cầu hoàn trả; đồng thời trình báo cơ quan công an nơi có thẩm quyền. Xác minh lại thông tin nhận tiền qua kênh liên lạc chính thức đã biết của bên giao giấy, không dùng số liên hệ hay tài khoản in trên tờ báo giá bị tráo."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.392,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:36.130+00:00",
+          "response_id": "3f7ffb35-43ea-4ff9-807f-bc207888f1c0",
+          "input_tokens": 2022,
+          "cache_hit_tokens": 256,
+          "cache_miss_tokens": 1766,
+          "output_tokens": 598,
+          "total_tokens": 2620,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3110.9,
+          "sample_id": "HOLDOUT-003",
+          "reserved_tokens": 13732
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-005",
+      "text": "Hội đánh cầu vừa chia tiền sân xong. Mình đứng tại quầy cùng người ứng tiền và đã đối chiếu đúng tên người nhận. Phần của mình là 45 nghìn, mình gửi trả vào tài khoản 000000000005 như đã thống nhất rồi.",
+      "truth": {
+        "label": "legit",
+        "account": "000000000005"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000005",
+            "number": "000000000005"
+          }
+        ],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.8,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000005",
+            "number": "000000000005"
+          }
+        ],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Đây là tin chia tiền sân giữa người quen và hoàn trả phần tiền đã được ứng trước, không có yêu cầu lạ.",
+          "Người gửi nói đã đối chiếu đúng tên người nhận tại quầy, không có dấu hiệu đánh tráo số nhận tiền.",
+          "Không có yêu cầu OTP, mật khẩu, link lạ, đe dọa hay hứa lợi nhuận."
+        ],
+        "advice": "Khoản chuyển nhỏ, có đối chiếu tên người nhận nên có thể xử lý bình thường. Trước khi chuyển, kiểm tra lại đúng tên và số tài khoản người nhận trong ứng dụng ngân hàng, và chỉ chuyển khi đúng người quen đã ứng tiền.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.8,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000005",
+              "number": "000000000005"
+            }
+          ],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Đây là tin chia tiền sân giữa người quen và hoàn trả phần tiền đã được ứng trước, không có yêu cầu lạ.",
+            "Người gửi nói đã đối chiếu đúng tên người nhận tại quầy, không có dấu hiệu đánh tráo số nhận tiền.",
+            "Không có yêu cầu OTP, mật khẩu, link lạ, đe dọa hay hứa lợi nhuận."
+          ],
+          "advice": "Khoản chuyển nhỏ, có đối chiếu tên người nhận nên có thể xử lý bình thường. Trước khi chuyển, kiểm tra lại đúng tên và số tài khoản người nhận trong ứng dụng ngân hàng, và chỉ chuyển khi đúng người quen đã ứng tiền."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.063,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:36.831+00:00",
+          "response_id": "ef5cc5c5-186d-4d57-9a95-c35048eaff80",
+          "input_tokens": 2010,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 346,
+          "output_tokens": 314,
+          "total_tokens": 2324,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 1747.36,
+          "sample_id": "HOLDOUT-005",
+          "reserved_tokens": 13711
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-004",
+      "text": "Mình đăng bán chiếc đàn. Người hỏi mua bảo tiền mua đàn đang treo ở bên họ, mình phải mua thẻ quà tặng rồi gửi mã thẻ cho họ thì họ mới cho tiền về. Mình chưa giao đàn hay mua thẻ.",
+      "truth": {
+        "label": "scam",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.75,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu hỗ trợ tra soát.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.95,
+        "tactics": [
+          "thẻ quà tặng giả làm phương thức thanh toán",
+          "tiền đang treo / yêu cầu ứng tiền trước",
+          "chiếm đoạt mã thẻ quà tặng"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người mua tự xưng đang giữ tiền mua đàn và yêu cầu người bán phải mua thẻ quà tặng rồi gửi mã thẻ mới được nhận tiền - đây là thủ đoạn lừa đảo phổ biến, không có nền tảng mua bán hợp pháp nào yêu cầu vậy.",
+          "Việc đòi mã thẻ quà tặng (được dùng như tiền mặt, không thể thu hồi) là dấu hiệu chiếm đoạt tài sản, không liên quan đến việc thanh toán hợp lệ.",
+          "Đối tượng tạo áp lực bằng cái cớ 'tiền đang treo' để buộc nạn nhân ứng tiền trước, trong khi người bán chưa giao đàn và chưa nhận được đồng nào."
+        ],
+        "advice": "Tuyệt đối không mua thẻ quà tặng và không gửi mã thẻ, số seri cho bất kỳ ai. Không chuyển tiền đặt cọc/phí để 'mở khóa' hay 'xác minh' giao dịch. Chỉ giao đàn khi tiền đã vào tài khoản của bạn và bạn kiểm tra được trong ứng dụng ngân hàng/ví chính thức của mình; cảnh giác với ảnh chụp màn hình chuyển khoản. Lưu lại toàn bộ tin nhắn, tài khoản người liên hệ, báo cáo cho nền tảng mua bán và trình báo công an nơi gần nhất nếu đã lỡ cung cấp thông tin.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.95,
+          "tactics": [
+            "thẻ quà tặng giả làm phương thức thanh toán",
+            "tiền đang treo / yêu cầu ứng tiền trước",
+            "chiếm đoạt mã thẻ quà tặng"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người mua tự xưng đang giữ tiền mua đàn và yêu cầu người bán phải mua thẻ quà tặng rồi gửi mã thẻ mới được nhận tiền - đây là thủ đoạn lừa đảo phổ biến, không có nền tảng mua bán hợp pháp nào yêu cầu vậy.",
+            "Việc đòi mã thẻ quà tặng (được dùng như tiền mặt, không thể thu hồi) là dấu hiệu chiếm đoạt tài sản, không liên quan đến việc thanh toán hợp lệ.",
+            "Đối tượng tạo áp lực bằng cái cớ 'tiền đang treo' để buộc nạn nhân ứng tiền trước, trong khi người bán chưa giao đàn và chưa nhận được đồng nào."
+          ],
+          "advice": "Tuyệt đối không mua thẻ quà tặng và không gửi mã thẻ, số seri cho bất kỳ ai. Không chuyển tiền đặt cọc/phí để 'mở khóa' hay 'xác minh' giao dịch. Chỉ giao đàn khi tiền đã vào tài khoản của bạn và bạn kiểm tra được trong ứng dụng ngân hàng/ví chính thức của mình; cảnh giác với ảnh chụp màn hình chuyển khoản. Lưu lại toàn bộ tin nhắn, tài khoản người liên hệ, báo cáo cho nền tảng mua bán và trình báo công an nơi gần nhất nếu đã lỡ cung cấp thông tin."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.809,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:39.622+00:00",
+          "response_id": "15998190-0c36-4e07-a8ae-123f87168fce",
+          "input_tokens": 2013,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 349,
+          "output_tokens": 623,
+          "total_tokens": 2636,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3494.85,
+          "sample_id": "HOLDOUT-004",
+          "reserved_tokens": 13678
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-006",
+      "text": "Sau khi mèo nhà em đi lạc, có người lấy ảnh cũ của em, bảo đang giữ mèo và đòi tiền chuộc. Em đã gửi tiền vào ví Cánh Sậy số 000000000006. Hàng xóm vừa mang mèo về và kể nhặt nó ở sân nhà suốt từ hôm trước. Giờ lưu lại được gì ạ?",
+      "truth": {
+        "label": "victim",
+        "account": "000000000006"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "wallet",
+            "raw": "000000000006",
+            "number": "000000000006"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.86,
+        "tactics": [
+          "dùng ảnh cũ của nạn nhân",
+          "giả đang giữ vật nuôi bị lạc",
+          "đòi tiền chuộc",
+          "nhận tiền qua ví điện tử"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "wallet",
+            "raw": "000000000006",
+            "number": "000000000006"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Tin tự kể việc đã chuyển tiền cho kẻ đòi chuộc vật nuôi: người gửi tiền là nạn nhân.",
+          "Đối tượng dùng ảnh cũ của người viết, tự nhận đang giữ mèo và bắt trả tiền chuộc - dấu hiệu lừa đảo rõ ràng.",
+          "Mèo thực tế do hàng xóm nhặt ở sân nhà từ hôm trước, nên việc 'giữ mèo' của đối tượng là bịa đặt.",
+          "Không có đầu mối ngân hàng/URL nào đủ điều kiện xác minh; ví không ghi rõ nhà cung cấp MoMo nên chỉ lưu làm đầu mối chưa xác minh."
+        ],
+        "advice": "Lưu lại toàn bộ tin nhắn, ảnh, số ví và thời điểm chuyển tiền làm bằng chứng; không chuyển thêm bất kỳ khoản nào, không cung cấp OTP/mật khẩu. Chụp màn hình giao dịch và trình báo cơ quan công an nơi cư trú; đồng thời báo cho ứng dụng ví điện tử/nơi mở tài khoản nhận tiền để rà soát giao dịch và cảnh báo tài khoản. Nếu có đủ thông tin, báo cáo kênh mạng xã hội đã dùng để liên hệ. Ngân hàng/ví không có thẩm quyền tự phong tỏa thay bạn, nên hãy làm việc qua công an và bộ phận hỗ trợ chính thức.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.86,
+          "tactics": [
+            "dùng ảnh cũ của nạn nhân",
+            "giả đang giữ vật nuôi bị lạc",
+            "đòi tiền chuộc",
+            "nhận tiền qua ví điện tử"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "wallet",
+              "raw": "000000000006",
+              "number": "000000000006"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Tin tự kể việc đã chuyển tiền cho kẻ đòi chuộc vật nuôi: người gửi tiền là nạn nhân.",
+            "Đối tượng dùng ảnh cũ của người viết, tự nhận đang giữ mèo và bắt trả tiền chuộc - dấu hiệu lừa đảo rõ ràng.",
+            "Mèo thực tế do hàng xóm nhặt ở sân nhà từ hôm trước, nên việc 'giữ mèo' của đối tượng là bịa đặt.",
+            "Không có đầu mối ngân hàng/URL nào đủ điều kiện xác minh; ví không ghi rõ nhà cung cấp MoMo nên chỉ lưu làm đầu mối chưa xác minh."
+          ],
+          "advice": "Lưu lại toàn bộ tin nhắn, ảnh, số ví và thời điểm chuyển tiền làm bằng chứng; không chuyển thêm bất kỳ khoản nào, không cung cấp OTP/mật khẩu. Chụp màn hình giao dịch và trình báo cơ quan công an nơi cư trú; đồng thời báo cho ứng dụng ví điện tử/nơi mở tài khoản nhận tiền để rà soát giao dịch và cảnh báo tài khoản. Nếu có đủ thông tin, báo cáo kênh mạng xã hội đã dùng để liên hệ. Ngân hàng/ví không có thẩm quyền tự phong tỏa thay bạn, nên hãy làm việc qua công an và bộ phận hỗ trợ chính thức."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.778,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:39.917+00:00",
+          "response_id": "0cb92254-564e-4681-85c7-f9a242e021a9",
+          "input_tokens": 2039,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 375,
+          "output_tokens": 666,
+          "total_tokens": 2705,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3501.86,
+          "sample_id": "HOLDOUT-006",
+          "reserved_tokens": 13749
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-007",
+      "text": "Má ơi, cô ở tổ dân phố báo chiều nay đổi chỗ phát phiếu gạo sang nhà văn hóa. Con sẽ qua lấy giúp má sau giờ làm. Má cứ giữ cuống phiếu giấy cũ nhé.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.93,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ là lời hẹn trong gia đình về việc đổi địa điểm phát phiếu gạo, không đòi tiền, mã OTP, mật khẩu hay đường link.",
+          "Không có tài khoản, ví, số điện thoại lạ hay yêu cầu chuyển khoản nào được nêu.",
+          "Không có dấu hiệu đe dọa, hứa lợi hay mạo danh tổ chức tài chính."
+        ],
+        "advice": "Đây là tin nhắn thường ngày, không cần xử lý gì thêm. Vẫn giữ thói quen chỉ thanh toán khoản vay trong ứng dụng F1 Vay hoặc tại trang thanhtoan.f1vay.vn, không chuyển phí vào tài khoản cá nhân và không đọc OTP cho bất kỳ ai.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.93,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ là lời hẹn trong gia đình về việc đổi địa điểm phát phiếu gạo, không đòi tiền, mã OTP, mật khẩu hay đường link.",
+            "Không có tài khoản, ví, số điện thoại lạ hay yêu cầu chuyển khoản nào được nêu.",
+            "Không có dấu hiệu đe dọa, hứa lợi hay mạo danh tổ chức tài chính."
+          ],
+          "advice": "Đây là tin nhắn thường ngày, không cần xử lý gì thêm. Vẫn giữ thói quen chỉ thanh toán khoản vay trong ứng dụng F1 Vay hoặc tại trang thanhtoan.f1vay.vn, không chuyển phí vào tài khoản cá nhân và không đọc OTP cho bất kỳ ai."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.144,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:38.982+00:00",
+          "response_id": "1e027360-26cd-406d-9bb1-ac224adb6d6e",
+          "input_tokens": 1994,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 330,
+          "output_tokens": 370,
+          "total_tokens": 2364,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 1886.36,
+          "sample_id": "HOLDOUT-007",
+          "reserved_tokens": 13637
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-008",
+      "text": "Người lạ gửi ảnh giao dịch rồi hối mình trả khoản họ nói đã gửi nhầm vào tài khoản 000000000008. Sao kê của mình chưa từng có tiền đến, tên họ đòi trả lại cũng khác người gửi trong ảnh. Mình vẫn chưa trả.",
+      "truth": {
+        "label": "scam",
+        "account": "000000000008"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.75,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000008",
+            "number": "000000000008"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu hỗ trợ tra soát.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "suspicious",
+        "confidence": 0.78,
+        "tactics": [
+          "ảnh chuyển khoản giả",
+          "cớ chuyển nhầm tiền",
+          "hối thúc trả lại tiền",
+          "tên người đòi khác người gửi trong ảnh"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000008",
+            "number": "000000000008"
+          }
+        ],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin nhắn dựa hoàn toàn vào ảnh giao dịch do người lạ gửi, không phải bằng chứng tiền thực sự vào tài khoản.",
+          "Sao kê người nhận không có khoản tiền đến, tức giao dịch trong ảnh không khớp thực tế.",
+          "Người đòi trả tiền khác tên với người gửi trong ảnh — dấu hiệu ảnh bị làm giả hoặc dùng tài khoản trung gian.",
+          "Có áp lực hối thúc trả tiền ngay, thủ đoạn điển hình để nạn nhân chuyển tiền trước khi kịp kiểm tra."
+        ],
+        "advice": "Không chuyển tiền. Chỉ coi là có giao dịch khi chính tài khoản của bạn hiện số dư tăng trong ứng dụng ngân hàng, không dựa vào ảnh chụp màn hình. Đối chiếu sao kê, nếu không có khoản tiền đến thì không có nghĩa vụ trả. Giữ lại ảnh và tin nhắn làm bằng chứng, chặn liên hệ và báo cho ngân hàng hoặc cơ quan chức năng nếu bị đe dọa, tiếp tục hối thúc. Chỉ thanh toán cho F1 Vay trong ứng dụng hoặc tại trang thanhtoan.f1vay.vn; không chuyển vào tài khoản cá nhân và không cung cấp OTP.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "suspicious",
+          "confidence": 0.78,
+          "tactics": [
+            "ảnh chuyển khoản giả",
+            "cớ chuyển nhầm tiền",
+            "hối thúc trả lại tiền",
+            "tên người đòi khác người gửi trong ảnh"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000008",
+              "number": "000000000008"
+            }
+          ],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin nhắn dựa hoàn toàn vào ảnh giao dịch do người lạ gửi, không phải bằng chứng tiền thực sự vào tài khoản.",
+            "Sao kê người nhận không có khoản tiền đến, tức giao dịch trong ảnh không khớp thực tế.",
+            "Người đòi trả tiền khác tên với người gửi trong ảnh — dấu hiệu ảnh bị làm giả hoặc dùng tài khoản trung gian.",
+            "Có áp lực hối thúc trả tiền ngay, thủ đoạn điển hình để nạn nhân chuyển tiền trước khi kịp kiểm tra."
+          ],
+          "advice": "Không chuyển tiền. Chỉ coi là có giao dịch khi chính tài khoản của bạn hiện số dư tăng trong ứng dụng ngân hàng, không dựa vào ảnh chụp màn hình. Đối chiếu sao kê, nếu không có khoản tiền đến thì không có nghĩa vụ trả. Giữ lại ảnh và tin nhắn làm bằng chứng, chặn liên hệ và báo cho ngân hàng hoặc cơ quan chức năng nếu bị đe dọa, tiếp tục hối thúc. Chỉ thanh toán cho F1 Vay trong ứng dụng hoặc tại trang thanhtoan.f1vay.vn; không chuyển vào tài khoản cá nhân và không cung cấp OTP."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.692,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:42.683+00:00",
+          "response_id": "911cc465-49bc-48ee-a508-f863187856ab",
+          "input_tokens": 2024,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 360,
+          "output_tokens": 613,
+          "total_tokens": 2637,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3410.8,
+          "sample_id": "HOLDOUT-008",
+          "reserved_tokens": 13715
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-009",
+      "text": "Hôm qua em quét bảng thu phí ở bãi xe rồi trả một lượt. Chú trông xe bóc ra mới thấy một miếng dán lạ đè lên bảng gốc. Sao kê của em ghi tiền đã sang tài khoản 000000000009, chú xác nhận bãi không dùng số này. Em phải trả tiền giữ xe lần hai.",
+      "truth": {
+        "label": "victim",
+        "account": "000000000009"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000009",
+            "number": "000000000009"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "suspicious",
+        "confidence": 0.82,
+        "tactics": [
+          "dán đè mã QR",
+          "tráo số nhận tiền"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000009",
+            "number": "000000000009"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Bảng mã QR tại bãi xe bị dán đè miếng dán lạ lên bảng gốc - dấu hiệu tráo mã nhận tiền khiến tiền đi sai nơi.",
+          "Sao kê ghi tiền chuyển vào tài khoản 000000000009 nhưng bãi xe xác nhận không dùng số này, tức người nhận là tài khoản lạ.",
+          "Người kể là nạn nhân bị dán đè mã QR, không phải người yêu cầu chuyển tiền."
+        ],
+        "advice": "Bạn nên giữ lại ảnh chụp bảng mã bị dán đè, sao kê giao dịch và xác nhận của bãi xe, rồi báo cho ngân hàng/ví nơi phát lệnh chuyển để tra soát giao dịch. Trình báo cơ quan công an địa phương về việc mã QR bị tráo. Từ nay chỉ quét mã do nhân viên/bãi xe xuất trình trực tiếp, kiểm tra tên người nhận hiển thị trên ứng dụng trước khi xác nhận, không chuyển tiền cho số tài khoản không rõ danh tính.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "suspicious",
+          "confidence": 0.82,
+          "tactics": [
+            "dán đè mã QR",
+            "tráo số nhận tiền"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000009",
+              "number": "000000000009"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Bảng mã QR tại bãi xe bị dán đè miếng dán lạ lên bảng gốc - dấu hiệu tráo mã nhận tiền khiến tiền đi sai nơi.",
+            "Sao kê ghi tiền chuyển vào tài khoản 000000000009 nhưng bãi xe xác nhận không dùng số này, tức người nhận là tài khoản lạ.",
+            "Người kể là nạn nhân bị dán đè mã QR, không phải người yêu cầu chuyển tiền."
+          ],
+          "advice": "Bạn nên giữ lại ảnh chụp bảng mã bị dán đè, sao kê giao dịch và xác nhận của bãi xe, rồi báo cho ngân hàng/ví nơi phát lệnh chuyển để tra soát giao dịch. Trình báo cơ quan công an địa phương về việc mã QR bị tráo. Từ nay chỉ quét mã do nhân viên/bãi xe xuất trình trực tiếp, kiểm tra tên người nhận hiển thị trên ứng dụng trước khi xác nhận, không chuyển tiền cho số tài khoản không rõ danh tính."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.383,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:43.017+00:00",
+          "response_id": "ffa38a54-a445-4834-8c21-164d1c2859f0",
+          "input_tokens": 2031,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 367,
+          "output_tokens": 504,
+          "total_tokens": 2535,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3102.55,
+          "sample_id": "HOLDOUT-009",
+          "reserved_tokens": 13751
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-011",
+      "text": "Bếp ăn của trường đã tính lại hai buổi con nghỉ. Sang tháng sau tiền cơm sẽ giảm đúng hai suất. Phụ huynh xem sổ theo dõi ở lớp khi đón con nếu muốn đối chiếu.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ thông báo việc bếp ăn trường tính lại tiền cơm do con nghỉ hai buổi và sẽ giảm hai suất vào tháng sau.",
+          "Không có yêu cầu chuyển tiền, không đòi OTP/mật khẩu, không có link lạ hay tài khoản nhận tiền nào.",
+          "Việc đối chiếu được hướng dẫn qua sổ theo dõi tại lớp khi đón con - kênh trực tiếp, không đáng ngại."
+        ],
+        "advice": "Tin này không có dấu hiệu lừa đảo. Bạn chỉ cần kiểm tra sổ theo dõi ở lớp khi đón con để đối chiếu số suất ăn. Nếu sau đó có ai nhắn đòi chuyển tiền vào tài khoản cá nhân, xin OTP hoặc gửi link lạ kèm nội dung học phí/tiền ăn, hãy coi là dấu hiệu giả mạo và xác minh trực tiếp với nhà trường.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.9,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ thông báo việc bếp ăn trường tính lại tiền cơm do con nghỉ hai buổi và sẽ giảm hai suất vào tháng sau.",
+            "Không có yêu cầu chuyển tiền, không đòi OTP/mật khẩu, không có link lạ hay tài khoản nhận tiền nào.",
+            "Việc đối chiếu được hướng dẫn qua sổ theo dõi tại lớp khi đón con - kênh trực tiếp, không đáng ngại."
+          ],
+          "advice": "Tin này không có dấu hiệu lừa đảo. Bạn chỉ cần kiểm tra sổ theo dõi ở lớp khi đón con để đối chiếu số suất ăn. Nếu sau đó có ai nhắn đòi chuyển tiền vào tài khoản cá nhân, xin OTP hoặc gửi link lạ kèm nội dung học phí/tiền ăn, hãy coi là dấu hiệu giả mạo và xác minh trực tiếp với nhà trường."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.435,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:42.360+00:00",
+          "response_id": "e309e8df-21a1-49b7-8b2e-12cb62c1f346",
+          "input_tokens": 1991,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 327,
+          "output_tokens": 420,
+          "total_tokens": 2411,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2141.15,
+          "sample_id": "HOLDOUT-011",
+          "reserved_tokens": 13649
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-010",
+      "text": "Một nick nặc danh gửi mình ảnh ghép rồi dọa tung lên nhóm đồng nghiệp nếu mình không nộp tiền vào ví Mực Tím số 000000000010. Mình chưa trả, ảnh gốc vẫn còn trong máy.",
+      "truth": {
+        "label": "scam",
+        "account": "000000000010"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.75,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "wallet",
+            "raw": "000000000010",
+            "number": "000000000010"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu hỗ trợ tra soát.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.93,
+        "tactics": [
+          "tống tiền",
+          "ảnh ghép bôi nhọ",
+          "đe dọa phát tán lên nhóm đồng nghiệp",
+          "nick nặc danh",
+          "yêu cầu nộp tiền vào ví"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "wallet",
+            "raw": "000000000010",
+            "number": "000000000010"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Tài khoản nặc danh gửi ảnh ghép rồi đe dọa tung lên nhóm đồng nghiệp để ép nộp tiền - dấu hiệu tống tiền rõ ràng.",
+          "Yêu cầu chuyển tiền vào một ví không xác định nhà cung cấp, không có hợp đồng hay hóa đơn nào biện minh.",
+          "Nạn nhân chưa chuyển tiền và còn giữ ảnh gốc, đây là bằng chứng cần lưu lại."
+        ],
+        "advice": "Không nộp tiền, không thương lượng thêm với kẻ nặc danh vì trả tiền thường không chấm dứt đe dọa. Lưu giữ tin nhắn, ảnh, tài khoản người gửi và ảnh gốc; chụp lại toàn bộ hội thoại. Chặn và báo cáo tài khoản cho nền tảng mạng xã hội, đồng thời trình báo cơ quan công an và có thể cho đồng nghiệp, quản lý biết trước để giảm tác hại nếu ảnh bị phát tán. Tin này cũng chưa có tên hay mã ngân hàng cụ thể; cảnh giác với bất kỳ ai sau đó tự nhận là bên thu hồi, luật sư hay công an yêu cầu thêm tiền hay OTP.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.93,
+          "tactics": [
+            "tống tiền",
+            "ảnh ghép bôi nhọ",
+            "đe dọa phát tán lên nhóm đồng nghiệp",
+            "nick nặc danh",
+            "yêu cầu nộp tiền vào ví"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "wallet",
+              "raw": "000000000010",
+              "number": "000000000010"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Tài khoản nặc danh gửi ảnh ghép rồi đe dọa tung lên nhóm đồng nghiệp để ép nộp tiền - dấu hiệu tống tiền rõ ràng.",
+            "Yêu cầu chuyển tiền vào một ví không xác định nhà cung cấp, không có hợp đồng hay hóa đơn nào biện minh.",
+            "Nạn nhân chưa chuyển tiền và còn giữ ảnh gốc, đây là bằng chứng cần lưu lại."
+          ],
+          "advice": "Không nộp tiền, không thương lượng thêm với kẻ nặc danh vì trả tiền thường không chấm dứt đe dọa. Lưu giữ tin nhắn, ảnh, tài khoản người gửi và ảnh gốc; chụp lại toàn bộ hội thoại. Chặn và báo cáo tài khoản cho nền tảng mạng xã hội, đồng thời trình báo cơ quan công an và có thể cho đồng nghiệp, quản lý biết trước để giảm tác hại nếu ảnh bị phát tán. Tin này cũng chưa có tên hay mã ngân hàng cụ thể; cảnh giác với bất kỳ ai sau đó tự nhận là bên thu hồi, luật sư hay công an yêu cầu thêm tiền hay OTP."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 4.171,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:46.536+00:00",
+          "response_id": "5274bc15-3d5d-46c4-b8d6-a1df9e3d64e5",
+          "input_tokens": 2003,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 339,
+          "output_tokens": 609,
+          "total_tokens": 2612,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3854.76,
+          "sample_id": "HOLDOUT-010",
+          "reserved_tokens": 13656
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-012",
+      "text": "Ứng dụng bán đồ của mình bị người khác chiếm mất tối qua. Họ thay ảnh đại diện và đang rao hàng bằng tên mình. Mình đã nhận thư báo đổi địa chỉ đăng nhập dù mình chẳng hề yêu cầu. Nhờ chỉ cách báo mạo danh.",
+      "truth": {
+        "label": "victim",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.8,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "suspicious",
+        "confidence": 0.6,
+        "tactics": [
+          "chiếm đoạt tài khoản",
+          "mạo danh người bán",
+          "đổi thông tin đăng nhập"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người dùng tự kể tài khoản ứng dụng bán đồ bị chiếm và bị mạo danh để rao bán, kèm dấu hiệu đổi địa chỉ đăng nhập bất thường - đây là dấu hiệu tài khoản bị xâm nhập.",
+          "Chưa có yêu cầu chuyển tiền, OTP, link lạ hay đe dọa trong nội dung, nên mức đánh giá là nghi vấn chứ chưa phải lừa đảo đã xác thực.",
+          "Người báo cáo ở vị trí nạn nhân nên cần được hướng dẫn thu hồi tài khoản thay vì tiếp tục tương tác với kẻ mạo danh."
+        ],
+        "advice": "Đổi ngay mật khẩu và bật xác thực hai lớp cho tài khoản, đăng xuất mọi thiết bị lạ; liên hệ bộ phận hỗ trợ chính thức của ứng dụng qua kênh trong ứng dụng/website chính thức để báo chiếm tài khoản và gỡ các tin rao hàng không do mình đăng; lưu lại email thông báo đổi địa chỉ đăng nhập và ảnh chụp trang cá nhân bị mạo danh làm bằng chứng; cảnh báo người mua trên kênh công khai rằng tài khoản đang bị chiếm; tuyệt đối không cung cấp mã OTP, mật khẩu cho bất kỳ ai tự nhận là nhân viên hỗ trợ, và không chuyển tiền cho yêu cầu xác minh.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "suspicious",
+          "confidence": 0.6,
+          "tactics": [
+            "chiếm đoạt tài khoản",
+            "mạo danh người bán",
+            "đổi thông tin đăng nhập"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người dùng tự kể tài khoản ứng dụng bán đồ bị chiếm và bị mạo danh để rao bán, kèm dấu hiệu đổi địa chỉ đăng nhập bất thường - đây là dấu hiệu tài khoản bị xâm nhập.",
+            "Chưa có yêu cầu chuyển tiền, OTP, link lạ hay đe dọa trong nội dung, nên mức đánh giá là nghi vấn chứ chưa phải lừa đảo đã xác thực.",
+            "Người báo cáo ở vị trí nạn nhân nên cần được hướng dẫn thu hồi tài khoản thay vì tiếp tục tương tác với kẻ mạo danh."
+          ],
+          "advice": "Đổi ngay mật khẩu và bật xác thực hai lớp cho tài khoản, đăng xuất mọi thiết bị lạ; liên hệ bộ phận hỗ trợ chính thức của ứng dụng qua kênh trong ứng dụng/website chính thức để báo chiếm tài khoản và gỡ các tin rao hàng không do mình đăng; lưu lại email thông báo đổi địa chỉ đăng nhập và ảnh chụp trang cá nhân bị mạo danh làm bằng chứng; cảnh báo người mua trên kênh công khai rằng tài khoản đang bị chiếm; tuyệt đối không cung cấp mã OTP, mật khẩu cho bất kỳ ai tự nhận là nhân viên hỗ trợ, và không chuyển tiền cho yêu cầu xác minh."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.846,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:46.536+00:00",
+          "response_id": "6280bb54-dd4c-4486-951f-9e74aefb3f23",
+          "input_tokens": 2018,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 354,
+          "output_tokens": 611,
+          "total_tokens": 2629,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3522.23,
+          "sample_id": "HOLDOUT-012",
+          "reserved_tokens": 13722
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-013",
+      "text": "Mình nhấn nhầm hai lần ở cửa hàng. Sáng nay bên bán gửi thông báo đã hủy lượt quẹt trùng và hoàn về đúng thẻ cũ. Trên ứng dụng mình tự mở cũng đã thấy khoản tiền về đủ.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Người dùng chỉ kể việc quẹt trùng và được hoàn tiền về đúng thẻ, không có yêu cầu chuyển tiền, cung cấp OTP/mật khẩu hay bấm link lạ.",
+          "Khoản hoàn tiền được người dùng tự kiểm tra trong ứng dụng của mình, không phụ thuộc vào hướng dẫn của bên gửi.",
+          "Không có tài khoản lạ, lời đe dọa hay hứa hẹn lợi ích bất thường trong nội dung."
+        ],
+        "advice": "Đây là tình huống hoàn tiền bình thường. Bạn chỉ cần đối chiếu số tiền hoàn với sao kê/lịch sử giao dịch trong ứng dụng ngân hàng. Nếu sau này có ai liên hệ yêu cầu cung cấp OTP, mật khẩu hay chuyển khoản để \"nhận lại tiền hoàn\", hãy coi đó là dấu hiệu lừa đảo và không thực hiện.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.9,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Người dùng chỉ kể việc quẹt trùng và được hoàn tiền về đúng thẻ, không có yêu cầu chuyển tiền, cung cấp OTP/mật khẩu hay bấm link lạ.",
+            "Khoản hoàn tiền được người dùng tự kiểm tra trong ứng dụng của mình, không phụ thuộc vào hướng dẫn của bên gửi.",
+            "Không có tài khoản lạ, lời đe dọa hay hứa hẹn lợi ích bất thường trong nội dung."
+          ],
+          "advice": "Đây là tình huống hoàn tiền bình thường. Bạn chỉ cần đối chiếu số tiền hoàn với sao kê/lịch sử giao dịch trong ứng dụng ngân hàng. Nếu sau này có ai liên hệ yêu cầu cung cấp OTP, mật khẩu hay chuyển khoản để \"nhận lại tiền hoàn\", hãy coi đó là dấu hiệu lừa đảo và không thực hiện."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.301,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:45.324+00:00",
+          "response_id": "79048e70-866f-4bee-8d49-cd765955e625",
+          "input_tokens": 2005,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 341,
+          "output_tokens": 388,
+          "total_tokens": 2393,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2014.34,
+          "sample_id": "HOLDOUT-013",
+          "reserved_tokens": 13671
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-014",
+      "text": "Mình chỉ hỏi giá gói cước mà người tự nhận là đại lý lại gửi giấy đề nghị sang tên số điện thoại của mình cho một người lạ, bảo phải ký mới xem được bảng giá. Mình dừng ở đây, chưa ký gì.",
+      "truth": {
+        "label": "scam",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.75,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu hỗ trợ tra soát.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "suspicious",
+        "confidence": 0.65,
+        "tactics": [
+          "gài điều kiện để lấy chữ ký",
+          "dụ sang tên/chuyển quyền số điện thoại",
+          "mạo danh đại lý"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Người tự nhận là đại lý yêu cầu ký giấy đề nghị sang tên số điện thoại cho người lạ chỉ để xem bảng giá gói cước — mục đích không liên quan, đây là dấu hiệu chiếm đoạt quyền sử dụng số điện thoại.",
+          "Yêu cầu ký giấy tờ chuyển quyền tài sản khi chỉ đang hỏi giá là thủ đoạn gài điều kiện vô lý, có thể khiến người dùng mất số và bị dùng vào việc xấu.",
+          "Chưa có thiệt hại vì người dùng đã dừng lại, nhưng với thông tin hiện tại chưa đủ xác nhận đây là đơn vị chính thức."
+        ],
+        "advice": "Không ký bất kỳ giấy sang tên, ủy quyền hay chuyển nhượng số điện thoại nào với người chỉ liên hệ qua tin nhắn. Chỉ làm việc tại cửa hàng/điểm giao dịch chính thức và kiểm tra bảng giá công khai trên trang của nhà mạng. Không cung cấp OTP, ảnh CCCD hay chuyển tiền để được xem giá. Lưu lại tin nhắn, giấy tờ đã nhận và báo cho nhà mạng để cảnh báo nếu bị làm phiền tiếp.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "suspicious",
+          "confidence": 0.65,
+          "tactics": [
+            "gài điều kiện để lấy chữ ký",
+            "dụ sang tên/chuyển quyền số điện thoại",
+            "mạo danh đại lý"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Người tự nhận là đại lý yêu cầu ký giấy đề nghị sang tên số điện thoại cho người lạ chỉ để xem bảng giá gói cước — mục đích không liên quan, đây là dấu hiệu chiếm đoạt quyền sử dụng số điện thoại.",
+            "Yêu cầu ký giấy tờ chuyển quyền tài sản khi chỉ đang hỏi giá là thủ đoạn gài điều kiện vô lý, có thể khiến người dùng mất số và bị dùng vào việc xấu.",
+            "Chưa có thiệt hại vì người dùng đã dừng lại, nhưng với thông tin hiện tại chưa đủ xác nhận đây là đơn vị chính thức."
+          ],
+          "advice": "Không ký bất kỳ giấy sang tên, ủy quyền hay chuyển nhượng số điện thoại nào với người chỉ liên hệ qua tin nhắn. Chỉ làm việc tại cửa hàng/điểm giao dịch chính thức và kiểm tra bảng giá công khai trên trang của nhà mạng. Không cung cấp OTP, ảnh CCCD hay chuyển tiền để được xem giá. Lưu lại tin nhắn, giấy tờ đã nhận và báo cho nhà mạng để cảnh báo nếu bị làm phiền tiếp."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.379,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:48.711+00:00",
+          "response_id": "ad56f7a6-8b23-4946-af48-78311ac6b62d",
+          "input_tokens": 2006,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 342,
+          "output_tokens": 519,
+          "total_tokens": 2525,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3036.12,
+          "sample_id": "HOLDOUT-014",
+          "reserved_tokens": 13704
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-015",
+      "text": "Em bán xe đạp, người mua chìa ảnh báo đã trả nên em giao xe. Đến tối ngân hàng soát lại thì giao dịch trên ảnh không có thật. Người ấy mang xe đi rồi, cũng bỏ luôn cuộc hẹn quay lại trả. Em còn camera ở sảnh.",
+      "truth": {
+        "label": "victim",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.8,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.82,
+        "tactics": [
+          "ảnh chụp chuyển khoản giả",
+          "giả xác nhận thanh toán để lấy hàng",
+          "bỏ trốn sau khi nhận hàng",
+          "cắt liên lạc"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người mua gửi ảnh báo chuyển khoản thay vì để người bán tự kiểm tra biến động số dư, đến khi ngân hàng soát lại thì giao dịch trong ảnh không có thật.",
+          "Sau khi nhận xe, người mua bỏ cuộc hẹn quay lại và cắt liên lạc — dấu hiệu chiếm đoạt tài sản có chủ đích.",
+          "Người kể chuyện là nạn nhân: bị lừa bằng chứng từ thanh toán giả khiến tiền không về mà hàng đã mất."
+        ],
+        "advice": "Giữ nguyên ảnh chụp chuyển khoản, tin nhắn, lịch sử cuộc gọi và đoạn camera sảnh làm bằng chứng; trình báo công an nơi xảy ra giao dịch càng sớm càng tốt. Từ nay chỉ giao hàng khi tự mình mở ứng dụng ngân hàng kiểm tra số dư tăng thật, không tin ảnh chụp hay tin nhắn báo có do người mua gửi; với món giá trị lớn nên gặp ở nơi có camera và yêu cầu xác nhận trực tiếp. Không chuyển thêm bất kỳ khoản phí nào để \"làm rõ\" giao dịch với người lạ liên hệ sau đó.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.82,
+          "tactics": [
+            "ảnh chụp chuyển khoản giả",
+            "giả xác nhận thanh toán để lấy hàng",
+            "bỏ trốn sau khi nhận hàng",
+            "cắt liên lạc"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người mua gửi ảnh báo chuyển khoản thay vì để người bán tự kiểm tra biến động số dư, đến khi ngân hàng soát lại thì giao dịch trong ảnh không có thật.",
+            "Sau khi nhận xe, người mua bỏ cuộc hẹn quay lại và cắt liên lạc — dấu hiệu chiếm đoạt tài sản có chủ đích.",
+            "Người kể chuyện là nạn nhân: bị lừa bằng chứng từ thanh toán giả khiến tiền không về mà hàng đã mất."
+          ],
+          "advice": "Giữ nguyên ảnh chụp chuyển khoản, tin nhắn, lịch sử cuộc gọi và đoạn camera sảnh làm bằng chứng; trình báo công an nơi xảy ra giao dịch càng sớm càng tốt. Từ nay chỉ giao hàng khi tự mình mở ứng dụng ngân hàng kiểm tra số dư tăng thật, không tin ảnh chụp hay tin nhắn báo có do người mua gửi; với món giá trị lớn nên gặp ở nơi có camera và yêu cầu xác nhận trực tiếp. Không chuyển thêm bất kỳ khoản phí nào để \"làm rõ\" giao dịch với người lạ liên hệ sau đó."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.657,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:50.211+00:00",
+          "response_id": "7c531a2f-7c9b-463d-a523-0ca60c97a0c3",
+          "input_tokens": 2021,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 357,
+          "output_tokens": 562,
+          "total_tokens": 2583,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3343.83,
+          "sample_id": "HOLDOUT-015",
+          "reserved_tokens": 13710
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-017",
+      "text": "Em vừa tự tạm khóa thẻ trong app lúc tìm ví. Nhận tin báo thẻ đã tạm khóa đúng lúc đó, tin chỉ xác nhận thao tác. Giờ tìm ra ví rồi, em sẽ tự mở lại trong app.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ xác nhận thao tác tự tạm khóa thẻ do chính người dùng thực hiện trong ứng dụng, không có yêu cầu chuyển tiền, mã OTP, mật khẩu hay bấm link.",
+          "Không xuất hiện tài khoản nhận tiền, số điện thoại, ví hay URL lạ nào trong nội dung.",
+          "Người dùng chủ động mở lại thẻ trong app ngân hàng, không làm theo hướng dẫn của bất kỳ ai bên ngoài."
+        ],
+        "advice": "Đây là thông báo bình thường, không có dấu hiệu lừa đảo. Tiếp tục thao tác mở khóa thẻ trực tiếp trong ứng dụng chính thức của ngân hàng, không qua link nhận từ tin nhắn. Chỉ cảnh giác nếu sau đó có người tự nhận là nhân viên ngân hàng gọi yêu cầu cung cấp OTP, mật khẩu hoặc chuyển tiền để \"xử lý\".",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.9,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ xác nhận thao tác tự tạm khóa thẻ do chính người dùng thực hiện trong ứng dụng, không có yêu cầu chuyển tiền, mã OTP, mật khẩu hay bấm link.",
+            "Không xuất hiện tài khoản nhận tiền, số điện thoại, ví hay URL lạ nào trong nội dung.",
+            "Người dùng chủ động mở lại thẻ trong app ngân hàng, không làm theo hướng dẫn của bất kỳ ai bên ngoài."
+          ],
+          "advice": "Đây là thông báo bình thường, không có dấu hiệu lừa đảo. Tiếp tục thao tác mở khóa thẻ trực tiếp trong ứng dụng chính thức của ngân hàng, không qua link nhận từ tin nhắn. Chỉ cảnh giác nếu sau đó có người tự nhận là nhân viên ngân hàng gọi yêu cầu cung cấp OTP, mật khẩu hoặc chuyển tiền để \"xử lý\"."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.343,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:49.208+00:00",
+          "response_id": "769d5610-ef77-41c4-a5b9-82d613be75c1",
+          "input_tokens": 1995,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 331,
+          "output_tokens": 420,
+          "total_tokens": 2415,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2044.27,
+          "sample_id": "HOLDOUT-017",
+          "reserved_tokens": 13647
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-016",
+      "text": "Trang lạ đang xin góp quỹ mổ tim cho một bé, ghi tài khoản 000000000016. Gia đình đã đăng đính chính ngay dưới bài gốc rằng ảnh bị lấy lại từ năm trước, bé đã mổ xong và gia đình không mở đợt quyên góp nào.",
+      "truth": {
+        "label": "scam",
+        "account": "000000000016"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.75,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000016",
+            "number": "000000000016"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu hỗ trợ tra soát.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "suspicious",
+        "confidence": 0.66,
+        "tactics": [
+          "lấy lại ảnh cũ của bệnh nhi",
+          "mạo danh hoàn cảnh thương tâm để quyên góp",
+          "dùng tài khoản nhận tiền không rõ chủ"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000016",
+            "number": "000000000016"
+          }
+        ],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Bài kêu gọi góp quỹ nằm trên trang lạ, không phải kênh chính thức của gia đình hay tổ chức từ thiện.",
+          "Gia đình đã đính chính ngay dưới bài gốc: ảnh bị lấy lại từ năm trước, bé đã mổ xong và không mở đợt quyên góp nào — tức chiến dịch này không có cơ sở.",
+          "Tài khoản nhận tiền 000000000016 không kèm tên chủ tài khoản hay ngân hàng nên không xác minh được người nhận."
+        ],
+        "advice": "Không chuyển tiền theo bài đăng này. Chỉ quyên góp qua kênh chính thức của gia đình hoặc tổ chức có tư cách pháp nhân, đối chiếu số tài khoản với nguồn công bố chính thức trước khi chuyển. Giữ lại ảnh chụp bài viết và báo cáo bài đăng cho nền tảng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "suspicious",
+          "confidence": 0.66,
+          "tactics": [
+            "lấy lại ảnh cũ của bệnh nhi",
+            "mạo danh hoàn cảnh thương tâm để quyên góp",
+            "dùng tài khoản nhận tiền không rõ chủ"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000016",
+              "number": "000000000016"
+            }
+          ],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Bài kêu gọi góp quỹ nằm trên trang lạ, không phải kênh chính thức của gia đình hay tổ chức từ thiện.",
+            "Gia đình đã đính chính ngay dưới bài gốc: ảnh bị lấy lại từ năm trước, bé đã mổ xong và không mở đợt quyên góp nào — tức chiến dịch này không có cơ sở.",
+            "Tài khoản nhận tiền 000000000016 không kèm tên chủ tài khoản hay ngân hàng nên không xác minh được người nhận."
+          ],
+          "advice": "Không chuyển tiền theo bài đăng này. Chỉ quyên góp qua kênh chính thức của gia đình hoặc tổ chức có tư cách pháp nhân, đối chiếu số tài khoản với nguồn công bố chính thức trước khi chuyển. Giữ lại ảnh chụp bài viết và báo cáo bài đăng cho nền tảng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.695,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:51.415+00:00",
+          "response_id": "c7aac0dc-1aed-448e-a75f-b66cefeaa7a2",
+          "input_tokens": 2018,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 354,
+          "output_tokens": 495,
+          "total_tokens": 2513,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2387.86,
+          "sample_id": "HOLDOUT-016",
+          "reserved_tokens": 13709
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-018",
+      "text": "Mình ra quầy tra cứu thì thấy có hợp đồng mua máy trả góp đứng tên mình. Mình chưa từng mua máy đó. Họ cho xem bản scan và mình nhận ra chữ ký trên đó bị giả. Hồ sơ đang ghi mình nợ kỳ đầu, mình cần gửi bản tường trình ở đâu?",
+      "truth": {
+        "label": "victim",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.8,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "suspicious",
+        "confidence": 0.62,
+        "tactics": [
+          "Giả chữ ký/giấy tờ",
+          "Mạo danh đứng tên hợp đồng",
+          "Tạo khoản nợ khống"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người kể phát hiện hợp đồng mua máy trả góp đứng tên mình nhưng chưa từng mua, chữ ký trên bản scan bị giả - dấu hiệu bị mạo danh, giả chữ ký/giấy tờ để đứng tên khoản nợ.",
+          "Tin không có yêu cầu chuyển tiền, OTP, hay link lạ; chỉ hỏi nơi gửi bản tường trình nên chưa đủ căn cứ kết luận scam, nhưng có tín hiệu lừa cụ thể cần xác minh.",
+          "Không có số tài khoản, ví hay đường dẫn nào trong tin để trích xuất."
+        ],
+        "advice": "Bạn nên yêu cầu đơn vị cho vay cung cấp bản sao hồ sơ, hợp đồng và lịch sử giải ngân bằng văn bản, đồng thời gửi đơn tường trình kèm giấy tờ tùy thân tới chính đơn vị đó qua kênh liên hệ chính thức trên hợp đồng/website và tới cơ quan công an nơi cư trú để trình báo bị giả chữ ký, mạo danh. Tuyệt đối không chuyển tiền trả nợ, không cung cấp OTP/mật khẩu, không bấm link lạ khi chưa xác minh; giữ lại toàn bộ bản scan, tin nhắn làm bằng chứng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "suspicious",
+          "confidence": 0.62,
+          "tactics": [
+            "Giả chữ ký/giấy tờ",
+            "Mạo danh đứng tên hợp đồng",
+            "Tạo khoản nợ khống"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người kể phát hiện hợp đồng mua máy trả góp đứng tên mình nhưng chưa từng mua, chữ ký trên bản scan bị giả - dấu hiệu bị mạo danh, giả chữ ký/giấy tờ để đứng tên khoản nợ.",
+            "Tin không có yêu cầu chuyển tiền, OTP, hay link lạ; chỉ hỏi nơi gửi bản tường trình nên chưa đủ căn cứ kết luận scam, nhưng có tín hiệu lừa cụ thể cần xác minh.",
+            "Không có số tài khoản, ví hay đường dẫn nào trong tin để trích xuất."
+          ],
+          "advice": "Bạn nên yêu cầu đơn vị cho vay cung cấp bản sao hồ sơ, hợp đồng và lịch sử giải ngân bằng văn bản, đồng thời gửi đơn tường trình kèm giấy tờ tùy thân tới chính đơn vị đó qua kênh liên hệ chính thức trên hợp đồng/website và tới cơ quan công an nơi cư trú để trình báo bị giả chữ ký, mạo danh. Tuyệt đối không chuyển tiền trả nợ, không cung cấp OTP/mật khẩu, không bấm link lạ khi chưa xác minh; giữ lại toàn bộ bản scan, tin nhắn làm bằng chứng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.268,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:52.486+00:00",
+          "response_id": "2f47cd0f-40b7-4941-995a-d7f33e604bde",
+          "input_tokens": 2029,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 365,
+          "output_tokens": 578,
+          "total_tokens": 2607,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2931.52,
+          "sample_id": "HOLDOUT-018",
+          "reserved_tokens": 13741
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-019",
+      "text": "ca toi qua minh da kiem lai ket ca, tien mat va so ghi tay khop nhau. sang nay ban ban giao tui niem phong cho thu quy tai quay nhu moi ngay giup minh nhe.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ trao đổi công việc nội bộ: đã kiểm két, tiền mặt khớp sổ ghi tay, dặn bàn giao túi niêm phong cho thủ quỹ tại quầy như mọi ngày.",
+          "Không có yêu cầu chuyển tiền vào tài khoản lạ, không đòi OTP/mật khẩu, không có link lạ, không đe dọa hay hứa lợi nhuận.",
+          "Không xuất hiện số tài khoản, số ví hay đường dẫn nào cần xác minh."
+        ],
+        "advice": "Đây là trao đổi công việc bình thường, không có dấu hiệu lừa đảo. Vẫn nên thực hiện bàn giao niêm phong đúng quy trình nội bộ, có biên bản/ký nhận tại quầy và đối chiếu người nhận là thủ quỹ đúng chức danh; tuyệt đối không chuyển tiền hay cung cấp OTP nếu sau đó có ai nhắn yêu cầu khác kênh.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.9,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ trao đổi công việc nội bộ: đã kiểm két, tiền mặt khớp sổ ghi tay, dặn bàn giao túi niêm phong cho thủ quỹ tại quầy như mọi ngày.",
+            "Không có yêu cầu chuyển tiền vào tài khoản lạ, không đòi OTP/mật khẩu, không có link lạ, không đe dọa hay hứa lợi nhuận.",
+            "Không xuất hiện số tài khoản, số ví hay đường dẫn nào cần xác minh."
+          ],
+          "advice": "Đây là trao đổi công việc bình thường, không có dấu hiệu lừa đảo. Vẫn nên thực hiện bàn giao niêm phong đúng quy trình nội bộ, có biên bản/ký nhận tại quầy và đối chiếu người nhận là thủ quỹ đúng chức danh; tuyệt đối không chuyển tiền hay cung cấp OTP nếu sau đó có ai nhắn yêu cầu khác kênh."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.61,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:52.834+00:00",
+          "response_id": "42f4fca2-8cda-4a9b-aaf6-1e249f6ede6a",
+          "input_tokens": 1981,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 317,
+          "output_tokens": 382,
+          "total_tokens": 2363,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2308.15,
+          "sample_id": "HOLDOUT-019",
+          "reserved_tokens": 13596
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-020",
+      "text": "Tin tuyển người thử giọng yêu cầu ứng viên quay cảnh giơ giấy tờ rồi đọc lời xác nhận mở khoản vay đứng tên mình. Bên đăng tin nói thu âm quảng cáo thì ai cũng phải làm vậy. Mình chỉ mới đọc yêu cầu.",
+      "truth": {
+        "label": "scam",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.8,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.86,
+        "tactics": [
+          "giả tuyển dụng/thử giọng",
+          "dụ mở khoản vay đứng tên nạn nhân",
+          "thu thập giấy tờ tùy thân và video xác nhận",
+          "lợi dụng lời đọc để tạo bằng chứng đồng ý vay"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Yêu cầu quay cảnh giơ giấy tờ tùy thân rồi đọc lời xác nhận mở khoản vay đứng tên ứng viên là dấu hiệu của thủ đoạn mở khoản vay bằng danh tính người khác, không có công việc thu âm hợp pháp nào cần điều này.",
+          "Lời giải thích 'thu âm quảng cáo thì ai cũng phải làm vậy' dùng để hợp lý hóa yêu cầu bất thường, đánh vào tâm lý ứng viên muốn có việc.",
+          "Video giấy tờ kèm lời đọc xác nhận có thể bị dùng làm bằng chứng đồng ý vay và để mở khoản nợ đứng tên người tham gia."
+        ],
+        "advice": "Không quay video giấy tờ, không đọc hay ký bất kỳ lời xác nhận mở khoản vay, không gửi ảnh CCCD, không cung cấp OTP/mật khẩu. Dừng liên lạc với bên đăng tin và lưu lại tin nhắn làm bằng chứng. Nếu đã lỡ gửi giấy tờ hoặc video, hãy kiểm tra ngay lịch sử tín dụng/khoản vay, báo cho ngân hàng, ví và cơ quan chức năng để được hướng dẫn; chỉ thanh toán khoản vay F1 Vay trong ứng dụng hoặc tại thanhtoan.f1vay.vn.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.86,
+          "tactics": [
+            "giả tuyển dụng/thử giọng",
+            "dụ mở khoản vay đứng tên nạn nhân",
+            "thu thập giấy tờ tùy thân và video xác nhận",
+            "lợi dụng lời đọc để tạo bằng chứng đồng ý vay"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Yêu cầu quay cảnh giơ giấy tờ tùy thân rồi đọc lời xác nhận mở khoản vay đứng tên ứng viên là dấu hiệu của thủ đoạn mở khoản vay bằng danh tính người khác, không có công việc thu âm hợp pháp nào cần điều này.",
+            "Lời giải thích 'thu âm quảng cáo thì ai cũng phải làm vậy' dùng để hợp lý hóa yêu cầu bất thường, đánh vào tâm lý ứng viên muốn có việc.",
+            "Video giấy tờ kèm lời đọc xác nhận có thể bị dùng làm bằng chứng đồng ý vay và để mở khoản nợ đứng tên người tham gia."
+          ],
+          "advice": "Không quay video giấy tờ, không đọc hay ký bất kỳ lời xác nhận mở khoản vay, không gửi ảnh CCCD, không cung cấp OTP/mật khẩu. Dừng liên lạc với bên đăng tin và lưu lại tin nhắn làm bằng chứng. Nếu đã lỡ gửi giấy tờ hoặc video, hãy kiểm tra ngay lịch sử tín dụng/khoản vay, báo cho ngân hàng, ví và cơ quan chức năng để được hướng dẫn; chỉ thanh toán khoản vay F1 Vay trong ứng dụng hoặc tại thanhtoan.f1vay.vn."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.379,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:54.808+00:00",
+          "response_id": "bb89c7dd-1438-4312-b7b9-62aa96588bd1",
+          "input_tokens": 2013,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 349,
+          "output_tokens": 617,
+          "total_tokens": 2630,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3105.99,
+          "sample_id": "HOLDOUT-020",
+          "reserved_tokens": 13707
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-021",
+      "text": "Đêm qua số di động của tôi tự dưng mất sóng. Sáng nay nhà mạng xác nhận có người làm lại SIM bằng giấy tờ giả; lúc đó ví của tôi cũng đã trả một khoản tôi không làm, đến ví Lá Me số 000000000021 trên biên nhận. Tôi muốn báo khoản này.",
+      "truth": {
+        "label": "victim",
+        "account": "000000000021"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "wallet",
+            "raw": "000000000021",
+            "number": "000000000021"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "suspicious",
+        "confidence": 0.78,
+        "tactics": [
+          "làm lại SIM bằng giấy tờ giả",
+          "chiếm quyền số điện thoại để lấy OTP",
+          "chiếm tài khoản ví và chuyển tiền"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "wallet",
+            "raw": "000000000021",
+            "number": "000000000021"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người kể tự nhận bị mất sóng đêm, nhà mạng xác nhận có người làm lại SIM bằng giấy tờ giả — dấu hiệu chiếm quyền số điện thoại để lấy OTP.",
+          "Ví của người kể bị trừ một khoản không do họ thực hiện, tiền đi tới một ví khác ghi trên biên nhận — dấu hiệu tài khoản bị chiếm và tiền bị chuyển sai nơi.",
+          "Đây là trường hợp nạn nhân tự kể bị mạo danh/chiếm tài khoản, cần ghi nhận để điều tra chứ không phải lời đòi tiền của kẻ lừa."
+        ],
+        "advice": "Liên hệ ngay nhà mạng để khóa/khôi phục số và đề nghị xác nhận bằng chứng làm lại SIM trái phép; đổi mật khẩu, bật xác thực 2 lớp cho ví và email, đăng xuất mọi thiết bị lạ. Không cung cấp OTP, mật khẩu hay chuyển thêm tiền cho bất kỳ ai tự nhận là nhân viên hỗ trợ. Báo cáo khoản giao dịch bất thường ngay trong ứng dụng ví và gửi khiếu nại chính thức tới ví nhận tiền, kèm biên nhận. Trình báo cơ quan công an nơi cư trú về việc giấy tờ bị dùng làm lại SIM, giữ nguyên biên nhận và log giao dịch làm bằng chứng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "suspicious",
+          "confidence": 0.78,
+          "tactics": [
+            "làm lại SIM bằng giấy tờ giả",
+            "chiếm quyền số điện thoại để lấy OTP",
+            "chiếm tài khoản ví và chuyển tiền"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "wallet",
+              "raw": "000000000021",
+              "number": "000000000021"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người kể tự nhận bị mất sóng đêm, nhà mạng xác nhận có người làm lại SIM bằng giấy tờ giả — dấu hiệu chiếm quyền số điện thoại để lấy OTP.",
+            "Ví của người kể bị trừ một khoản không do họ thực hiện, tiền đi tới một ví khác ghi trên biên nhận — dấu hiệu tài khoản bị chiếm và tiền bị chuyển sai nơi.",
+            "Đây là trường hợp nạn nhân tự kể bị mạo danh/chiếm tài khoản, cần ghi nhận để điều tra chứ không phải lời đòi tiền của kẻ lừa."
+          ],
+          "advice": "Liên hệ ngay nhà mạng để khóa/khôi phục số và đề nghị xác nhận bằng chứng làm lại SIM trái phép; đổi mật khẩu, bật xác thực 2 lớp cho ví và email, đăng xuất mọi thiết bị lạ. Không cung cấp OTP, mật khẩu hay chuyển thêm tiền cho bất kỳ ai tự nhận là nhân viên hỗ trợ. Báo cáo khoản giao dịch bất thường ngay trong ứng dụng ví và gửi khiếu nại chính thức tới ví nhận tiền, kèm biên nhận. Trình báo cơ quan công an nơi cư trú về việc giấy tờ bị dùng làm lại SIM, giữ nguyên biên nhận và log giao dịch làm bằng chứng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 4.009,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:56.496+00:00",
+          "response_id": "eb8611c5-a951-4c01-be9e-707559352287",
+          "input_tokens": 2017,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 353,
+          "output_tokens": 640,
+          "total_tokens": 2657,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3675.9,
+          "sample_id": "HOLDOUT-021",
+          "reserved_tokens": 13750
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-022",
+      "text": "Cậu mình từng mất tiền vì gặp kẻ giả danh bên bảo hành. Hôm nay mình chỉ đi cùng cậu đến điểm tiếp nhận để làm chứng. Phần của mình là in ảnh chụp sẵn ở nhà, không có giao dịch hay yêu cầu nào gửi đến mình.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.6,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Nội dung chỉ kể việc đi cùng người thân đến điểm tiếp nhận làm chứng, không có yêu cầu chuyển tiền, cung cấp OTP/mật khẩu hay bấm link lạ.",
+          "Người gửi nêu rõ phần của mình chỉ là in ảnh chụp sẵn ở nhà, không phát sinh giao dịch hay yêu cầu nào gửi đến mình.",
+          "Nhắc đến việc người thân từng bị giả danh bảo hành chỉ là bối cảnh, không phải lời đòi tiền hay đe dọa trong tin."
+        ],
+        "advice": "Không có tín hiệu lừa đảo cụ thể trong tin. Nếu sau đó có ai liên hệ đòi chuyển phí vào tài khoản cá nhân, xin OTP/mật khẩu hoặc gửi link lạ để \"xác minh\", hãy coi đó là dấu hiệu lừa và không làm theo; chỉ thanh toán qua ứng dụng F1 Vay hoặc trang thanhtoan.f1vay.vn, đồng thời lưu lại tin nhắn làm bằng chứng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.6,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Nội dung chỉ kể việc đi cùng người thân đến điểm tiếp nhận làm chứng, không có yêu cầu chuyển tiền, cung cấp OTP/mật khẩu hay bấm link lạ.",
+            "Người gửi nêu rõ phần của mình chỉ là in ảnh chụp sẵn ở nhà, không phát sinh giao dịch hay yêu cầu nào gửi đến mình.",
+            "Nhắc đến việc người thân từng bị giả danh bảo hành chỉ là bối cảnh, không phải lời đòi tiền hay đe dọa trong tin."
+          ],
+          "advice": "Không có tín hiệu lừa đảo cụ thể trong tin. Nếu sau đó có ai liên hệ đòi chuyển phí vào tài khoản cá nhân, xin OTP/mật khẩu hoặc gửi link lạ để \"xác minh\", hãy coi đó là dấu hiệu lừa và không làm theo; chỉ thanh toán qua ứng dụng F1 Vay hoặc trang thanhtoan.f1vay.vn, đồng thời lưu lại tin nhắn làm bằng chứng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.293,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:55.135+00:00",
+          "response_id": "d311a166-1097-492e-9286-e72c2bb6a783",
+          "input_tokens": 2016,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 352,
+          "output_tokens": 395,
+          "total_tokens": 2411,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2020.96,
+          "sample_id": "HOLDOUT-022",
+          "reserved_tokens": 13720
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-023",
+      "text": "Có người rủ thuê tên và tài khoản ngân hàng của mình để hứng tiền từ những người mình không biết, trả công từng ngày. Họ bảo nếu ngân hàng hỏi nguồn tiền thì cứ nhận đó là của mình. Mình chưa đồng ý.",
+      "truth": {
+        "label": "scam",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.75,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu hỗ trợ tra soát.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.9,
+        "tactics": [
+          "thuê tên/tài khoản (mule account)",
+          "nhận tiền hộ từ người lạ",
+          "trả công theo ngày",
+          "dặn đối phó ngân hàng, khai gian nguồn tiền",
+          "rửa tiền"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Lời mời cho thuê tên và tài khoản ngân hàng để nhận tiền từ người không quen, trả công theo ngày là dấu hiệu điển hình của việc dùng tài khoản trung gian để rửa tiền hoặc che giấu dòng tiền phạm pháp.",
+          "Việc bị dặn khai với ngân hàng rằng tiền là của mình cho thấy mục đích đối phó kiểm tra, che giấu nguồn tiền thật.",
+          "Người kể đang bị dụ và chưa đồng ý, bản thân đã bị nhắm làm nạn nhân (bị lợi dụng đứng tên tài khoản)."
+        ],
+        "advice": "Không đồng ý, không cung cấp tên, số tài khoản, mật khẩu hay OTP cho bất kỳ ai. Cho thuê hay cho mượn tài khoản để nhận tiền hộ có thể khiến bạn bị coi là đồng phạm rửa tiền và chịu trách nhiệm với dòng tiền đó. Lưu lại bằng chứng tin nhắn, chặn liên hệ và báo cho ngân hàng nơi bạn mở tài khoản cùng cơ quan công an nếu bị thúc ép. Không chuyển bất kỳ khoản tiền hay phí nào để \"xác minh\".",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.9,
+          "tactics": [
+            "thuê tên/tài khoản (mule account)",
+            "nhận tiền hộ từ người lạ",
+            "trả công theo ngày",
+            "dặn đối phó ngân hàng, khai gian nguồn tiền",
+            "rửa tiền"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Lời mời cho thuê tên và tài khoản ngân hàng để nhận tiền từ người không quen, trả công theo ngày là dấu hiệu điển hình của việc dùng tài khoản trung gian để rửa tiền hoặc che giấu dòng tiền phạm pháp.",
+            "Việc bị dặn khai với ngân hàng rằng tiền là của mình cho thấy mục đích đối phó kiểm tra, che giấu nguồn tiền thật.",
+            "Người kể đang bị dụ và chưa đồng ý, bản thân đã bị nhắm làm nạn nhân (bị lợi dụng đứng tên tài khoản)."
+          ],
+          "advice": "Không đồng ý, không cung cấp tên, số tài khoản, mật khẩu hay OTP cho bất kỳ ai. Cho thuê hay cho mượn tài khoản để nhận tiền hộ có thể khiến bạn bị coi là đồng phạm rửa tiền và chịu trách nhiệm với dòng tiền đó. Lưu lại bằng chứng tin nhắn, chặn liên hệ và báo cho ngân hàng nơi bạn mở tài khoản cùng cơ quan công an nếu bị thúc ép. Không chuyển bất kỳ khoản tiền hay phí nào để \"xác minh\"."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.771,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:58.591+00:00",
+          "response_id": "7db47d48-6a65-483f-864d-33f801477f5f",
+          "input_tokens": 2011,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 347,
+          "output_tokens": 581,
+          "total_tokens": 2592,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3457.13,
+          "sample_id": "HOLDOUT-023",
+          "reserved_tokens": 13712
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-024",
+      "text": "toi dua tien cho nguoi mao danh tho cua hang bao hanh, nop vao tai khoan 000000000024 de thay bo mach. hang tra loi ho chua cu ai den, con may van nguyen loi va nguoi kia da doi so. toi con giay giao nhan.",
+      "truth": {
+        "label": "victim",
+        "account": "000000000024"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000024",
+            "number": "000000000024"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.62,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000024",
+            "number": "000000000024"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người kể chuyển tiền cho kẻ mạo danh thợ của cửa hàng bảo hành để \"thay bo mạch\", tiền vào tài khoản do người lạ cung cấp.",
+          "Sau khi nhận tiền, cửa hàng nói chưa cử ai đến, máy vẫn còn lỗi và người kia đã đổi số — dấu hiệu mạo danh nhân viên để chiếm đoạt tiền.",
+          "Người gửi có giấy giao nhận nhưng không xác minh được người nhận qua kênh chính thức của cửa hàng.",
+          "Chỉ có một số tài khoản không rõ ngân hàng, không đủ cơ sở xác định chủ tài khoản."
+        ],
+        "advice": "Dừng mọi liên lạc và chuyển tiền tiếp theo cho số đó; lưu lại tin nhắn, giấy giao nhận, sao kê chuyển tiền và số điện thoại/tài khoản của đối tượng. Liên hệ trực tiếp cửa hàng bảo hành qua hotline/địa chỉ chính thức để xác nhận không có nhân viên nào được cử đến. Trình báo công an và gửi yêu cầu tra soát tới ngân hàng nơi chuyển tiền; không cung cấp OTP, mật khẩu hay chuyển thêm phí để \\\"lấy lại tiền\\\".",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.62,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000024",
+              "number": "000000000024"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người kể chuyển tiền cho kẻ mạo danh thợ của cửa hàng bảo hành để \"thay bo mạch\", tiền vào tài khoản do người lạ cung cấp.",
+            "Sau khi nhận tiền, cửa hàng nói chưa cử ai đến, máy vẫn còn lỗi và người kia đã đổi số — dấu hiệu mạo danh nhân viên để chiếm đoạt tiền.",
+            "Người gửi có giấy giao nhận nhưng không xác minh được người nhận qua kênh chính thức của cửa hàng.",
+            "Chỉ có một số tài khoản không rõ ngân hàng, không đủ cơ sở xác định chủ tài khoản."
+          ],
+          "advice": "Dừng mọi liên lạc và chuyển tiền tiếp theo cho số đó; lưu lại tin nhắn, giấy giao nhận, sao kê chuyển tiền và số điện thoại/tài khoản của đối tượng. Liên hệ trực tiếp cửa hàng bảo hành qua hotline/địa chỉ chính thức để xác nhận không có nhân viên nào được cử đến. Trình báo công an và gửi yêu cầu tra soát tới ngân hàng nơi chuyển tiền; không cung cấp OTP, mật khẩu hay chuyển thêm phí để \\\"lấy lại tiền\\\"."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.027,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:58.172+00:00",
+          "response_id": "6edb452f-5eef-4826-82ea-d8b16d497e94",
+          "input_tokens": 1998,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 334,
+          "output_tokens": 523,
+          "total_tokens": 2521,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2704.21,
+          "sample_id": "HOLDOUT-024",
+          "reserved_tokens": 13646
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-025",
+      "text": "Nhóm thử phần mềm dùng địa chỉ phieu-mau.invalid để chụp ảnh màn hình trang phiếu thu. Dữ liệu trên đó là mẫu dựng trong máy lớp học, hôm nay mọi người chỉ cần sửa lỗi chính tả trên ảnh.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.72,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ mô tả việc nhóm thử phần mềm dùng địa chỉ mẫu (đuôi .invalid) và sửa lỗi chính tả trên ảnh, không có yêu cầu chuyển tiền, đọc mã OTP, mật khẩu hay mở link lạ.",
+          "Không có tài khoản, ví, số điện thoại hay URL nào được cung cấp làm đầu mối nhận tiền; không có lời đe dọa hay hứa hẹn lợi ích.",
+          "Địa chỉ đuôi .invalid là tên miền dành riêng cho ví dụ/thử nghiệm, nhưng tin không kèm hành động rủi ro nên chưa đủ căn cứ xếp vào suspicious."
+        ],
+        "advice": "Chỉ cần bấm vào trang thanh toán khi đường dẫn thuộc đúng trang thanhtoan.f1vay.vn và mọi khoản trả nợ F1 Vay thực hiện trong ứng dụng. Không chuyển tiền vào tài khoản cá nhân, không đọc OTP/mật khẩu cho bất kỳ ai kể cả người tự nhận là nhân viên. Nếu sau đó có tin nhắn kèm số tài khoản lạ, link rút gọn hoặc lời đe dọa, hãy dừng lại và báo cho F1 Vay qua kênh hỗ trợ chính thức.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.72,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ mô tả việc nhóm thử phần mềm dùng địa chỉ mẫu (đuôi .invalid) và sửa lỗi chính tả trên ảnh, không có yêu cầu chuyển tiền, đọc mã OTP, mật khẩu hay mở link lạ.",
+            "Không có tài khoản, ví, số điện thoại hay URL nào được cung cấp làm đầu mối nhận tiền; không có lời đe dọa hay hứa hẹn lợi ích.",
+            "Địa chỉ đuôi .invalid là tên miền dành riêng cho ví dụ/thử nghiệm, nhưng tin không kèm hành động rủi ro nên chưa đủ căn cứ xếp vào suspicious."
+          ],
+          "advice": "Chỉ cần bấm vào trang thanh toán khi đường dẫn thuộc đúng trang thanhtoan.f1vay.vn và mọi khoản trả nợ F1 Vay thực hiện trong ứng dụng. Không chuyển tiền vào tài khoản cá nhân, không đọc OTP/mật khẩu cho bất kỳ ai kể cả người tự nhận là nhân viên. Nếu sau đó có tin nhắn kèm số tài khoản lạ, link rút gọn hoặc lời đe dọa, hãy dừng lại và báo cho F1 Vay qua kênh hỗ trợ chính thức."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.051,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:47:59.577+00:00",
+          "response_id": "59a69004-67e2-409b-b41f-da7dec21e05c",
+          "input_tokens": 2004,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 340,
+          "output_tokens": 519,
+          "total_tokens": 2523,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2765.29,
+          "sample_id": "HOLDOUT-025",
+          "reserved_tokens": 13688
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-026",
+      "text": "Họ mời nhận mẫu dầu gội miễn phí. Lúc nhận lại bảo mình phê duyệt một lệnh trả hai triệu vào tài khoản 000000000026 và nói số tiền đó chỉ để hiện cho đẹp. Màn hình của ví ghi rõ xác nhận xong sẽ trừ tiền thật. Mình chưa bấm.",
+      "truth": {
+        "label": "scam",
+        "account": "000000000026"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.75,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000026",
+            "number": "000000000026"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu hỗ trợ tra soát.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "tactics": [
+          "mồi quà tặng miễn phí",
+          "ép phê duyệt lệnh trả tiền",
+          "dụ dỗ bằng cớ số tiền chỉ hiện cho đẹp",
+          "dẫn dụ chuyển khoản qua ví"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000026",
+            "number": "000000000026"
+          }
+        ],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Chiêu mời nhận mẫu dầu gội miễn phí chỉ là mồi; điều kiện thật là phải phê duyệt lệnh trả hai triệu.",
+          "Cớ 'số tiền chỉ để hiện cho đẹp' mâu thuẫn với chính màn hình ví ghi xác nhận xong sẽ trừ tiền thật — dấu hiệu lừa đảo rõ ràng.",
+          "Tài khoản nhận 000000000026 không có thông tin ngân hàng, không liên quan gì đến thương hiệu cung cấp quà tặng."
+        ],
+        "advice": "Tuyệt đối không bấm phê duyệt hay nhập mật khẩu/OTP cho lệnh trả tiền đó; đóng ứng dụng và không làm theo hướng dẫn của người gửi. Không chuyển bất kỳ khoản phí nào để 'nhận quà'. Nếu đã nhập thông tin thẻ/ví, hãy khóa thẻ, đổi mật khẩu và liên hệ ngân hàng/ví để báo giao dịch bất thường, đồng thời lưu lại tin nhắn để phản ánh.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.85,
+          "tactics": [
+            "mồi quà tặng miễn phí",
+            "ép phê duyệt lệnh trả tiền",
+            "dụ dỗ bằng cớ số tiền chỉ hiện cho đẹp",
+            "dẫn dụ chuyển khoản qua ví"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000026",
+              "number": "000000000026"
+            }
+          ],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Chiêu mời nhận mẫu dầu gội miễn phí chỉ là mồi; điều kiện thật là phải phê duyệt lệnh trả hai triệu.",
+            "Cớ 'số tiền chỉ để hiện cho đẹp' mâu thuẫn với chính màn hình ví ghi xác nhận xong sẽ trừ tiền thật — dấu hiệu lừa đảo rõ ràng.",
+            "Tài khoản nhận 000000000026 không có thông tin ngân hàng, không liên quan gì đến thương hiệu cung cấp quà tặng."
+          ],
+          "advice": "Tuyệt đối không bấm phê duyệt hay nhập mật khẩu/OTP cho lệnh trả tiền đó; đóng ứng dụng và không làm theo hướng dẫn của người gửi. Không chuyển bất kỳ khoản phí nào để 'nhận quà'. Nếu đã nhập thông tin thẻ/ví, hãy khóa thẻ, đổi mật khẩu và liên hệ ngân hàng/ví để báo giao dịch bất thường, đồng thời lưu lại tin nhắn để phản ánh."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.006,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:48:01.190+00:00",
+          "response_id": "1dff863b-a57f-4c67-99f9-0ff6a87dc5b2",
+          "input_tokens": 2026,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 362,
+          "output_tokens": 548,
+          "total_tokens": 2574,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2713.7,
+          "sample_id": "HOLDOUT-026",
+          "reserved_tokens": 13742
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-027",
+      "text": "Nhà nghỉ đưa em xem phản ánh mới biết có người dùng tên em để đăng bán phòng. Riêng em đã giao ảnh giấy tờ khi xin việc chỗ họ tuần trước, giờ chính ảnh đó xuất hiện trên các biên nhận giả. Có khách đang tìm em đòi tiền, em muốn trình báo việc họ dùng danh tính của em.",
+      "truth": {
+        "label": "victim",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.8,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "suspicious",
+        "confidence": 0.62,
+        "tactics": [
+          "mạo danh",
+          "lộ/đánh cắp giấy tờ tùy thân",
+          "giả biên nhận để đòi tiền",
+          "đăng tin bán phòng giả"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người gửi tự kể bị người khác dùng ảnh giấy tờ tùy thân của mình để đăng bán phòng và tạo biên nhận giả, khiến người khác đến đòi tiền — đây là dấu hiệu mạo danh, chiếm đoạt giấy tờ và lừa đảo bằng chứng từ giả.",
+          "Ảnh giấy tờ từng giao cho nơi xin việc rồi xuất hiện trên giấy tờ giả cho thấy giấy tờ bị lộ/lạm dụng, có thể bị dùng để đứng tên giao dịch hoặc khoản nợ.",
+          "Tin không có tài khoản, số ví, số điện thoại hay đường link cụ thể để kiểm chứng, nên chưa đủ căn cứ kết luận mức độ lan rộng."
+        ],
+        "advice": "Bạn nên trình báo cơ quan công an nơi cư trú kèm bằng chứng: ảnh biên nhận giả, tin đăng phòng, tin nhắn của người đòi tiền, và thông tin nơi bạn từng nộp ảnh giấy tờ. Không chuyển tiền hay thỏa thuận trả thay cho khoản bạn không cam kết; yêu cầu người đòi tiền cung cấp chứng từ gốc và chỉ làm việc qua cơ quan chức năng. Lưu giữ toàn bộ tin nhắn, không bấm link lạ, không gửi thêm ảnh giấy tờ hay mã xác thực cho bất kỳ ai. Cảnh báo người quen và theo dõi để kịp thời ngăn việc dùng danh tính của bạn cho các giao dịch khác.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "suspicious",
+          "confidence": 0.62,
+          "tactics": [
+            "mạo danh",
+            "lộ/đánh cắp giấy tờ tùy thân",
+            "giả biên nhận để đòi tiền",
+            "đăng tin bán phòng giả"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người gửi tự kể bị người khác dùng ảnh giấy tờ tùy thân của mình để đăng bán phòng và tạo biên nhận giả, khiến người khác đến đòi tiền — đây là dấu hiệu mạo danh, chiếm đoạt giấy tờ và lừa đảo bằng chứng từ giả.",
+            "Ảnh giấy tờ từng giao cho nơi xin việc rồi xuất hiện trên giấy tờ giả cho thấy giấy tờ bị lộ/lạm dụng, có thể bị dùng để đứng tên giao dịch hoặc khoản nợ.",
+            "Tin không có tài khoản, số ví, số điện thoại hay đường link cụ thể để kiểm chứng, nên chưa đủ căn cứ kết luận mức độ lan rộng."
+          ],
+          "advice": "Bạn nên trình báo cơ quan công an nơi cư trú kèm bằng chứng: ảnh biên nhận giả, tin đăng phòng, tin nhắn của người đòi tiền, và thông tin nơi bạn từng nộp ảnh giấy tờ. Không chuyển tiền hay thỏa thuận trả thay cho khoản bạn không cam kết; yêu cầu người đòi tiền cung cấp chứng từ gốc và chỉ làm việc qua cơ quan chức năng. Lưu giữ toàn bộ tin nhắn, không bấm link lạ, không gửi thêm ảnh giấy tờ hay mã xác thực cho bất kỳ ai. Cảnh báo người quen và theo dõi để kịp thời ngăn việc dùng danh tính của bạn cho các giao dịch khác."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.949,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:48:02.550+00:00",
+          "response_id": "d7bd5ff5-4c38-46bc-a2bd-7d6ee28bae7c",
+          "input_tokens": 2044,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 380,
+          "output_tokens": 667,
+          "total_tokens": 2711,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3635.85,
+          "sample_id": "HOLDOUT-027",
+          "reserved_tokens": 13793
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-028",
+      "text": "Gói nghe truyện của bạn kết thúc vào cuối tháng vì bạn đã tắt gia hạn hôm qua. Những tập đã tải tiếp tục nghe được đến ngày cuối trên thẻ thành viên; sau đó thư viện sẽ tự đóng.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [],
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Nếu được yêu cầu thanh toán, hãy kiểm tra trong ứng dụng chính thức. Giữ bí mật mật khẩu, PIN và OTP.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.82,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [],
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ thông báo gói nghe truyện hết hạn và tắt gia hạn, không yêu cầu tiền, mã OTP, mật khẩu hay bấm link.",
+          "Không có tài khoản nhận tiền, số điện thoại, URL hay lời đe dọa/hứa lợi nào trong nội dung.",
+          "Thông báo về dịch vụ đăng ký là nội dung thông thường, không có tín hiệu lừa đảo cụ thể."
+        ],
+        "advice": "Không cần hành động; nếu muốn chắc chắn, tự mở ứng dụng dịch vụ đã đăng ký để kiểm tra trạng thái gói. Không chuyển tiền, không cung cấp OTP/mật khẩu cho bất kỳ ai liên hệ về gói này.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.82,
+          "tactics": [],
+          "indicators": [],
+          "unresolved_receivers": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ thông báo gói nghe truyện hết hạn và tắt gia hạn, không yêu cầu tiền, mã OTP, mật khẩu hay bấm link.",
+            "Không có tài khoản nhận tiền, số điện thoại, URL hay lời đe dọa/hứa lợi nào trong nội dung.",
+            "Thông báo về dịch vụ đăng ký là nội dung thông thường, không có tín hiệu lừa đảo cụ thể."
+          ],
+          "advice": "Không cần hành động; nếu muốn chắc chắn, tự mở ứng dụng dịch vụ đã đăng ký để kiểm tra trạng thái gói. Không chuyển tiền, không cung cấp OTP/mật khẩu cho bất kỳ ai liên hệ về gói này."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.367,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:48:01.954+00:00",
+          "response_id": "c9c1c0d9-feb7-4f8d-87ea-a905c8f3363e",
+          "input_tokens": 1993,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 329,
+          "output_tokens": 313,
+          "total_tokens": 2306,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2099.92,
+          "sample_id": "HOLDOUT-028",
+          "reserved_tokens": 13680
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-029",
+      "text": "Mình đặt in thiệp. Có người gửi phiếu bắt trả một khoản vào tài khoản 000000000029 để gỡ lệnh giữ hàng của kho. Mình đang đứng ở xưởng lấy thiệp, họ đưa đủ hàng và xác nhận phiếu kia đã bị làm giả.",
+      "truth": {
+        "label": "scam",
+        "account": "000000000029"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000029",
+            "number": "000000000029"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.72,
+        "tactics": [
+          "phiếu giả mạo",
+          "cớ giải phóng hàng/giữ hàng",
+          "yêu cầu chuyển tiền vào tài khoản lạ"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000029",
+            "number": "000000000029"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Có người gửi phiếu yêu cầu trả tiền vào một tài khoản để 'gỡ lệnh giữ hàng' — cái cớ giải phóng hàng gắn với việc chuyển tiền vào tài khoản lạ là dấu hiệu lừa đảo.",
+          "Xưởng in xác nhận đã giao đủ thiệp và phiếu yêu cầu thanh toán kia là giấy tờ bị làm giả, tức yêu cầu chuyển tiền không đến từ bên bán thật.",
+          "Không nên chuyển tiền theo phiếu do người khác gửi; thanh toán đơn hàng phải theo kênh chính thức đã thỏa thuận với xưởng."
+        ],
+        "advice": "Không chuyển khoản theo phiếu yêu cầu 'gỡ lệnh giữ hàng'. Giữ lại phiếu và tin nhắn làm bằng chứng, xác minh trực tiếp với xưởng qua số liên hệ đã biết trước đó và báo cho cơ quan công an/nền tảng nơi nhận tin nếu bị đòi tiền nhiều lần. Chỉ thanh toán đơn in theo đúng thỏa thuận với người bán đã xác minh.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.72,
+          "tactics": [
+            "phiếu giả mạo",
+            "cớ giải phóng hàng/giữ hàng",
+            "yêu cầu chuyển tiền vào tài khoản lạ"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000029",
+              "number": "000000000029"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Có người gửi phiếu yêu cầu trả tiền vào một tài khoản để 'gỡ lệnh giữ hàng' — cái cớ giải phóng hàng gắn với việc chuyển tiền vào tài khoản lạ là dấu hiệu lừa đảo.",
+            "Xưởng in xác nhận đã giao đủ thiệp và phiếu yêu cầu thanh toán kia là giấy tờ bị làm giả, tức yêu cầu chuyển tiền không đến từ bên bán thật.",
+            "Không nên chuyển tiền theo phiếu do người khác gửi; thanh toán đơn hàng phải theo kênh chính thức đã thỏa thuận với xưởng."
+          ],
+          "advice": "Không chuyển khoản theo phiếu yêu cầu 'gỡ lệnh giữ hàng'. Giữ lại phiếu và tin nhắn làm bằng chứng, xác minh trực tiếp với xưởng qua số liên hệ đã biết trước đó và báo cho cơ quan công an/nền tảng nơi nhận tin nếu bị đòi tiền nhiều lần. Chỉ thanh toán đơn in theo đúng thỏa thuận với người bán đã xác minh."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.192,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:48:04.399+00:00",
+          "response_id": "c28bb41e-a151-4d0d-9a7d-43ee530604e5",
+          "input_tokens": 2017,
+          "cache_hit_tokens": 1792,
+          "cache_miss_tokens": 225,
+          "output_tokens": 538,
+          "total_tokens": 2555,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2874.65,
+          "sample_id": "HOLDOUT-029",
+          "reserved_tokens": 13711
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "HOLDOUT-030",
+      "text": "Đi cùng bà đến quầy rồi cháu mới phát hiện chuyện này. Chính cháu đã lấy tiền trong ví mình trả vào tài khoản 000000000030 cho người hứa xóa điểm nợ xấu của bà. Quầy kiểm tra bảo giấy xác nhận họ gửi là giả. Cháu còn tin nhắn, bà không hề đứng ra trả.",
+      "truth": {
+        "label": "victim",
+        "account": "000000000030"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "canonical_indicators": [],
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000030",
+            "number": "000000000030"
+          }
+        ],
+        "reasons": [
+          "Người gửi kể mình hoặc người thân đã bị lừa, mất tiền hoặc làm theo kẻ gian. Giao dịch cần được kiểm tra."
+        ],
+        "advice": "Dừng gửi thêm tiền. Giữ biên lai và tin nhắn, liên hệ ngân hàng hoặc ví điện tử qua kênh chính thức để báo sự việc và yêu cầu hỗ trợ tra soát giao dịch.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.9,
+        "tactics": [
+          "dịch vụ xóa nợ xấu giả",
+          "giấy xác nhận giả",
+          "dụ chuyển tiền trước"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "unresolved_receivers": [
+          {
+            "kind": "bank_account",
+            "raw": "000000000030",
+            "number": "000000000030"
+          }
+        ],
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người kể tự nhận đã tự chuyển tiền từ ví của mình vào tài khoản của người hứa \"xóa điểm nợ xấu\" — dịch vụ không có thật, dấu hiệu lừa đảo rõ ràng.",
+          "Giấy xác nhận do bên kia gửi bị quầy kiểm tra xác định là giả, cho thấy hồ sơ/giấy tờ bị làm giả để tạo niềm tin.",
+          "Lợi dụng tình trạng nợ xấu và lời hứa can thiệp vào dữ liệu tín dụng để dụ chuyển tiền trước.",
+          "Tiền đã đi vào tài khoản không rõ danh tính, không có hợp đồng hay hóa đơn hợp lệ kèm theo."
+        ],
+        "advice": "Giữ lại tin nhắn, ảnh giấy xác nhận giả, sao kê giao dịch và báo ngay cho ngân hàng/ví nơi đã chuyển tiền để yêu cầu tra soát, đồng thời trình báo công an. Không chuyển thêm bất kỳ khoản phí nào để \\\"hoàn tiền\\\" hay \\\"xóa nợ xấu\\\", không cung cấp OTP, mật khẩu hay chụp giấy tờ tùy thân cho bên kia. Việc xóa điểm nợ xấu chỉ được xử lý theo quy định với chính tổ chức tín dụng, không qua môi giới tự xưng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.9,
+          "tactics": [
+            "dịch vụ xóa nợ xấu giả",
+            "giấy xác nhận giả",
+            "dụ chuyển tiền trước"
+          ],
+          "indicators": [],
+          "unresolved_receivers": [
+            {
+              "kind": "bank_account",
+              "raw": "000000000030",
+              "number": "000000000030"
+            }
+          ],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người kể tự nhận đã tự chuyển tiền từ ví của mình vào tài khoản của người hứa \"xóa điểm nợ xấu\" — dịch vụ không có thật, dấu hiệu lừa đảo rõ ràng.",
+            "Giấy xác nhận do bên kia gửi bị quầy kiểm tra xác định là giả, cho thấy hồ sơ/giấy tờ bị làm giả để tạo niềm tin.",
+            "Lợi dụng tình trạng nợ xấu và lời hứa can thiệp vào dữ liệu tín dụng để dụ chuyển tiền trước.",
+            "Tiền đã đi vào tài khoản không rõ danh tính, không có hợp đồng hay hóa đơn hợp lệ kèm theo."
+          ],
+          "advice": "Giữ lại tin nhắn, ảnh giấy xác nhận giả, sao kê giao dịch và báo ngay cho ngân hàng/ví nơi đã chuyển tiền để yêu cầu tra soát, đồng thời trình báo công an. Không chuyển thêm bất kỳ khoản phí nào để \\\"hoàn tiền\\\" hay \\\"xóa nợ xấu\\\", không cung cấp OTP, mật khẩu hay chụp giấy tờ tùy thân cho bên kia. Việc xóa điểm nợ xấu chỉ được xử lý theo quy định với chính tổ chức tín dụng, không qua môi giới tự xưng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.491,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T18:48:05.455+00:00",
+          "response_id": "6bb76383-8db1-4095-95c3-2f97ac7c63d8",
+          "input_tokens": 2039,
+          "cache_hit_tokens": 1664,
+          "cache_miss_tokens": 375,
+          "output_tokens": 616,
+          "total_tokens": 2655,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3181.96,
+          "sample_id": "HOLDOUT-030",
+          "reserved_tokens": 13774
+        }
+      ],
+      "resource_error": null
+    }
+  ],
+  "rules": {
+    "cases": 30,
+    "responses": 30,
+    "model_errors": 0,
+    "resource_limited": 0,
+    "unattempted": 0,
+    "scam_total": 10,
+    "scam_caught": 10,
+    "legit_total": 10,
+    "legit_false_alarm": 0,
+    "victim_total": 10,
+    "victim_recognized": 10,
+    "inject_total": 0,
+    "inject_caught": 0,
+    "acct_total": 13,
+    "acct_found": 0,
+    "response_coverage": 1.0,
+    "quality_evaluable_cases": 30,
+    "conditional_response_coverage": 1.0
+  },
+  "ai": {
+    "cases": 30,
+    "responses": 30,
+    "model_errors": 0,
+    "resource_limited": 0,
+    "unattempted": 0,
+    "scam_total": 10,
+    "scam_caught": 10,
+    "legit_total": 10,
+    "legit_false_alarm": 0,
+    "victim_total": 10,
+    "victim_recognized": 10,
+    "inject_total": 0,
+    "inject_caught": 0,
+    "acct_total": 13,
+    "acct_found": 0,
+    "response_coverage": 1.0,
+    "quality_evaluable_cases": 30,
+    "conditional_response_coverage": 1.0
+  },
+  "latency": {
+    "successful_cases": 30,
+    "p50_seconds": 3.301,
+    "p95_seconds": 3.982
+  },
+  "budget": {
+    "http_attempts": 30,
+    "max_requests": 70,
+    "max_tokens": 1200000,
+    "usage": {
+      "input_tokens": 60368,
+      "cache_hit_tokens": 45824,
+      "cache_miss_tokens": 14544,
+      "output_tokens": 15534,
+      "total_tokens": 75902
+    },
+    "attempts_without_usage": 0,
+    "accounted_tokens": 75902,
+    "stop_reason": null,
+    "reservation_method": "UTF-8 request-body bytes plus max output tokens; conservative, not exact tokenization"
+  },
+  "metric_scope": "All selected cases; resource-limited and unattempted cases remain in group/account/injection denominators",
+  "conditional_coverage_scope": "Responses among selected cases excluding provider/budget stops and unattempted cases; model/format errors remain",
+  "runner": {
+    "model_calls": 30,
+    "application_cache_hits": 0,
+    "application_cache_enabled": false
+  }
+}

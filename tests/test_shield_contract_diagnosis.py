@@ -117,3 +117,31 @@ class ModelLeadMismatchTests(unittest.TestCase):
         view = analyze(text, unresolved_receivers=[wrong])
         self.assertEqual([v["number"] for v in view["unresolved_receivers"]], ["180620260018"])
         self.assertNotEqual(view["unresolved_receivers"][0]["raw"], wrong.raw)
+
+
+class BankAliasAndHotlineTests(unittest.TestCase):
+    """Hai ca AIOutputError đo ngày 03/12: mã Vietinbank khác (VTB/ICB) và tổng đài 1900 bị model ghi là số điện thoại."""
+
+    def test_vietinbank_short_codes_match_the_named_bank(self):
+        text = "Mua đơn mẫu 450k qua số tk 109 876 543 21 Vietinbank."
+        for code in ("VTB", "ICB", "CTG"):
+            with self.subTest(code=code):
+                view = analyze(text, Indicator(kind="bank_account", raw="109 876 543 21 Vietinbank", bank=code))
+                self.assertEqual(view["canonical_indicators"], ["account:bank:CTG:10987654321"])
+
+    def test_service_hotline_marked_as_phone_is_dropped_not_fatal(self):
+        text = "Nếu nhận được cuộc gọi yêu cầu chuyển tiền, hãy gọi tổng đài 1900 6868 để xác minh."
+        view = analyze(text, Indicator(kind="phone", raw="1900 6868"))
+        self.assertEqual(view["canonical_indicators"], [])
+
+    def test_blank_bank_takes_the_bank_named_in_text_but_wrong_bank_is_rejected(self):
+        text = "Mua đơn mẫu 450k qua số tk 109 876 543 21 Vietinbank."
+        view = analyze(text, Indicator(kind="bank_account", raw="109 876 543 21 Vietinbank", bank=None))
+        self.assertEqual(view["canonical_indicators"], ["account:bank:CTG:10987654321"])
+        with self.assertRaises(ValueError):
+            analyze(text, Indicator(kind="bank_account", raw="109 876 543 21 Vietinbank", bank="VCB"))
+
+    def test_victim_report_marked_safe_is_raised_to_suspicious_not_rejected(self):
+        result = ReportAnalysis(verdict="safe", confidence=.6, reporter_is_victim=True,
+                                reasons=["Người gửi kể bị chiếm Facebook"], advice="Báo nền tảng")
+        self.assertEqual(result.verdict, "suspicious")

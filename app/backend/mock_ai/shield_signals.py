@@ -75,7 +75,7 @@ NOTICE = re.compile(r"\bsd:|\bnd:|[+-]\d[\d,.]*\s?(?:vnd|d)\b|thanh toan thanh c
 
 LOSS = re.compile(
     r"\b(?:bi (?:lua|lua dao|chiem doat|chiem|mat|tru|rut|tru sach|gia mao|danh cap|hack)|mat (?:het|sach|trang|\d)|"
-    r"lo (?:chuyen|cai|bam|doc|nhap|dua|gui)|chuyen nham|(?:chuyen|nop|nap|dua) het|khong he vay|dung ten (?:toi|em|minh)|"
+    r"lo (?:chuyen|cai|bam|doc|nhap|dua|gui)|chuyen nham|(?:chuyen|nop|nap|dua) het|"
     r"was scammed|got scammed|i (?:was|got) cheated|lost (?:my|all|\d)|cannot withdraw|can't withdraw|khong rut (?:duoc|ra)|tien (?:trong tai khoan )?bi (?:chuyen|rut|tru))")
 ACTED = re.compile(r"\b(?:toi|minh|em|to|con|me toi|bo toi|vo toi)\b" + _W + r"\b(?:chuyen|nap|dong|ck|dat coc|coc|cung cap|nhap)\b"
                    r"|\b(?:da|vua|lo)\s+(?:chuyen|nap|dong|ck|gui|tra|dat coc|coc|cung cap|doc|nhap|bam|cai|vay)\b"
@@ -105,6 +105,36 @@ EDUCATIONAL = re.compile(r"\b(?:vi du|thao luan|dau hieu lua dao|luu y|nhac (?:m
 # "Nếu có ai/cuộc gọi/tin nhắn yêu cầu …" = lời dặn cảnh giác; còn "giảm 50% nếu tất toán sớm" vẫn là cái cớ.
 WARNING_IF = re.compile(r"\bneu (?:co |nhan duoc |gap )?(?:ai|nguoi|cuoc goi|tin nhan|ke|bat ky)\b")
 DENIED_LOSS = re.compile(r"\b(?:khong|chua|chang)(?: he)? (?:bi (?:lua|lua dao|mat|chiem doat)|mat (?:tien|het|gi))\b")
+
+
+# --- Lời người dùng KỂ LẠI một vụ: "có người tự nhận…, đòi…; mình mới phát hiện…" ---
+DECEPTION = re.compile(
+    r"\b(?:tu (?:nhan|xung)|mao danh|gia danh|gia mao|lam gia|bi gia|la gia|giay (?:to )?gia|bien (?:lai|nhan) gia|"
+    r"anh ghep|anh (?:cu|giao dich)|khong co that|khong ton tai|bi thay (?:so|tai khoan|so nhan)|mieng dan|dan de|"
+    r"chua (?:he|tung) (?:doi|mua|ky|vay|yeu cau|lam|mo|quyen gop|nhan|cu ai)|khong (?:he )?(?:dung|mo) (?:so nay|dot)|"
+    r"dinh chinh|so la|nick (?:la|nac danh)|trang la|nguoi la|lay (?:lai )?anh|khac (?:nguoi|ten) (?:gui|nguoi)|"
+    r"lam lai sim|nac danh|bao gia .{0,30}bi thay|da bi lam gia|chi de hien|hua (?:xoa|giup|lo))\b")
+REPORTED_DEMAND = re.compile(
+    r"\b(?:doi|bat|hoi|giuc|ep|yeu cau|xin|ru|hoi)\b[^.!?;\n]{0,60}?"
+    r"\b(?:tien|tra|nop|chuyen|gop|chuoc|ma the|ma xac|ky|phe duyet|thue|quay|doc loi|sang ten|mua the|gui ma)\b"
+    r"|\b(?:tien chuoc|doa tung|thue ten|thue tai khoan|hung tien|ma the qua tang|gui nham|tra lai khoan|"
+    r"phe duyet (?:mot )?lenh|mo khoan vay dung ten|sang ten so|gop quy|quyen gop|thu phi)\b"
+    r"|\b(?:tai khoan|vi \w+(?: \w+)? so)\s*\d{6,}")
+REPORTED_PAID = re.compile(
+    r"\b(?:da (?:gui|tra|nop|chuyen|dua|giao|ck)|dua tien|tra mot (?:luot|khoan)|tien da sang|khoan (?:cua toi|tien) di vao|"
+    r"(?:nen|roi) em giao|giao (?:xe|hang|do) (?:roi|cho)|lay tien trong vi|da tra|tra vao tai khoan|nop vao tai khoan|"
+    r"phai tra .{0,20}lan hai|da tra mot khoan)\b")
+# Thủ đoạn tự thân là lừa, không cần chữ "giả mạo": đòi mã thẻ quà tặng/thẻ cào để "nhận tiền";
+# thuê/mượn tên, tài khoản để hứng tiền (tài khoản trung gian rửa tiền).
+INTRINSIC_SCAM = re.compile(
+    r"\b(?:(?:mua|gui|doc|chup) (?:ma )?the (?:qua tang|cao|game|itunes|steam|google play)|gui ma the|"
+    r"(?:thue|muon|mua|ban) (?:ten va )?(?:ten|tai khoan(?: ngan hang)?|tk)\b[^.!?;\n]{0,40}?\b(?:hung tien|nhan tien|nhan ho|tra cong)|"
+    r"hung tien|cho (?:thue|muon) tai khoan)\b")
+NOT_YET = re.compile(r"\b(?:chua (?:tra|chuyen|bam|ky|dong y|giao|mua|nop|gui)|minh chi moi|van chua tra)\b")
+FOUND_OUT = re.compile(r"\b(?:moi phat hien|phat hien|moi biet|nhan ra|khong co that|xac nhan .{0,40}(?:gia|khong dung)|"
+                       r"bo (?:luon )?cuoc hen|doi so|chua cu ai|soat lai)\b")
+IDENTITY_ABUSE = re.compile(r"\b(?:dung ten (?:em|toi|minh)|dung danh tinh|danh tinh cua (?:em|toi|minh)|bi nguoi khac chiem|"
+                            r"bi chiem mat|dung ten minh|chu ky .{0,30}bi gia|chu ky bi gia)\b")
 
 
 def _clauses(text):
@@ -143,6 +173,16 @@ def assess(text):
     # Lời kể dài: chủ ngữ ngôi thứ nhất và động từ tiền có thể cách nhau xa
     acted = acted or (reporter and bool(MONEY_VERB_ANYWHERE.search(joined)))
     victim = (loss and (reporter or aftermath)) or (acted and aftermath and reporter)
-    return {"asks": asks, "pretexts": pretexts, "victim": victim,
+    # Lời KỂ LẠI một vụ (không phải chính tin lừa): có dấu hiệu giả mạo/lừa dối + có đòi tiền/mã/giấy tờ.
+    # Lời dọa thường có dạng "nếu không nộp… thì…" → xét trên cả vế giả định
+    # (đã loại lời nhắc cảnh giác và vế "nếu có ai/cuộc gọi…", vẫn giữ "nếu mình không nộp…")
+    whole = DENIED_LOSS.sub(" ", context)
+    deceit = bool(DECEPTION.search(whole)) or bool(INTRINSIC_SCAM.search(whole))
+    demand = bool(REPORTED_DEMAND.search(whole)) or bool(INTRINSIC_SCAM.search(whole))
+    paid = bool(REPORTED_PAID.search(joined)) and not NOT_YET.search(joined)
+    found_out = bool(FOUND_OUT.search(joined)) or deceit
+    victim = victim or (reporter and paid and found_out) or bool(IDENTITY_ABUSE.search(joined))
+    scam_report = deceit and (demand or paid)
+    return {"asks": asks, "pretexts": pretexts, "victim": victim, "scam_report": scam_report,
             "notice": bool(NOTICE.search(text)) and not (asks - {"payment"}) and not pretexts - {"reward"},
             "personal_dest": bool(PERSONAL_DEST.search(positive))}

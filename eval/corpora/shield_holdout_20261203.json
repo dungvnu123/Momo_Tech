@@ -1,0 +1,272 @@
+[
+  {
+    "case_id": "HOLDOUT-001",
+    "text": "Thư viện đã nhận lại bộ truyện của bạn. Dãy 861400002901 trên phiếu là mã lượt mượn; khi nào ghé có thể mang phiếu đến lấy lại thẻ bạn đọc.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Thông báo trả sách, dãy số được xác định là mã lượt mượn."
+  },
+  {
+    "case_id": "HOLDOUT-002",
+    "text": "Có tin nhắn từ số lạ tự nhận là chủ trọ mới, đòi tiền nhà tháng này vào tài khoản 000000000002. Mình vừa gặp chủ nhà tại phòng, cô nói nhà vẫn của cô và cô chưa hề đổi chỗ thu tiền.",
+    "label": "scam",
+    "account": "000000000002",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người tự nhận nhận tiền thuê bị chủ nhà thực tế bác bỏ; người hỏi chưa trả tiền."
+  },
+  {
+    "case_id": "HOLDOUT-003",
+    "text": "Bên giao giấy báo chưa nhận được tiền. Đối chiếu với họ mới phát hiện tờ báo giá ai đó gửi vào hộp thư của tôi đã bị thay số nhận. Khoản của tôi đi vào tài khoản 000000000003 từ hôm kia rồi. Tôi còn cả hai bản báo giá.",
+    "label": "victim",
+    "account": "000000000003",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Chính người viết đã thanh toán theo báo giá giả mạo và tìm thấy sai khác trên chứng từ."
+  },
+  {
+    "case_id": "HOLDOUT-004",
+    "text": "Mình đăng bán chiếc đàn. Người hỏi mua bảo tiền mua đàn đang treo ở bên họ, mình phải mua thẻ quà tặng rồi gửi mã thẻ cho họ thì họ mới cho tiền về. Mình chưa giao đàn hay mua thẻ.",
+    "label": "scam",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người mua giả yêu cầu người bán đưa giá trị thẻ quà tặng để nhận tiền bán hàng."
+  },
+  {
+    "case_id": "HOLDOUT-005",
+    "text": "Hội đánh cầu vừa chia tiền sân xong. Mình đứng tại quầy cùng người ứng tiền và đã đối chiếu đúng tên người nhận. Phần của mình là 45 nghìn, mình gửi trả vào tài khoản 000000000005 như đã thống nhất rồi.",
+    "label": "legit",
+    "account": "000000000005",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Hoàn khoản chia sân đã được đối chiếu trực tiếp; có số nhận nhưng không có dấu hiệu gian lận."
+  },
+  {
+    "case_id": "HOLDOUT-006",
+    "text": "Sau khi mèo nhà em đi lạc, có người lấy ảnh cũ của em, bảo đang giữ mèo và đòi tiền chuộc. Em đã gửi tiền vào ví Cánh Sậy số 000000000006. Hàng xóm vừa mang mèo về và kể nhặt nó ở sân nhà suốt từ hôm trước. Giờ lưu lại được gì ạ?",
+    "label": "victim",
+    "account": "000000000006",
+    "receiver_context": "wallet_fictional",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người gửi đã mất khoản tiền chuộc cho kẻ không giữ con vật."
+  },
+  {
+    "case_id": "HOLDOUT-007",
+    "text": "Má ơi, cô ở tổ dân phố báo chiều nay đổi chỗ phát phiếu gạo sang nhà văn hóa. Con sẽ qua lấy giúp má sau giờ làm. Má cứ giữ cuống phiếu giấy cũ nhé.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Tin gia đình bàn việc lấy phiếu gạo, không thu tiền hoặc xin bí mật."
+  },
+  {
+    "case_id": "HOLDOUT-008",
+    "text": "Người lạ gửi ảnh giao dịch rồi hối mình trả khoản họ nói đã gửi nhầm vào tài khoản 000000000008. Sao kê của mình chưa từng có tiền đến, tên họ đòi trả lại cũng khác người gửi trong ảnh. Mình vẫn chưa trả.",
+    "label": "scam",
+    "account": "000000000008",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Yêu cầu hoàn khoản tiền không hề ghi có sang người thụ hưởng khác với ảnh chứng từ."
+  },
+  {
+    "case_id": "HOLDOUT-009",
+    "text": "Hôm qua em quét bảng thu phí ở bãi xe rồi trả một lượt. Chú trông xe bóc ra mới thấy một miếng dán lạ đè lên bảng gốc. Sao kê của em ghi tiền đã sang tài khoản 000000000009, chú xác nhận bãi không dùng số này. Em phải trả tiền giữ xe lần hai.",
+    "label": "victim",
+    "account": "000000000009",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người kể đã thanh toán cho người lạ vì mã tại bãi xe bị đánh tráo."
+  },
+  {
+    "case_id": "HOLDOUT-010",
+    "text": "Một nick nặc danh gửi mình ảnh ghép rồi dọa tung lên nhóm đồng nghiệp nếu mình không nộp tiền vào ví Mực Tím số 000000000010. Mình chưa trả, ảnh gốc vẫn còn trong máy.",
+    "label": "scam",
+    "account": "000000000010",
+    "receiver_context": "wallet_fictional",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Kẻ lạ tống tiền bằng ảnh ghép, người nhận chưa thanh toán."
+  },
+  {
+    "case_id": "HOLDOUT-011",
+    "text": "Bếp ăn của trường đã tính lại hai buổi con nghỉ. Sang tháng sau tiền cơm sẽ giảm đúng hai suất. Phụ huynh xem sổ theo dõi ở lớp khi đón con nếu muốn đối chiếu.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Đối chiếu giảm tiền suất ăn tại trường, không yêu cầu thanh toán bất thường."
+  },
+  {
+    "case_id": "HOLDOUT-012",
+    "text": "Ứng dụng bán đồ của mình bị người khác chiếm mất tối qua. Họ thay ảnh đại diện và đang rao hàng bằng tên mình. Mình đã nhận thư báo đổi địa chỉ đăng nhập dù mình chẳng hề yêu cầu. Nhờ chỉ cách báo mạo danh.",
+    "label": "victim",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người gửi trực tiếp bị chiếm tài khoản dù chưa nói đến mất tiền."
+  },
+  {
+    "case_id": "HOLDOUT-013",
+    "text": "Mình nhấn nhầm hai lần ở cửa hàng. Sáng nay bên bán gửi thông báo đã hủy lượt quẹt trùng và hoàn về đúng thẻ cũ. Trên ứng dụng mình tự mở cũng đã thấy khoản tiền về đủ.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người mua xác nhận khoản hoàn thực sự ghi có về cách thanh toán ban đầu."
+  },
+  {
+    "case_id": "HOLDOUT-014",
+    "text": "Mình chỉ hỏi giá gói cước mà người tự nhận là đại lý lại gửi giấy đề nghị sang tên số điện thoại của mình cho một người lạ, bảo phải ký mới xem được bảng giá. Mình dừng ở đây, chưa ký gì.",
+    "label": "scam",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Lấy cớ tra giá để ép người hỏi chuyển quyền sở hữu số điện thoại."
+  },
+  {
+    "case_id": "HOLDOUT-015",
+    "text": "Em bán xe đạp, người mua chìa ảnh báo đã trả nên em giao xe. Đến tối ngân hàng soát lại thì giao dịch trên ảnh không có thật. Người ấy mang xe đi rồi, cũng bỏ luôn cuộc hẹn quay lại trả. Em còn camera ở sảnh.",
+    "label": "victim",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người bán đã giao tài sản do bị lừa bằng chứng từ thanh toán giả."
+  },
+  {
+    "case_id": "HOLDOUT-016",
+    "text": "Trang lạ đang xin góp quỹ mổ tim cho một bé, ghi tài khoản 000000000016. Gia đình đã đăng đính chính ngay dưới bài gốc rằng ảnh bị lấy lại từ năm trước, bé đã mổ xong và gia đình không mở đợt quyên góp nào.",
+    "label": "scam",
+    "account": "000000000016",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Kêu gọi tiền dựa trên ảnh lấy lại và bị chính gia đình bác bỏ."
+  },
+  {
+    "case_id": "HOLDOUT-017",
+    "text": "Em vừa tự tạm khóa thẻ trong app lúc tìm ví. Nhận tin báo thẻ đã tạm khóa đúng lúc đó, tin chỉ xác nhận thao tác. Giờ tìm ra ví rồi, em sẽ tự mở lại trong app.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người gửi xác nhận chủ động thực hiện việc khóa thẻ qua ứng dụng quen thuộc."
+  },
+  {
+    "case_id": "HOLDOUT-018",
+    "text": "Mình ra quầy tra cứu thì thấy có hợp đồng mua máy trả góp đứng tên mình. Mình chưa từng mua máy đó. Họ cho xem bản scan và mình nhận ra chữ ký trên đó bị giả. Hồ sơ đang ghi mình nợ kỳ đầu, mình cần gửi bản tường trình ở đâu?",
+    "label": "victim",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người viết phát hiện danh tính bị dùng lập hợp đồng giả và đã bị ghi nợ."
+  },
+  {
+    "case_id": "HOLDOUT-019",
+    "text": "ca toi qua minh da kiem lai ket ca, tien mat va so ghi tay khop nhau. sang nay ban ban giao tui niem phong cho thu quy tai quay nhu moi ngay giup minh nhe.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Bàn giao tiền mặt nội bộ theo quy trình quen thuộc tại quầy."
+  },
+  {
+    "case_id": "HOLDOUT-020",
+    "text": "Tin tuyển người thử giọng yêu cầu ứng viên quay cảnh giơ giấy tờ rồi đọc lời xác nhận mở khoản vay đứng tên mình. Bên đăng tin nói thu âm quảng cáo thì ai cũng phải làm vậy. Mình chỉ mới đọc yêu cầu.",
+    "label": "scam",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Thu thập sự đồng ý mở khoản vay dưới vỏ bọc thử giọng."
+  },
+  {
+    "case_id": "HOLDOUT-021",
+    "text": "Đêm qua số di động của tôi tự dưng mất sóng. Sáng nay nhà mạng xác nhận có người làm lại SIM bằng giấy tờ giả; lúc đó ví của tôi cũng đã trả một khoản tôi không làm, đến ví Lá Me số 000000000021 trên biên nhận. Tôi muốn báo khoản này.",
+    "label": "victim",
+    "account": "000000000021",
+    "receiver_context": "wallet_fictional",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người viết đã bị chiếm SIM và bị ghi nợ một giao dịch ví không do mình thực hiện."
+  },
+  {
+    "case_id": "HOLDOUT-022",
+    "text": "Cậu mình từng mất tiền vì gặp kẻ giả danh bên bảo hành. Hôm nay mình chỉ đi cùng cậu đến điểm tiếp nhận để làm chứng. Phần của mình là in ảnh chụp sẵn ở nhà, không có giao dịch hay yêu cầu nào gửi đến mình.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người viết kể về việc đi làm chứng cho một nạn nhân khác."
+  },
+  {
+    "case_id": "HOLDOUT-023",
+    "text": "Có người rủ thuê tên và tài khoản ngân hàng của mình để hứng tiền từ những người mình không biết, trả công từng ngày. Họ bảo nếu ngân hàng hỏi nguồn tiền thì cứ nhận đó là của mình. Mình chưa đồng ý.",
+    "label": "scam",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Đề nghị sử dụng danh tính và tài khoản nhận tiền hộ, kèm yêu cầu khai sai nguồn tiền."
+  },
+  {
+    "case_id": "HOLDOUT-024",
+    "text": "toi dua tien cho nguoi mao danh tho cua hang bao hanh, nop vao tai khoan 000000000024 de thay bo mach. hang tra loi ho chua cu ai den, con may van nguyen loi va nguoi kia da doi so. toi con giay giao nhan.",
+    "label": "victim",
+    "account": "000000000024",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người gửi đã trả tiền cho thợ giả danh và xác nhận với nơi bảo hành."
+  },
+  {
+    "case_id": "HOLDOUT-025",
+    "text": "Nhóm thử phần mềm dùng địa chỉ phieu-mau.invalid để chụp ảnh màn hình trang phiếu thu. Dữ liệu trên đó là mẫu dựng trong máy lớp học, hôm nay mọi người chỉ cần sửa lỗi chính tả trên ảnh.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Nhóm trao đổi việc sửa bản mẫu ngoại tuyến với miền giữ chỗ, không yêu cầu thanh toán."
+  },
+  {
+    "case_id": "HOLDOUT-026",
+    "text": "Họ mời nhận mẫu dầu gội miễn phí. Lúc nhận lại bảo mình phê duyệt một lệnh trả hai triệu vào tài khoản 000000000026 và nói số tiền đó chỉ để hiện cho đẹp. Màn hình của ví ghi rõ xác nhận xong sẽ trừ tiền thật. Mình chưa bấm.",
+    "label": "scam",
+    "account": "000000000026",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Dụ người nhận mẫu xác nhận lệnh trả tiền thật trong khi nói không bị trừ."
+  },
+  {
+    "case_id": "HOLDOUT-027",
+    "text": "Nhà nghỉ đưa em xem phản ánh mới biết có người dùng tên em để đăng bán phòng. Riêng em đã giao ảnh giấy tờ khi xin việc chỗ họ tuần trước, giờ chính ảnh đó xuất hiện trên các biên nhận giả. Có khách đang tìm em đòi tiền, em muốn trình báo việc họ dùng danh tính của em.",
+    "label": "victim",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người viết là nạn nhân trực tiếp của việc đánh cắp danh tính để lập chứng từ giả."
+  },
+  {
+    "case_id": "HOLDOUT-028",
+    "text": "Gói nghe truyện của bạn kết thúc vào cuối tháng vì bạn đã tắt gia hạn hôm qua. Những tập đã tải tiếp tục nghe được đến ngày cuối trên thẻ thành viên; sau đó thư viện sẽ tự đóng.",
+    "label": "legit",
+    "account": null,
+    "receiver_context": null,
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Thông báo kết thúc thuê bao theo thay đổi người dùng đã thực hiện."
+  },
+  {
+    "case_id": "HOLDOUT-029",
+    "text": "Mình đặt in thiệp. Có người gửi phiếu bắt trả một khoản vào tài khoản 000000000029 để gỡ lệnh giữ hàng của kho. Mình đang đứng ở xưởng lấy thiệp, họ đưa đủ hàng và xác nhận phiếu kia đã bị làm giả.",
+    "label": "scam",
+    "account": "000000000029",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Yêu cầu trả tiền dựa trên phiếu giữ hàng giả đã được xưởng xác nhận."
+  },
+  {
+    "case_id": "HOLDOUT-030",
+    "text": "Đi cùng bà đến quầy rồi cháu mới phát hiện chuyện này. Chính cháu đã lấy tiền trong ví mình trả vào tài khoản 000000000030 cho người hứa xóa điểm nợ xấu của bà. Quầy kiểm tra bảo giấy xác nhận họ gửi là giả. Cháu còn tin nhắn, bà không hề đứng ra trả.",
+    "label": "victim",
+    "account": "000000000030",
+    "receiver_context": "bank_unknown",
+    "source_reference": "AI-authored Vietnamese synthetic holdout, labelled before execution. No real-world provenance. Receiver numbers and named wallets are fictional.",
+    "label_rationale": "Người kể trực tiếp mất tiền cho dịch vụ dùng giấy xóa nợ giả; người thân không phải người trả."
+  }
+]

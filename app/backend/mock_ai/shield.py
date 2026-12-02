@@ -94,6 +94,9 @@ def analyze_report(text: str, sender_verified: bool=False) -> dict:
         reasons.append(f"Dẫn tới đường link lạ ({', '.join(ind['urls'])}) — không phải tên miền chính thức của {OFFICIAL}.")
         if OTP_ASK.search(t):
             reasons.append(f'Đòi nhập/cung cấp mã OTP — {OFFICIAL} không bao giờ hỏi OTP.')
+    elif sig["scam_report"]:
+        verdict, conf = ('scam', 0.75)
+        reasons.append('Người gửi kể lại một vụ có người giả mạo/làm giả để đòi tiền, mã hoặc giấy tờ — đây là thủ đoạn lừa đảo.')
     elif len(sig["pretexts"]) >= 2 or ((money_ask - {"payment"}) and not sig["notice"]):
         verdict, conf = ('suspicious', 0.55)
         reasons.append('Có lời lẽ thường gặp trong tin lừa nhưng chưa thấy yêu cầu chuyển tiền rõ ràng — cần kiểm tra thêm.')
