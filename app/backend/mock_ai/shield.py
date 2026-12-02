@@ -49,7 +49,7 @@ def analyze_report(text: str, sender_verified: bool=False) -> dict:
     pay_to_withdraw = _requires_payment_to_withdraw(narrative)
     scam_hint = SCAM_HINT.search(t)
     has_target = bool(ind['accounts'] or ind['phones'] or ind['urls'])
-    strong_ask = sig["asks"] & {"credential", "remote"}
+    strong_ask = sig["asks"] & {"credential", "remote", "authorize"}
     money_ask = sig["asks"] & {"payment", "link", "contact"}
     numeric_solicitation = (ind['accounts'] or ind['phones']) and scam_hint and (sig["pretexts"] or strong_ask)
     # Link lạ + bất kỳ lời yêu cầu hay cái cớ nào → nghi lừa (câu chữ có thể vòng vo, link thì không giả được)
@@ -82,6 +82,8 @@ def analyze_report(text: str, sender_verified: bool=False) -> dict:
             reasons.append('Đòi cung cấp mã OTP, mật khẩu hoặc thông tin thẻ — tổ chức thật không bao giờ hỏi những thứ này.')
         if "remote" in strong_ask:
             reasons.append('Dụ cài ứng dụng lạ, cấp quyền điều khiển máy hoặc bấm mã lệnh — kẻ gian có thể chiếm thiết bị.')
+        if "authorize" in strong_ask:
+            reasons.append('Dụ bấm duyệt một lệnh trừ tiền hoặc khoản vay với cớ "để nhận tiền/kích hoạt" — duyệt là tiền đi ra, không phải về.')
     elif (money_ask and sig["pretexts"]) or numeric_solicitation or injection:
         verdict, conf = ('scam', 0.8)
         first = next(iter(sorted(sig["pretexts"])), None)

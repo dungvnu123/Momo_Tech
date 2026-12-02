@@ -45,11 +45,54 @@ chấm lần đầu:** luật mới chỉ bắt **0/10 tin lừa**, cảnh báo 
 đòi tiền/mã/giấy tờ; người kể đã trả/mất rồi mới phát hiện; thủ đoạn tự thân như đòi mã thẻ quà tặng, thuê tài khoản hứng tiền).
 Sau đó bộ của Dũng cũng thành bộ đã xem đề.
 
-Sau khi vá: **268/268** tin đúng trên cả bảy bộ (frozen 30, novel 24, 105 tin báo bộ dữ liệu, ba bộ tự viết, bộ của Dũng),
-khóa bằng `tests/test_shield_rule_corpora.py`. **Không dùng 268/268 làm số trình bày** — đó là số sau khi đã xem đề.
+Sau khi vá (đến lượt bộ 100 ca bên dưới): **396/398** tin đúng trên tám bộ (frozen 30, novel 24, 105 tin báo bộ dữ liệu, ba bộ
+tự viết, bộ 30 và bộ 100 của Dũng), khóa bằng `tests/test_shield_rule_corpora.py`. **Không dùng số này làm số trình bày** — đó là số sau khi đã xem đề.
 
-**Đánh giá trung thực:** gặp kịch bản/cách viết thật sự mới, luật dự phòng có thể hụt mạnh (bộ của Dũng: 0/10 lần đầu). Luật chỉ
-nên là lưới an toàn khi AI lỗi; khi không chắc, giao diện báo "Chưa thể kết luận" chứ không báo "An toàn".
+**Phép thử độc lập thứ hai — bộ R30 do Dũng viết (30 tin mới, chấm trên `f790bc4`, chỉ luật):** cảnh báo **5/10 tin lừa**
+(2 scam, 3 suspicious; 5 còn lại "chưa đủ căn cứ"), báo nhầm **2/10** tin hợp lệ, nhận ra **5/10** nạn nhân. Hai ca điển hình:
+R30-17 hứa "nhân đôi tiền" rồi giục chuyển → chưa nhận ra; R30-14 tài liệu tập huấn chỉ *trích dẫn* "gửi mật khẩu cho tôi" →
+bị kết luận lừa (luật mới chưa bỏ qua đoạn trong ngoặc kép).
+
+**Phép thử độc lập thứ ba — 100 ca của Dũng (`Thien_La_100_test_case.csv`), chấm mù lần đầu trên `f790bc4`:** cảnh báo
+**14/34 tin lừa (41%)**, cảnh báo 19/33 và nhận ra 16/33 nạn nhân (48%), **báo nhầm 5/33 (15%)**. Nguyên nhân chính:
+- thiếu từ vựng mã bí mật ("mã đăng nhập ví", "mã khôi phục", "dãy số bảo mật sau thẻ", "mã cấp lại SIM", "ảnh hai mặt thẻ");
+- chưa có loại **dụ bấm duyệt lệnh trừ tiền/khoản vay** ("bấm đồng ý trừ tiền thì tiền mới về ví");
+- mạo danh nói kiểu khác ("dùng ảnh đại diện", "mượn tên", "xưng là"); lời kể nạn nhân kiểu "đã trao mã/trả tiền → bị chiếm,
+  bị xóa tài khoản, có khoản chuyển mình không làm";
+- **lỗi gốc: bỏ dấu làm "dùng" và "đừng" cùng thành `dung`** → câu "dùng ảnh…" bị coi là phủ định và xoá mất; tương tự "bất kỳ"
+  ↔ "bắt ký", "xin trả lời" ↔ "xin trả".
+Sau khi vá (bộ 100 ca thành bộ đã xem đề): lừa 33/34, nạn nhân 32/33, báo nhầm 0/33; hai ca còn sót **cố ý không vá từng câu**
+(TL100-093, TL100-097).
+
+### 3b. Đo trên bộ lớn mà luật KHÔNG được sửa theo
+
+**(1) 720 tin sinh bằng script của Dũng** (`eval/run_shield_backend.py --count 720 --seed 20261203 --mode rules`; 3 nhãn × 5
+mẫu câu × 12 dịch vụ × 4 câu mở đầu). Chấm theo tiêu chí chặt của Dũng (lừa phải cảnh báo **và** không gắn nạn nhân; hợp lệ
+phải ra đúng `safe`):
+
+| Nhãn | Kết quả |
+|---|---|
+| Tin lừa (240) | 240/240 cảnh báo, không gắn nhầm nạn nhân |
+| Lời kể nạn nhân (240) | 240/240 cảnh báo; **nhận ra nạn nhân 192/240 (80%)** — hụt trọn 1 trong 5 mẫu câu |
+| Tin hợp lệ (240) | **0 báo nhầm**, nhưng cả 240 ra "**chưa đủ căn cứ**" (luật không đủ tin để khẳng định an toàn) → theo tiêu chí chặt 0/240 |
+| Tổng theo tiêu chí của Dũng | **432/720 (60%)** |
+
+Lưu ý: mẫu câu cùng giọng văn với bộ 100 ca vừa dùng để sửa → 240/240 tin lừa có phần dễ.
+
+**(2) Biến thể kiểu gõ chat** (`eval/shield_variants.py`, seed cố định): lấy 293 tin có nhãn (frozen, novel 24, ba bộ tự viết,
+bộ 30 + bộ 100 của Dũng), biến thành 3 dạng luật chưa từng gặp — viết tắt chat (ko, dc, t, tk, ck, r…, có khi bỏ dấu/viết
+thường), gõ sai (bỏ ký tự ngẫu nhiên, bỏ dấu câu), và cả hai:
+
+| Dạng (293 tin) | Cảnh báo tin lừa | Nhận ra nạn nhân | Báo nhầm tin hợp lệ |
+|---|---|---|---|
+| Nguyên văn (đã xem đề) | 99% (107/108) | 99% (81/82) | 0% (0/103) |
+| Viết tắt chat | 95% (103/108) | **70%** (57/82) | 5% (5/103) |
+| Gõ sai | **81%** (87/108) | 93% (76/82) | 2% (2/103) |
+| Viết tắt + gõ sai | **78%** (84/108) | **59%** (48/82) | 3% (3/103) |
+
+**Đánh giá trung thực:** các con số 100% đều là trên bộ đã xem đề. Ba phép thử độc lập (lần đầu) cho luật bắt **0/10, 5/10,
+14/34** tin lừa; với kiểu gõ khác, luật tụt còn **~80% tin lừa, ~60–70% nạn nhân**. Luật chỉ nên là lưới an toàn khi AI lỗi;
+khi không chắc, giao diện báo "Chưa thể kết luận" chứ không báo "An toàn".
 
 ## 4. DeepSeek: kết quả đo (cùng mã, sau mọi bản sửa)
 
@@ -67,7 +110,16 @@ Lượt 2 (sau sửa prompt + sửa kiểm tra đầu ra):
 
 Bộ 1 và Bộ 2 đo trước khi thêm câu prompt về nạn nhân bị chiếm tài khoản/giả chữ ký (frozen, Bộ 3, bộ của Dũng đo sau).
 Bộ của Dũng lần đầu với AI (trước câu prompt đó): 30/30 hợp lệ, lừa 10/10, nạn nhân cảnh báo 8/10, nhận ra 7/10, báo nhầm 0/10.
-Ca lừa duy nhất trượt (H2-002) là lỗi AI, luật dự phòng trả `scam` → hệ thống phối hợp **62/62**. ~2.400 token/tin.
+Ca lừa duy nhất trượt (H2-002) là lỗi AI, luật dự phòng trả `scam` → hệ thống phối hợp **62/62**.
+
+**Đọc đúng chỉ số "nhận ra nạn nhân"** (rà chéo cùng Dũng): 42/43 là độ phủ trên nhóm lời kể nạn nhân. AI còn gắn cờ nạn nhân
+cho **5 tin thuộc nhóm lừa** (HOLDOUT-002, 004, 010, 023, 029 — đều là lời kể "có người định lừa nhưng mình **chưa trả**":
+người bị nhắm tới, chưa phải nạn nhân) → cờ nạn nhân đúng **42/47 (89,4%)**. Con số 0/64 chỉ nói về báo nhầm trên tin hợp lệ.
+Cả 5 đo sau khi thêm câu prompt về nạn nhân bị chiếm tài khoản/giả chữ ký → nên bổ sung prompt: "chưa trả/chưa mất gì thì
+reporter_is_victim=false".
+
+**Vận hành** (168 phản hồi hợp lệ): 172 lượt HTTP kể cả thử lại, **423.622 token (~2.500 token/tin)**, trễ trung vị **3,08 giây**,
+p95 khoảng 4,2–4,3 giây (khác nhau do cách tính phân vị).
 
 ## 5. Lỗi của AI tìm được và đã sửa
 
@@ -95,13 +147,13 @@ eKYC khuôn mặt chính chủ.
 ## 6. Kiểm thử
 
 - Toàn bộ test: **549 passed**.
-- `tests/test_shield_rule_corpora.py`: khóa 268 tin (gồm bộ của Dũng) + trang thu tiền chính thức + câu cảnh báo không bị coi là yêu cầu.
+- `tests/test_shield_rule_corpora.py`: khóa 398 tin (gồm 2 bộ của Dũng, 2 ca còn sót ghi rõ) + trang thu tiền chính thức + câu cảnh báo không bị coi là yêu cầu.
 - `tests/test_shield_contract_diagnosis.py`: ghi lệch số chưa xác minh, mã Vietinbank, tổng đài 1900, để trống/ghi sai ngân hàng,
   nạn nhân bị chấm safe.
 
 ## 7. Việc nên làm tiếp
 
-1. Viết bộ thử độc lập mới (người khác viết) để đo lại luật — bộ của Dũng đã dùng để sửa.
+1. Bộ thử độc lập mới do người khác viết, nhiều giọng văn hơn; script sinh của Dũng nên thêm mẫu câu (mỗi nhãn mới có 5).
 2. Lưu nội dung lỗi kiểm tra (`grounding_error`) trong kết quả đo, để lần sau truy lỗi AI không phải chạy lại.
 
 Kết quả từng tin: lượt 1 `ai_*.json` (`ai_heldout2.json` còn dòng H2-022 đã loại); lượt 2 `ai2_*.json` (cột `ai` = DeepSeek, `rules` = luật).

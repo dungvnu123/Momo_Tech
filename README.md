@@ -151,8 +151,11 @@ giữ biên lai và liên hệ ngân hàng hoặc ví qua kênh chính thức. K
 
 **Lượt đo mới nhất (03/12, bản `f790bc4`), 169 tin mô phỏng trong 5 bộ, trong đó một bộ 30 tin do thành viên khác viết
 độc lập:** DeepSeek phản hồi hợp lệ 168/169, cảnh báo **61/62 tin lừa** (ca còn lại là lỗi AI, luật dự phòng bắt được → **62/62**),
-cảnh báo 43/43 lời kể nạn nhân và nhận ra 42/43, **báo nhầm 0/64 tin thường**. Trên bộ độc lập, lần chấm đầu: AI 10/10 tin lừa,
-bộ luật cũ chỉ 1/10 và luật mới (trước khi mở rộng theo bộ này) 0/10 — luật dự phòng chỉ là lưới an toàn khi AI lỗi.
+cảnh báo 43/43 lời kể nạn nhân và nhận ra 42/43 (cờ nạn nhân đúng 42/47 — 5 lần gắn cho lời kể "bị nhắm tới nhưng chưa trả"),
+**báo nhầm 0/64 tin thường**; ~2.500 token/tin, trễ trung vị 3,1 giây. Trên bộ độc lập, lần chấm đầu: AI 10/10 tin lừa,
+bộ luật cũ chỉ 1/10 và luật mới (trước khi mở rộng theo bộ này) 0/10; bộ độc lập thứ hai R30 (chỉ luật): 5/10 tin lừa,
+báo nhầm 2/10; bộ 100 ca (chấm lần đầu): 14/34 tin lừa, báo nhầm 5/33. Trên biến thể gõ chat/gõ sai luật chưa từng gặp,
+luật sau khi vá còn ~80% tin lừa, ~60–70% nạn nhân — luật dự phòng chỉ là lưới an toàn khi AI lỗi.
 Prompt đã được chỉnh sau lượt đầu (bớt báo nhầm, thêm nạn nhân bị chiếm tài khoản/giả chữ ký), nên đây không phải phép thử mù hoàn toàn.
 [Báo cáo đầy đủ và kết quả từng tin](eval/evidence/shield-rules-ai-20261203/ket_qua.md).
 
