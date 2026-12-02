@@ -520,3 +520,16 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.detection-card .prevention {
+  margin: 0;
+  padding: 0 23px 16px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.detection-card .prevention b {
+  color: var(--ink);
+  font-weight: 700;
+}

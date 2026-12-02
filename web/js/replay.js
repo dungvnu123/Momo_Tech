@@ -1,8 +1,8 @@
 function toggleLive() {
   const btn = $("#live-btn");
-  if (liveES) { liveES.close(); liveES = null; btn.classList.remove("on"); btn.textContent = "▶ Phát realtime"; loadAlerts(); return; }
+  if (liveES) { liveES.close(); liveES = null; btn.classList.remove("on"); btn.textContent = "▶ Phát lại cảnh báo"; loadAlerts(); return; }
   btn.classList.add("on"); btn.textContent = "⏸ Dừng";
-  $("#alert-list").innerHTML = ""; $("#list-sub").textContent = "Đang phát realtime từ 01/11 — cảnh báo hiện ra đúng lúc bộ máy sinh ra.";
+  $("#alert-list").innerHTML = ""; $("#alert-list").scrollIntoView({ behavior: "smooth", block: "start" }); $("#list-sub").textContent = "Đang phát realtime từ 01/11 — cảnh báo hiện ra đúng lúc bộ máy sinh ra.";
   let n = 0;
   liveES = new EventSource(`api/live?start=2026-11-01&day_seconds=${$("#speed").value}`);
   liveES.onmessage = (m) => {
