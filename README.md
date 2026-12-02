@@ -175,7 +175,7 @@ Chỉ bật `THIENLA_BEHIND_PROXY=1` khi chạy sau reverse proxy do mình quả
 - [x] Tài liệu thiết kế
 - [x] Backend dựng cụm ứng viên, giao diện và luồng điều tra gọi AI
 - [x] PostgreSQL + Docker, app ví khách, mô phỏng hoạt động
-- [ ] Triển khai online
+- [x] Triển khai online
 
 ## Tài sản có sẵn, bên thứ ba và công cụ AI
 
