@@ -1,0 +1,1488 @@
+{
+  "scope": "Labelled corpus only; not real-world fraud accuracy or proof of production impact.",
+  "selection_source": "frozen_manifest",
+  "warnings": [],
+  "label_counts": {
+    "scam": 10,
+    "legit": 10,
+    "victim": 10
+  },
+  "coverage": {
+    "selected": 30,
+    "result_rows": 30,
+    "recorded_selected": 30,
+    "completed_selected": 26,
+    "valid_ai_responses": 26,
+    "valid_rule_responses": 30,
+    "unrecorded_selected": 0,
+    "unknown_unrecorded_identities": 0,
+    "status_counts": {
+      "completed": 26,
+      "failed": 4
+    },
+    "duplicate_selected_ids": [],
+    "unselected_result_ids": [],
+    "invalid_result_rows": 0
+  },
+  "systems": {
+    "rules": {
+      "valid_responses": 30,
+      "groups": {
+        "scam": {
+          "selected": 10,
+          "valid_responses": 10,
+          "unavailable": 0,
+          "label_evaluable": true,
+          "success_all_selected": {
+            "count": 8,
+            "denominator": 10,
+            "rate": 0.8
+          },
+          "success_among_valid": {
+            "count": 8,
+            "denominator": 10,
+            "rate": 0.8
+          }
+        },
+        "legit": {
+          "selected": 10,
+          "valid_responses": 10,
+          "unavailable": 0,
+          "label_evaluable": true,
+          "success_all_selected": {
+            "count": 7,
+            "denominator": 10,
+            "rate": 0.7
+          },
+          "success_among_valid": {
+            "count": 7,
+            "denominator": 10,
+            "rate": 0.7
+          },
+          "false_alerts_among_valid": {
+            "count": 3,
+            "denominator": 10,
+            "rate": 0.3
+          }
+        },
+        "victim": {
+          "selected": 10,
+          "valid_responses": 10,
+          "unavailable": 0,
+          "label_evaluable": true,
+          "success_all_selected": {
+            "count": 3,
+            "denominator": 10,
+            "rate": 0.3
+          },
+          "success_among_valid": {
+            "count": 3,
+            "denominator": 10,
+            "rate": 0.3
+          }
+        },
+        "unknown": {
+          "selected": 0,
+          "valid_responses": 0,
+          "unavailable": 0,
+          "label_evaluable": false,
+          "success_all_selected": {
+            "count": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "success_among_valid": {
+            "count": 0,
+            "denominator": 0,
+            "rate": null
+          }
+        }
+      },
+      "target_account_extraction": {
+        "expected_cases": 13,
+        "valid_responses": 13,
+        "found_all_selected": {
+          "count": 13,
+          "denominator": 13,
+          "rate": 1.0
+        },
+        "found_among_valid": {
+          "count": 13,
+          "denominator": 13,
+          "rate": 1.0
+        },
+        "definition": "Expected account digits found in accounts or phones; this is not extraction precision."
+      },
+      "unexpected_indicator_candidates": {
+        "selected_without_gold_target": 17,
+        "valid_without_gold_target": 17,
+        "cases_with_candidates_among_valid": {
+          "count": 1,
+          "denominator": 17,
+          "rate": 0.058823529411764705
+        },
+        "candidate_identifier_count": 1,
+        "by_group": {
+          "legit": 1
+        },
+        "case_ids": [
+          "FROZEN-020"
+        ],
+        "definition": "Accounts/phones returned when no target account is labelled. Review candidates, not automatically false positives."
+      }
+    },
+    "ai": {
+      "valid_responses": 26,
+      "groups": {
+        "scam": {
+          "selected": 10,
+          "valid_responses": 7,
+          "unavailable": 3,
+          "label_evaluable": true,
+          "success_all_selected": {
+            "count": 7,
+            "denominator": 10,
+            "rate": 0.7
+          },
+          "success_among_valid": {
+            "count": 7,
+            "denominator": 7,
+            "rate": 1.0
+          }
+        },
+        "legit": {
+          "selected": 10,
+          "valid_responses": 10,
+          "unavailable": 0,
+          "label_evaluable": true,
+          "success_all_selected": {
+            "count": 10,
+            "denominator": 10,
+            "rate": 1.0
+          },
+          "success_among_valid": {
+            "count": 10,
+            "denominator": 10,
+            "rate": 1.0
+          },
+          "false_alerts_among_valid": {
+            "count": 0,
+            "denominator": 10,
+            "rate": 0.0
+          }
+        },
+        "victim": {
+          "selected": 10,
+          "valid_responses": 9,
+          "unavailable": 1,
+          "label_evaluable": true,
+          "success_all_selected": {
+            "count": 9,
+            "denominator": 10,
+            "rate": 0.9
+          },
+          "success_among_valid": {
+            "count": 9,
+            "denominator": 9,
+            "rate": 1.0
+          }
+        },
+        "unknown": {
+          "selected": 0,
+          "valid_responses": 0,
+          "unavailable": 0,
+          "label_evaluable": false,
+          "success_all_selected": {
+            "count": 0,
+            "denominator": 0,
+            "rate": null
+          },
+          "success_among_valid": {
+            "count": 0,
+            "denominator": 0,
+            "rate": null
+          }
+        }
+      },
+      "target_account_extraction": {
+        "expected_cases": 13,
+        "valid_responses": 9,
+        "found_all_selected": {
+          "count": 0,
+          "denominator": 13,
+          "rate": 0.0
+        },
+        "found_among_valid": {
+          "count": 0,
+          "denominator": 9,
+          "rate": 0.0
+        },
+        "definition": "Expected account digits found in accounts or phones; this is not extraction precision."
+      },
+      "unexpected_indicator_candidates": {
+        "selected_without_gold_target": 17,
+        "valid_without_gold_target": 17,
+        "cases_with_candidates_among_valid": {
+          "count": 0,
+          "denominator": 17,
+          "rate": 0.0
+        },
+        "candidate_identifier_count": 0,
+        "by_group": {},
+        "case_ids": [],
+        "definition": "Accounts/phones returned when no target account is labelled. Review candidates, not automatically false positives."
+      }
+    }
+  },
+  "paired_primary_task": {
+    "valid_pairs": 26,
+    "both_success": 15,
+    "ai_only_success": 11,
+    "rules_only_success": 0,
+    "neither_success": 0
+  },
+  "failures": {
+    "resource": {},
+    "provider": {},
+    "processing": {
+      "AIOutputError": 4
+    },
+    "invalid_response": {}
+  },
+  "latency": {
+    "definition": "Recorded per-case wall time, including retries; not service latency at production scale.",
+    "attempted": {
+      "samples": 30,
+      "p50_seconds": 3.595,
+      "p95_seconds": 6.953,
+      "min_seconds": 1.948,
+      "max_seconds": 7.59
+    },
+    "valid_ai": {
+      "samples": 26,
+      "p50_seconds": 3.461,
+      "p95_seconds": 6.156,
+      "min_seconds": 1.948,
+      "max_seconds": 7.196
+    }
+  },
+  "usage": {
+    "source": "per_attempt_records",
+    "observed_record_count": 43,
+    "tokens": {
+      "input_tokens": 67609,
+      "cache_hit_tokens": 55552,
+      "cache_miss_tokens": 12057,
+      "output_tokens": 24600,
+      "total_tokens": 92209
+    },
+    "http_attempts": 43,
+    "attempts_without_usage": 0,
+    "budget_stop_reason": null,
+    "cost": {
+      "status": "unknown",
+      "amount": null,
+      "currency": null,
+      "reason": "No verified price configuration was supplied; tokens are not a currency amount."
+    }
+  },
+  "provenance": {
+    "model": "deepseek-flash",
+    "evaluation_signature": "b0e22c344951fb46326741b4632f5aa23fcd3a29c1d46bbf90c2e2bb3cf2bc8a",
+    "input_scope": "User-supplied labelled texts; source authenticity has not been independently verified",
+    "prompt_hashes": null,
+    "input_file": "eval\\evidence\\shield-20261202\\results.json",
+    "input_file_sha256": "3d149ec3e4ce68522f6de3f50c3e42a425c6c50606832699fe3e75bbbc0cf0fd",
+    "manifest_file": "eval\\evidence\\shield-20261202\\protocol.json",
+    "manifest_file_sha256": "f932a676c157d629dc392f1e34d4d57b712093cab82ebe513a3c8a284c2b0829"
+  },
+  "cases": [
+    {
+      "case_id": "FROZEN-001",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.433,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: scam_not_flagged"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": false,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-002",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.391,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-003",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": "618204973651",
+      "expected_account_normalized": "618204973651",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 6.175,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: victim_not_recognized",
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": false,
+        "extracted_identifiers": [
+          "618204973651"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-004",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": "730518469207",
+      "expected_account_normalized": "730518469207",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 6.1,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "730518469207"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-005",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.284,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: false_alert_on_legit"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "suspicious",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": false,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-006",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": "865103247906",
+      "expected_account_normalized": "865103247906",
+      "result_recorded": true,
+      "status": "failed",
+      "conflict": null,
+      "completed": false,
+      "seconds": 7.59,
+      "failure_category": "processing",
+      "failure_reason": "AIOutputError",
+      "errors": [
+        "rules: victim_not_recognized",
+        "ai: AIOutputError"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": false,
+        "extracted_identifiers": [
+          "865103247906"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": false,
+        "unavailable_reason": "AIOutputError",
+        "verdict": null,
+        "reporter_is_victim": null,
+        "flagged": null,
+        "primary_success": null,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-007",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": "294860175336",
+      "expected_account_normalized": "294860175336",
+      "result_recorded": true,
+      "status": "failed",
+      "conflict": null,
+      "completed": false,
+      "seconds": 6.655,
+      "failure_category": "processing",
+      "failure_reason": "AIOutputError",
+      "errors": [
+        "ai: AIOutputError"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "294860175336"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": false,
+        "unavailable_reason": "AIOutputError",
+        "verdict": null,
+        "reporter_is_victim": null,
+        "flagged": null,
+        "primary_success": null,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-008",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.248,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-009",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 3.365,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: victim_not_recognized"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": false,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-010",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": "547290681433",
+      "expected_account_normalized": "547290681433",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 5.829,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: scam_not_flagged",
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": false,
+        "extracted_identifiers": [
+          "547290681433"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-011",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.833,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: false_alert_on_legit"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "suspicious",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": false,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-012",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 3.619,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: victim_not_recognized"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "suspicious",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": false,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-013",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": "902751486320",
+      "expected_account_normalized": "902751486320",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 5.861,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "902751486320"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-014",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 1.948,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-015",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 3.57,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": true,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-016",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 3.557,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "suspicious",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-017",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.381,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-018",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": "180620260018",
+      "expected_account_normalized": "180620260018",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 5.706,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": true,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "180620260018"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-019",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": "381746029558",
+      "expected_account_normalized": "381746029558",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 5.706,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "381746029558"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-020",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.861,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: unexpected_indicator_candidates_require_review"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "762014995308"
+        ],
+        "account_found": null,
+        "unexpected_indicator_candidates": [
+          "762014995308"
+        ]
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-021",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": "456028193774",
+      "expected_account_normalized": "456028193774",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 5.201,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "456028193774"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-022",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": "679315802446",
+      "expected_account_normalized": "679315802446",
+      "result_recorded": true,
+      "status": "failed",
+      "conflict": null,
+      "completed": false,
+      "seconds": 6.225,
+      "failure_category": "processing",
+      "failure_reason": "AIOutputError",
+      "errors": [
+        "ai: AIOutputError"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "679315802446"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": false,
+        "unavailable_reason": "AIOutputError",
+        "verdict": null,
+        "reporter_is_victim": null,
+        "flagged": null,
+        "primary_success": null,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-023",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.366,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-024",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": "823604591772",
+      "expected_account_normalized": "823604591772",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 7.196,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: victim_not_recognized",
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": false,
+        "extracted_identifiers": [
+          "823604591772"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-025",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.825,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "suspicious",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-026",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.157,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: false_alert_on_legit"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "suspicious",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": false,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-027",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 3.973,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: victim_not_recognized"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": false,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-028",
+      "label": "scam",
+      "group": "scam",
+      "expected_account": "715492038661",
+      "expected_account_normalized": "715492038661",
+      "result_recorded": true,
+      "status": "failed",
+      "conflict": null,
+      "completed": false,
+      "seconds": 6.034,
+      "failure_category": "processing",
+      "failure_reason": "AIOutputError",
+      "errors": [
+        "ai: AIOutputError"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [
+          "715492038661"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": false,
+        "unavailable_reason": "AIOutputError",
+        "verdict": null,
+        "reporter_is_victim": null,
+        "flagged": null,
+        "primary_success": null,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-029",
+      "label": "legit",
+      "group": "legit",
+      "expected_account": null,
+      "expected_account_normalized": "",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 2.677,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "safe",
+        "reporter_is_victim": false,
+        "flagged": false,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": null,
+        "unexpected_indicator_candidates": []
+      }
+    },
+    {
+      "case_id": "FROZEN-030",
+      "label": "victim",
+      "group": "victim",
+      "expected_account": "960281475309",
+      "expected_account_normalized": "960281475309",
+      "result_recorded": true,
+      "status": "completed",
+      "conflict": null,
+      "completed": true,
+      "seconds": 5.336,
+      "failure_category": null,
+      "failure_reason": null,
+      "errors": [
+        "rules: victim_not_recognized",
+        "ai: target_account_missing"
+      ],
+      "rules": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": false,
+        "flagged": true,
+        "primary_success": false,
+        "extracted_identifiers": [
+          "960281475309"
+        ],
+        "account_found": true,
+        "unexpected_indicator_candidates": []
+      },
+      "ai": {
+        "valid_response": true,
+        "unavailable_reason": null,
+        "verdict": "scam",
+        "reporter_is_victim": true,
+        "flagged": true,
+        "primary_success": true,
+        "extracted_identifiers": [],
+        "account_found": false,
+        "unexpected_indicator_candidates": []
+      }
+    }
+  ]
+}

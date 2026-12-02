@@ -1,0 +1,4 @@
+# Preserve the exact bytes of frozen evaluation evidence and its corpus.
+# Their SHA-256 fingerprints must survive Git checkout/archive on Windows.
+/eval/corpora/shield_frozen_20261202.json -text whitespace=cr-at-eol
+/eval/evidence/shield-20261202/*.json -text whitespace=cr-at-eol

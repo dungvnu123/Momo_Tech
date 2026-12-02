@@ -13,3 +13,7 @@ __pycache__/
 # HDSD đã điền tài khoản dùng thử — không commit
 docs/hdsd/HDSD_Thien_La.*
 docs/hdsd/_HDSD_filled.html
+# Video submission artifacts; the reusable recorder stays in tests/.
+/output/submission/demo-raw/
+/output/submission/Thien_La_Demo_*.mp4
+/output/submission/Thien_La_Demo_*.json

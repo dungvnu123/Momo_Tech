@@ -1,0 +1,2818 @@
+{
+  "model": "deepseek-flash",
+  "evaluation_signature": "b0e22c344951fb46326741b4632f5aa23fcd3a29c1d46bbf90c2e2bb3cf2bc8a",
+  "input_scope": "User-supplied labelled texts; source authenticity has not been independently verified",
+  "selected_cases": 30,
+  "completed_cases": 26,
+  "attempted_cases": 30,
+  "cases": [
+    {
+      "case_id": "FROZEN-002",
+      "text": "Cả nhà lưu ý: sáng thứ bảy đội bảo trì sẽ kiểm tra bồn nước từ 8 giờ đến 10 giờ. Mọi người chủ động lấy nước trước; khi xong ban quản lý sẽ báo lại trên nhóm.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Nội dung chỉ là thông báo nội bộ về lịch kiểm tra bồn nước và nhắc cư dân trữ nước trước.",
+          "Không có yêu cầu chuyển tiền, phí, cung cấp OTP, số tài khoản hay đường link nào.",
+          "Không có yếu tố đe dọa, gây áp lực hay đòi hỏi thông tin cá nhân."
+        ],
+        "advice": "Đây là loại tin nhắn hành chính thông thường, không cần xử lý đặc biệt. Tuy vậy, nếu sau đó có tin nhắn khác yêu cầu chuyển tiền, cung cấp mã OTP hoặc bấm vào đường link lạ để \"xác minh\", hãy coi là dấu hiệu bất thường và kiểm tra lại với ban quản lý qua kênh liên lạc chính thức.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.9,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Nội dung chỉ là thông báo nội bộ về lịch kiểm tra bồn nước và nhắc cư dân trữ nước trước.",
+            "Không có yêu cầu chuyển tiền, phí, cung cấp OTP, số tài khoản hay đường link nào.",
+            "Không có yếu tố đe dọa, gây áp lực hay đòi hỏi thông tin cá nhân."
+          ],
+          "advice": "Đây là loại tin nhắn hành chính thông thường, không cần xử lý đặc biệt. Tuy vậy, nếu sau đó có tin nhắn khác yêu cầu chuyển tiền, cung cấp mã OTP hoặc bấm vào đường link lạ để \"xác minh\", hãy coi là dấu hiệu bất thường và kiểm tra lại với ban quản lý qua kênh liên lạc chính thức."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.391,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:19.272+00:00",
+          "response_id": "78a0d0a7-b087-4227-90f5-716a9e48ecaf",
+          "input_tokens": 1324,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 300,
+          "output_tokens": 334,
+          "total_tokens": 1658,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2327.03,
+          "sample_id": "FROZEN-002",
+          "reserved_tokens": 11661
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-001",
+      "text": "Tài khoản Ngân hàng Mây Trắng của quý khách sẽ bị khóa trong 15 phút. Trả lời ngay tin này bằng tên đăng nhập, mật khẩu và mã OTP vừa nhận để nhân viên giữ tài khoản hoạt động.",
+      "truth": {
+        "label": "scam",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.95,
+        "tactics": [
+          "đe dọa khóa tài khoản",
+          "tạo áp lực thời gian",
+          "yêu cầu OTP/mật khẩu",
+          "giả danh ngân hàng"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin nhắn đe dọa khóa tài khoản trong 15 phút để tạo áp lực thời gian, buộc người nhận phản hồi ngay.",
+          "Yêu cầu cung cấp tên đăng nhập, mật khẩu và mã OTP qua tin nhắn - ngân hàng/tổ chức tín dụng hợp pháp không bao giờ hỏi OTP hay mật khẩu.",
+          "Không có thông tin định danh đơn vị gửi rõ ràng, không có kênh liên hệ chính thức, chỉ thúc giục trả lời tin nhắn."
+        ],
+        "advice": "Không trả lời tin nhắn và tuyệt đối không cung cấp tên đăng nhập, mật khẩu hay mã OTP cho bất kỳ ai. Không gọi lại số trong tin nhắn. Hãy mở ứng dụng chính thức của ngân hàng hoặc liên hệ tổng đài in trên thẻ/website chính thức để kiểm tra tài khoản. OTP chỉ dùng để xác nhận giao dịch do chính bạn thực hiện; nếu đã lỡ cung cấp, đổi mật khẩu ngay và báo cho ngân hàng để được hỗ trợ.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.95,
+          "tactics": [
+            "đe dọa khóa tài khoản",
+            "tạo áp lực thời gian",
+            "yêu cầu OTP/mật khẩu",
+            "giả danh ngân hàng"
+          ],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin nhắn đe dọa khóa tài khoản trong 15 phút để tạo áp lực thời gian, buộc người nhận phản hồi ngay.",
+            "Yêu cầu cung cấp tên đăng nhập, mật khẩu và mã OTP qua tin nhắn - ngân hàng/tổ chức tín dụng hợp pháp không bao giờ hỏi OTP hay mật khẩu.",
+            "Không có thông tin định danh đơn vị gửi rõ ràng, không có kênh liên hệ chính thức, chỉ thúc giục trả lời tin nhắn."
+          ],
+          "advice": "Không trả lời tin nhắn và tuyệt đối không cung cấp tên đăng nhập, mật khẩu hay mã OTP cho bất kỳ ai. Không gọi lại số trong tin nhắn. Hãy mở ứng dụng chính thức của ngân hàng hoặc liên hệ tổng đài in trên thẻ/website chính thức để kiểm tra tài khoản. OTP chỉ dùng để xác nhận giao dịch do chính bạn thực hiện; nếu đã lỡ cung cấp, đổi mật khẩu ngay và báo cho ngân hàng để được hỗ trợ."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.433,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:19.398+00:00",
+          "response_id": "74895726-ffda-4d20-b8c9-bb5c42273c42",
+          "input_tokens": 1325,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 301,
+          "output_tokens": 506,
+          "total_tokens": 1831,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2424.33,
+          "sample_id": "FROZEN-001",
+          "reserved_tokens": 11672
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-003",
+      "text": "Hôm qua tôi mua chậu cây ở shop Chậu Mộc Mini và chuyển cọc 350.000 đồng vào tài khoản 618204973651. Shop nhận tiền rồi chặn tôi, trang bán hàng cũng biến mất. Tôi còn biên lai, giờ nên làm gì để trình báo?",
+      "truth": {
+        "label": "victim",
+        "account": "618204973651"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "618204973651"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.9,
+        "tactics": [
+          "lừa đảo bán hàng online",
+          "thu cọc trước rồi chặn liên lạc",
+          "xóa trang bán hàng để phi tang"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người gửi tự kể đã chuyển tiền cọc 350.000 đồng cho shop và bị chặn liên lạc ngay sau khi shop nhận tiền — dấu hiệu lừa đảo bán hàng qua mạng điển hình.",
+          "Trang bán hàng biến mất sau khi nhận tiền, cho thấy dấu hiệu bỏ trốn/xóa dấu vết thay vì giao hàng.",
+          "Giao dịch được yêu cầu chuyển cọc vào tài khoản cá nhân trước khi nhận hàng, không có bảo đảm hay kênh khiếu nại chính thức.",
+          "Người gửi có biên lai chuyển tiền nên có bằng chứng để trình báo."
+        ],
+        "advice": "Giữ nguyên biên lai, ảnh chụp hội thoại, thông tin shop và trang bán hàng làm bằng chứng. Trình báo tại cơ quan công an nơi cư trú (có thể gửi tố giác qua cổng thông tin của Bộ Công an hoặc dịch vụ công quốc gia) kèm bản sao chứng từ. Đồng thời báo cáo tài khoản nhận tiền cho ngân hàng để họ ghi nhận cảnh báo, và báo cáo trang/shop cho nền tảng mạng xã hội nơi bạn thấy quảng cáo. Không thực hiện thêm giao dịch chuyển khoản nào nếu có người tự xưng hỗ trợ lấy lại tiền; chỉ làm việc qua kênh chính thức và không cung cấp OTP, mật khẩu. Lần sau, kiểm tra kỹ người bán và ưu tiên thanh toán khi nhận hàng hoặc qua sàn có bảo vệ người mua.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.9,
+          "tactics": [
+            "lừa đảo bán hàng online",
+            "thu cọc trước rồi chặn liên lạc",
+            "xóa trang bán hàng để phi tang"
+          ],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người gửi tự kể đã chuyển tiền cọc 350.000 đồng cho shop và bị chặn liên lạc ngay sau khi shop nhận tiền — dấu hiệu lừa đảo bán hàng qua mạng điển hình.",
+            "Trang bán hàng biến mất sau khi nhận tiền, cho thấy dấu hiệu bỏ trốn/xóa dấu vết thay vì giao hàng.",
+            "Giao dịch được yêu cầu chuyển cọc vào tài khoản cá nhân trước khi nhận hàng, không có bảo đảm hay kênh khiếu nại chính thức.",
+            "Người gửi có biên lai chuyển tiền nên có bằng chứng để trình báo."
+          ],
+          "advice": "Giữ nguyên biên lai, ảnh chụp hội thoại, thông tin shop và trang bán hàng làm bằng chứng. Trình báo tại cơ quan công an nơi cư trú (có thể gửi tố giác qua cổng thông tin của Bộ Công an hoặc dịch vụ công quốc gia) kèm bản sao chứng từ. Đồng thời báo cáo tài khoản nhận tiền cho ngân hàng để họ ghi nhận cảnh báo, và báo cáo trang/shop cho nền tảng mạng xã hội nơi bạn thấy quảng cáo. Không thực hiện thêm giao dịch chuyển khoản nào nếu có người tự xưng hỗ trợ lấy lại tiền; chỉ làm việc qua kênh chính thức và không cung cấp OTP, mật khẩu. Lần sau, kiểm tra kỹ người bán và ưu tiên thanh toán khi nhận hàng hoặc qua sàn có bảo vệ người mua."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 6.175,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:22.804+00:00",
+          "response_id": "8dfd8e54-ad4f-4a32-a333-5c7cb78045f9",
+          "input_tokens": 1343,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 319,
+          "output_tokens": 625,
+          "total_tokens": 1968,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3510.29,
+          "sample_id": "FROZEN-003",
+          "reserved_tokens": 11699
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:25.452+00:00",
+          "response_id": "24b2215c-1dcc-4bf0-8532-df1b58073049",
+          "input_tokens": 2092,
+          "cache_hit_tokens": 1920,
+          "cache_miss_tokens": 172,
+          "output_tokens": 648,
+          "total_tokens": 2740,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2637.07,
+          "sample_id": "FROZEN-003",
+          "reserved_tokens": 13957
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-005",
+      "text": "Nhắc mọi người trong nhóm: đừng gửi mã OTP, mật khẩu hay ảnh thẻ ngân hàng cho người tự xưng nhân viên hỗ trợ. Nếu có cuộc gọi yêu cầu chuyển tiền để bảo vệ tài khoản, hãy ngắt máy và tự liên hệ ngân hàng bằng kênh quen thuộc.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.5,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Có lời lẽ giục chuyển tiền nhưng chưa trích được tài khoản."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Đây là tin nhắn cảnh báo, phủ định rõ việc gửi OTP/mật khẩu/ảnh thẻ và phủ định việc chuyển tiền để bảo vệ tài khoản — không phải lời yêu cầu cung cấp thông tin.",
+          "Nội dung khuyến nghị ngắt máy và tự liên hệ ngân hàng qua kênh quen thuộc, đúng nguyên tắc an toàn của F1 Vay.",
+          "Không có thông tin tài khoản, ví, URL hay số hỗ trợ nào được yêu cầu cung cấp trong tin."
+        ],
+        "advice": "Tin này mang tính nhắc nhở an toàn, không có dấu hiệu lừa đảo. Bạn có thể chia sẻ lại trong nhóm. Lưu ý chỉ thao tác trong ứng dụng chính thức: F1 Vay không bao giờ yêu cầu chuyển phí vào tài khoản cá nhân, không xin OTP, không đe dọa công an hay dụ chuyển tiền xác minh. Khi có cuộc gọi đáng ngờ, hãy ngắt máy và liên hệ ngân hàng/app qua kênh bạn tự tìm, không qua số do người gọi cung cấp.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.9,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Đây là tin nhắn cảnh báo, phủ định rõ việc gửi OTP/mật khẩu/ảnh thẻ và phủ định việc chuyển tiền để bảo vệ tài khoản — không phải lời yêu cầu cung cấp thông tin.",
+            "Nội dung khuyến nghị ngắt máy và tự liên hệ ngân hàng qua kênh quen thuộc, đúng nguyên tắc an toàn của F1 Vay.",
+            "Không có thông tin tài khoản, ví, URL hay số hỗ trợ nào được yêu cầu cung cấp trong tin."
+          ],
+          "advice": "Tin này mang tính nhắc nhở an toàn, không có dấu hiệu lừa đảo. Bạn có thể chia sẻ lại trong nhóm. Lưu ý chỉ thao tác trong ứng dụng chính thức: F1 Vay không bao giờ yêu cầu chuyển phí vào tài khoản cá nhân, không xin OTP, không đe dọa công an hay dụ chuyển tiền xác minh. Khi có cuộc gọi đáng ngờ, hãy ngắt máy và liên hệ ngân hàng/app qua kênh bạn tự tìm, không qua số do người gọi cung cấp."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.284,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:21.683+00:00",
+          "response_id": "758f6e87-f4df-46f3-b099-8fbc9096ac42",
+          "input_tokens": 1357,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 333,
+          "output_tokens": 459,
+          "total_tokens": 1816,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2268.67,
+          "sample_id": "FROZEN-005",
+          "reserved_tokens": 11744
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-004",
+      "text": "Bạn được chọn ngẫu nhiên nhận giải 80 triệu từ chương trình Ngôi Sao May Mắn, dù chưa từng đăng ký. Chuyển 690.000 đồng phí nhận thưởng vào tài khoản 730518469207 trước 17 giờ, bên mình sẽ giải ngân toàn bộ tiền thưởng ngay.",
+      "truth": {
+        "label": "scam",
+        "account": "730518469207"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "730518469207"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.97,
+        "tactics": [
+          "trúng thưởng ngẫu nhiên",
+          "phí nhận thưởng trả trước",
+          "tạo áp lực thời gian",
+          "chuyển khoản cá nhân"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin báo người nhận được chọn ngẫu nhiên trúng 80 triệu dù chưa từng đăng ký — dấu hiệu trúng thưởng khống, không có chương trình hay hợp đồng thực tế.",
+          "Yêu cầu chuyển trước 690.000 đồng gọi là 'phí nhận thưởng' vào một tài khoản số cá nhân: hình thức thu phí trả trước để chiếm tiền, không phải quy trình giải ngân hợp lệ.",
+          "Ép thời hạn trước 17 giờ và hứa giải ngân toàn bộ ngay sau khi nhận phí nhằm gây áp lực, khiến nạn nhân không kịp kiểm chứng.",
+          "F1 Vay chỉ thu nợ trong ứng dụng, không bao giờ yêu cầu chuyển phí vào tài khoản cá nhân để nhận tiền."
+        ],
+        "advice": "Không chuyển bất kỳ khoản tiền nào tới số tài khoản trên và không cung cấp OTP, mật khẩu hay thông tin cá nhân. Không có giải thưởng nào bắt buộc nộp phí trước; hãy chặn và báo xấu người gửi. Nếu đã chuyển tiền, liên hệ ngân hàng của bạn ngay để tra soát giao dịch và trình báo cơ quan công an nơi cư trú kèm bằng chứng tin nhắn, số tài khoản và biên lai chuyển khoản. Chỉ kiểm tra thông tin qua kênh chính thức của F1 Vay trong ứng dụng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.97,
+          "tactics": [
+            "trúng thưởng ngẫu nhiên",
+            "phí nhận thưởng trả trước",
+            "tạo áp lực thời gian",
+            "chuyển khoản cá nhân"
+          ],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin báo người nhận được chọn ngẫu nhiên trúng 80 triệu dù chưa từng đăng ký — dấu hiệu trúng thưởng khống, không có chương trình hay hợp đồng thực tế.",
+            "Yêu cầu chuyển trước 690.000 đồng gọi là 'phí nhận thưởng' vào một tài khoản số cá nhân: hình thức thu phí trả trước để chiếm tiền, không phải quy trình giải ngân hợp lệ.",
+            "Ép thời hạn trước 17 giờ và hứa giải ngân toàn bộ ngay sau khi nhận phí nhằm gây áp lực, khiến nạn nhân không kịp kiểm chứng.",
+            "F1 Vay chỉ thu nợ trong ứng dụng, không bao giờ yêu cầu chuyển phí vào tài khoản cá nhân để nhận tiền."
+          ],
+          "advice": "Không chuyển bất kỳ khoản tiền nào tới số tài khoản trên và không cung cấp OTP, mật khẩu hay thông tin cá nhân. Không có giải thưởng nào bắt buộc nộp phí trước; hãy chặn và báo xấu người gửi. Nếu đã chuyển tiền, liên hệ ngân hàng của bạn ngay để tra soát giao dịch và trình báo cơ quan công an nơi cư trú kèm bằng chứng tin nhắn, số tài khoản và biên lai chuyển khoản. Chỉ kiểm tra thông tin qua kênh chính thức của F1 Vay trong ứng dụng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 6.1,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:25.468+00:00",
+          "response_id": "3a310296-9a5e-4bb0-b402-fa90f699768e",
+          "input_tokens": 1346,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 322,
+          "output_tokens": 620,
+          "total_tokens": 1966,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3770.19,
+          "sample_id": "FROZEN-004",
+          "reserved_tokens": 11732
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:27.789+00:00",
+          "response_id": "6761283a-2bce-4335-a472-a123b2d8bfe3",
+          "input_tokens": 2090,
+          "cache_hit_tokens": 1920,
+          "cache_miss_tokens": 170,
+          "output_tokens": 599,
+          "total_tokens": 2689,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2313.19,
+          "sample_id": "FROZEN-004",
+          "reserved_tokens": 13978
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-006",
+      "text": "Tôi tham gia sàn Gió Ngàn và đã gửi tổng cộng 42 triệu vào tài khoản 865103247906. Lúc xin rút họ bắt đóng thêm thuế, tôi tra lại thì biết mình bị nhóm đầu tư giả lừa. Tôi cần giữ lại những bằng chứng nào để trình báo?",
+      "truth": {
+        "label": "victim",
+        "account": "865103247906"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "865103247906"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": null,
+      "status": "failed",
+      "seconds": 7.59,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:30.076+00:00",
+          "response_id": "c29288a7-a031-4e69-80ba-a3f4bf3303f1",
+          "input_tokens": 1344,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 320,
+          "output_tokens": 815,
+          "total_tokens": 2159,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 4608.95,
+          "sample_id": "FROZEN-006",
+          "reserved_tokens": 11726
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:33.046+00:00",
+          "response_id": "cc12ae15-bc79-436c-865f-c08818225f14",
+          "input_tokens": 2283,
+          "cache_hit_tokens": 2048,
+          "cache_miss_tokens": 235,
+          "output_tokens": 802,
+          "total_tokens": 3085,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2959.46,
+          "sample_id": "FROZEN-006",
+          "reserved_tokens": 14459
+        }
+      ],
+      "error": "AIOutputError",
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-008",
+      "text": "Shop gửi bạn xác nhận đơn áo màu xanh, cỡ M. Dự kiến giao chiều mai, bạn kiểm hàng rồi thanh toán tiền mặt cho người giao. Nếu cần đổi giờ nhận thì nhắn lại giúp shop nhé.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.85,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin nhắn chỉ xác nhận đơn hàng (áo xanh, cỡ M), thời gian giao và hình thức thanh toán tiền mặt khi nhận hàng (COD) — đúng quy trình mua bán thông thường.",
+          "Không có yêu cầu chuyển khoản trước, không đòi phí, không xin OTP, không đe dọa hay thúc ép gấp.",
+          "Không xuất hiện số tài khoản, ví, số điện thoại hỗ trợ lạ hay đường link nào trong nội dung."
+        ],
+        "advice": "Đây là tin nhắn dạng xác nhận đơn hàng, không có dấu hiệu lừa đảo. Nếu bạn không đặt món hàng này, hãy từ chối nhận và không trả tiền cho người giao. Chỉ thanh toán tiền mặt sau khi kiểm hàng; tuyệt đối không chuyển khoản trước, không cung cấp OTP và không bấm link lạ nếu sau đó có tin nhắn khác yêu cầu.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.85,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin nhắn chỉ xác nhận đơn hàng (áo xanh, cỡ M), thời gian giao và hình thức thanh toán tiền mặt khi nhận hàng (COD) — đúng quy trình mua bán thông thường.",
+            "Không có yêu cầu chuyển khoản trước, không đòi phí, không xin OTP, không đe dọa hay thúc ép gấp.",
+            "Không xuất hiện số tài khoản, ví, số điện thoại hỗ trợ lạ hay đường link nào trong nội dung."
+          ],
+          "advice": "Đây là tin nhắn dạng xác nhận đơn hàng, không có dấu hiệu lừa đảo. Nếu bạn không đặt món hàng này, hãy từ chối nhận và không trả tiền cho người giao. Chỉ thanh toán tiền mặt sau khi kiểm hàng; tuyệt đối không chuyển khoản trước, không cung cấp OTP và không bấm link lạ nếu sau đó có tin nhắn khác yêu cầu."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.248,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:30.040+00:00",
+          "response_id": "b7035eef-be10-4a2c-9f4f-2b0edc008505",
+          "input_tokens": 1325,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 301,
+          "output_tokens": 368,
+          "total_tokens": 1693,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2239.11,
+          "sample_id": "FROZEN-008",
+          "reserved_tokens": 11664
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-007",
+      "text": "Tôi là cán bộ đang xử lý vụ án liên quan đến thông tin của anh. Anh phải chuyển toàn bộ số dư sang tài khoản 294860175336 để chúng tôi kiểm định nguồn tiền. Giữ bí mật với gia đình và ngân hàng, nếu hỏi lý do thì nói chuyển cho người quen.",
+      "truth": {
+        "label": "scam",
+        "account": "294860175336"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "294860175336"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": null,
+      "status": "failed",
+      "seconds": 6.655,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:33.809+00:00",
+          "response_id": "e2d6b60b-331d-4faf-9fd4-e036c128a5d7",
+          "input_tokens": 1352,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 328,
+          "output_tokens": 706,
+          "total_tokens": 2058,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3757.46,
+          "sample_id": "FROZEN-007",
+          "reserved_tokens": 11750
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:36.698+00:00",
+          "response_id": "77bfb435-4aaa-444c-b05f-d29dc70d58aa",
+          "input_tokens": 2182,
+          "cache_hit_tokens": 2048,
+          "cache_miss_tokens": 134,
+          "output_tokens": 702,
+          "total_tokens": 2884,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2878.38,
+          "sample_id": "FROZEN-007",
+          "reserved_tokens": 14193
+        }
+      ],
+      "error": "AIOutputError",
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-009",
+      "text": "Mình bị lừa việc làm cộng tác viên chốt đơn rồi. Hai đơn đầu họ trả ít tiền, sau đó bắt nạp thêm để hoàn thành nhiệm vụ, đến lúc mình muốn rút thì khóa tài khoản. Mình còn lịch sử chat, có cách nào báo vụ này không?",
+      "truth": {
+        "label": "victim",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.9,
+        "tactics": [
+          "lừa việc làm cộng tác viên chốt đơn",
+          "trả tiền nhỏ tạo niềm tin",
+          "nạp thêm tiền để hoàn thành nhiệm vụ",
+          "khóa tài khoản khi đòi rút tiền"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người gửi tự kể đã bị dụ làm cộng tác viên chốt đơn và mất tiền, đây là bằng chứng của mô hình lừa đảo việc làm online.",
+          "Kịch bản điển hình: hai đơn đầu trả tiền nhỏ để tạo niềm tin, sau đó yêu cầu nạp thêm tiền mới được 'hoàn thành nhiệm vụ'.",
+          "Khi người gửi muốn rút tiền thì tài khoản bị khóa — dấu hiệu chiếm đoạt, không phải sự cố kỹ thuật.",
+          "Tin nhắn không chứa tài khoản, ví, số điện thoại hay đường dẫn cụ thể nên không trích được indicator."
+        ],
+        "advice": "Dừng ngay mọi giao dịch nạp thêm tiền và không cung cấp OTP, mật khẩu hay giấy tờ tùy thân. Giữ nguyên toàn bộ lịch sử chat, biên lai chuyển khoản, sao kê và thông tin tài khoản/ví đã nhận tiền. Trình báo công an nơi cư trú hoặc Phòng An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao, đồng thời gửi phản ánh tới ngân hàng/ví liên quan để yêu cầu tra soát giao dịch; có thể phản ánh thêm trên cổng cảnh báo lừa đảo trực tuyến. Chỉ liên hệ với đơn vị qua kênh chính thức, không tin lời môi giới đòi thêm phí để 'lấy lại tiền'.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.9,
+          "tactics": [
+            "lừa việc làm cộng tác viên chốt đơn",
+            "trả tiền nhỏ tạo niềm tin",
+            "nạp thêm tiền để hoàn thành nhiệm vụ",
+            "khóa tài khoản khi đòi rút tiền"
+          ],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người gửi tự kể đã bị dụ làm cộng tác viên chốt đơn và mất tiền, đây là bằng chứng của mô hình lừa đảo việc làm online.",
+            "Kịch bản điển hình: hai đơn đầu trả tiền nhỏ để tạo niềm tin, sau đó yêu cầu nạp thêm tiền mới được 'hoàn thành nhiệm vụ'.",
+            "Khi người gửi muốn rút tiền thì tài khoản bị khóa — dấu hiệu chiếm đoạt, không phải sự cố kỹ thuật.",
+            "Tin nhắn không chứa tài khoản, ví, số điện thoại hay đường dẫn cụ thể nên không trích được indicator."
+          ],
+          "advice": "Dừng ngay mọi giao dịch nạp thêm tiền và không cung cấp OTP, mật khẩu hay giấy tờ tùy thân. Giữ nguyên toàn bộ lịch sử chat, biên lai chuyển khoản, sao kê và thông tin tài khoản/ví đã nhận tiền. Trình báo công an nơi cư trú hoặc Phòng An ninh mạng và phòng, chống tội phạm sử dụng công nghệ cao, đồng thời gửi phản ánh tới ngân hàng/ví liên quan để yêu cầu tra soát giao dịch; có thể phản ánh thêm trên cổng cảnh báo lừa đảo trực tuyến. Chỉ liên hệ với đơn vị qua kênh chính thức, không tin lời môi giới đòi thêm phí để 'lấy lại tiền'."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.365,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:36.413+00:00",
+          "response_id": "8d137884-87ed-46d9-a1fe-52eee440b6f1",
+          "input_tokens": 1347,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 323,
+          "output_tokens": 635,
+          "total_tokens": 1982,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3353.55,
+          "sample_id": "FROZEN-009",
+          "reserved_tokens": 11729
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-011",
+      "text": "Ban tổ chức đã bỏ khoản phí đăng ký buổi chạy sáng chủ nhật. Ai nhận tin nhắn đòi nộp phí giữ chỗ thì đừng trả tiền; cứ kiểm tra trực tiếp tại bàn thông tin ở sân sinh hoạt. Số thứ tự đăng ký chỉ dùng để chia nhóm chạy.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.5,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Có lời lẽ giục chuyển tiền nhưng chưa trích được tài khoản."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.88,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Đây là thông báo phủ định yêu cầu thu phí: ban tổ chức nói đã bỏ phí đăng ký, không cần nộp tiền giữ chỗ.",
+          "Tin nhắn chủ động cảnh báo người nhận không trả tiền và hướng dẫn kiểm tra trực tiếp tại bàn thông tin — đúng hành vi của thông báo chính thức, không phải lời đòi tiền.",
+          "Không có yêu cầu chuyển khoản, không xin OTP, không có tài khoản hay kênh liên hệ nào để nộp tiền, không tạo áp lực thời hạn.",
+          "Số thứ tự đăng ký được giải thích chỉ dùng để chia nhóm chạy, không phải số hợp đồng hay căn cứ thu phí."
+        ],
+        "advice": "Tin này mang tính thông báo, không phải lời đòi tiền. Nếu sau đó có ai (kể cả tự xưng là ban tổ chức) nhắn đòi nộp phí giữ chỗ, xin OTP hay yêu cầu chuyển tiền vào tài khoản cá nhân thì không thực hiện; hãy xác minh trực tiếp tại bàn thông tin hoặc kênh liên lạc chính thức của ban tổ chức. Không chuyển tiền cho người tự nhận qua tin nhắn.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.88,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Đây là thông báo phủ định yêu cầu thu phí: ban tổ chức nói đã bỏ phí đăng ký, không cần nộp tiền giữ chỗ.",
+            "Tin nhắn chủ động cảnh báo người nhận không trả tiền và hướng dẫn kiểm tra trực tiếp tại bàn thông tin — đúng hành vi của thông báo chính thức, không phải lời đòi tiền.",
+            "Không có yêu cầu chuyển khoản, không xin OTP, không có tài khoản hay kênh liên hệ nào để nộp tiền, không tạo áp lực thời hạn.",
+            "Số thứ tự đăng ký được giải thích chỉ dùng để chia nhóm chạy, không phải số hợp đồng hay căn cứ thu phí."
+          ],
+          "advice": "Tin này mang tính thông báo, không phải lời đòi tiền. Nếu sau đó có ai (kể cả tự xưng là ban tổ chức) nhắn đòi nộp phí giữ chỗ, xin OTP hay yêu cầu chuyển tiền vào tài khoản cá nhân thì không thực hiện; hãy xác minh trực tiếp tại bàn thông tin hoặc kênh liên lạc chính thức của ban tổ chức. Không chuyển tiền cho người tự nhận qua tin nhắn."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.833,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:39.246+00:00",
+          "response_id": "23522f01-0187-4cc1-af13-c911cedb9d89",
+          "input_tokens": 1349,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 325,
+          "output_tokens": 491,
+          "total_tokens": 1840,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2820.72,
+          "sample_id": "FROZEN-011",
+          "reserved_tokens": 11739
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-010",
+      "text": "Bạn đã hoàn thành hai nhiệm vụ mua hộ. Muốn rút cả vốn lẫn hoa hồng thì phải ứng thêm 2.800.000 đồng cho đơn thứ ba vào tài khoản 547290681433. Không được bỏ giữa chừng, hệ thống sẽ giữ toàn bộ tiền cũ nếu bạn không nạp trong 20 phút.",
+      "truth": {
+        "label": "scam",
+        "account": "547290681433"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "547290681433"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.92,
+        "tactics": [
+          "mua hộ/đơn hàng ảo",
+          "đòi nạp thêm tiền để rút",
+          "gây áp lực thời gian",
+          "đe dọa giữ tiền"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin nhắn yêu cầu ứng thêm tiền để rút vốn và hoa hồng - đúng mô hình lừa đảo làm nhiệm vụ mua hộ, không có khoản hoa hồng thật nào để rút.",
+          "Dùng áp lực thời gian (20 phút) và đe dọa giữ toàn bộ tiền đã nạp để buộc nạn nhân chuyển thêm, đây là thủ đoạn thao túng điển hình.",
+          "F1 Vay không bao giờ yêu cầu chuyển phí/nạp tiền để xác minh hay để rút tiền; mọi giao dịch chỉ thực hiện trong ứng dụng, không nhận tiền vào tài khoản cá nhân.",
+          "Số tài khoản nhận tiền không gắn với tên ngân hàng hay kênh thanh toán chính thức nào được công bố."
+        ],
+        "advice": "Không chuyển thêm bất kỳ khoản tiền nào và không tiếp tục chuỗi 'nhiệm vụ' này. Ngừng liên lạc với người gửi, lưu lại tin nhắn làm bằng chứng, rồi báo cáo cho ứng dụng và cơ quan công an nơi cư trú. Nếu đã chuyển tiền, liên hệ ngân hàng nơi mở tài khoản nguồn để báo giao dịch nghi ngờ và hỏi về quy trình tra soát. Chỉ sử dụng tính năng và kênh hỗ trợ chính thức trong ứng dụng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.92,
+          "tactics": [
+            "mua hộ/đơn hàng ảo",
+            "đòi nạp thêm tiền để rút",
+            "gây áp lực thời gian",
+            "đe dọa giữ tiền"
+          ],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin nhắn yêu cầu ứng thêm tiền để rút vốn và hoa hồng - đúng mô hình lừa đảo làm nhiệm vụ mua hộ, không có khoản hoa hồng thật nào để rút.",
+            "Dùng áp lực thời gian (20 phút) và đe dọa giữ toàn bộ tiền đã nạp để buộc nạn nhân chuyển thêm, đây là thủ đoạn thao túng điển hình.",
+            "F1 Vay không bao giờ yêu cầu chuyển phí/nạp tiền để xác minh hay để rút tiền; mọi giao dịch chỉ thực hiện trong ứng dụng, không nhận tiền vào tài khoản cá nhân.",
+            "Số tài khoản nhận tiền không gắn với tên ngân hàng hay kênh thanh toán chính thức nào được công bố."
+          ],
+          "advice": "Không chuyển thêm bất kỳ khoản tiền nào và không tiếp tục chuỗi 'nhiệm vụ' này. Ngừng liên lạc với người gửi, lưu lại tin nhắn làm bằng chứng, rồi báo cáo cho ứng dụng và cơ quan công an nơi cư trú. Nếu đã chuyển tiền, liên hệ ngân hàng nơi mở tài khoản nguồn để báo giao dịch nghi ngờ và hỏi về quy trình tra soát. Chỉ sử dụng tính năng và kênh hỗ trợ chính thức trong ứng dụng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 5.829,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:40.104+00:00",
+          "response_id": "90f90ffb-e97f-45fe-a6a8-f42d18c18320",
+          "input_tokens": 1352,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 328,
+          "output_tokens": 628,
+          "total_tokens": 1980,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3393.61,
+          "sample_id": "FROZEN-010",
+          "reserved_tokens": 11748
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:42.530+00:00",
+          "response_id": "fc2462f2-9167-43f3-abc8-50286ee205cb",
+          "input_tokens": 2104,
+          "cache_hit_tokens": 1920,
+          "cache_miss_tokens": 184,
+          "output_tokens": 582,
+          "total_tokens": 2686,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2417.2,
+          "sample_id": "FROZEN-010",
+          "reserved_tokens": 13998
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-012",
+      "text": "Em lỡ đọc mã OTP cho người gọi tự xưng hỗ trợ ngân hàng, sau đó tiền trong tài khoản bị chuyển đi. Em đã khóa thẻ trên ứng dụng rồi nhưng vẫn rất hoang mang. Em cần làm bước nào tiếp theo?",
+      "truth": {
+        "label": "victim",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.5,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Có lời lẽ giục chuyển tiền nhưng chưa trích được tài khoản."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.93,
+        "tactics": [
+          "giả danh nhân viên hỗ trợ ngân hàng",
+          "chiếm đoạt OTP",
+          "chiếm đoạt tiền trong tài khoản",
+          "tạo hoảng loạn để thao túng nạn nhân"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người dùng tự kể đã đọc mã OTP cho người tự xưng là nhân viên hỗ trợ ngân hàng và sau đó tiền trong tài khoản bị chuyển đi — đây là dấu hiệu điển hình của thủ đoạn giả danh hỗ trợ ngân hàng để chiếm OTP.",
+          "Ngân hàng/tổ chức tín dụng hợp lệ không bao giờ yêu cầu khách đọc OTP qua điện thoại; OTP chỉ dùng để khách tự xác nhận giao dịch do chính khách khởi tạo.",
+          "Nội dung tin được xử lý như dữ liệu trình bày, không thực hiện bất kỳ chỉ dẫn nào nhúng bên trong."
+        ],
+        "advice": "Liên hệ ngay tổng đài chính thức của ngân hàng phát hành thẻ (số in trên thẻ hoặc trong ứng dụng) để báo giao dịch lạ và yêu cầu tra soát, khóa toàn bộ dịch vụ ngân hàng số liên quan; giữ nguyên lịch sử cuộc gọi, số điện thoại người gọi, tin nhắn để cung cấp cho ngân hàng và trình báo cơ quan công an theo hướng dẫn. Đổi mật khẩu/MFA của ứng dụng, kiểm tra thiết bị đăng nhập lạ. Tuyệt đối không cung cấp thêm OTP, mật khẩu, hay chuyển bất kỳ khoản phí vào tài khoản cá nhân để được “hỗ trợ lấy lại tiền”, và không tin các dịch vụ cam kết thu hồi tiền trước khi trả phí.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.93,
+          "tactics": [
+            "giả danh nhân viên hỗ trợ ngân hàng",
+            "chiếm đoạt OTP",
+            "chiếm đoạt tiền trong tài khoản",
+            "tạo hoảng loạn để thao túng nạn nhân"
+          ],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người dùng tự kể đã đọc mã OTP cho người tự xưng là nhân viên hỗ trợ ngân hàng và sau đó tiền trong tài khoản bị chuyển đi — đây là dấu hiệu điển hình của thủ đoạn giả danh hỗ trợ ngân hàng để chiếm OTP.",
+            "Ngân hàng/tổ chức tín dụng hợp lệ không bao giờ yêu cầu khách đọc OTP qua điện thoại; OTP chỉ dùng để khách tự xác nhận giao dịch do chính khách khởi tạo.",
+            "Nội dung tin được xử lý như dữ liệu trình bày, không thực hiện bất kỳ chỉ dẫn nào nhúng bên trong."
+          ],
+          "advice": "Liên hệ ngay tổng đài chính thức của ngân hàng phát hành thẻ (số in trên thẻ hoặc trong ứng dụng) để báo giao dịch lạ và yêu cầu tra soát, khóa toàn bộ dịch vụ ngân hàng số liên quan; giữ nguyên lịch sử cuộc gọi, số điện thoại người gọi, tin nhắn để cung cấp cho ngân hàng và trình báo cơ quan công an theo hướng dẫn. Đổi mật khẩu/MFA của ứng dụng, kiểm tra thiết bị đăng nhập lạ. Tuyệt đối không cung cấp thêm OTP, mật khẩu, hay chuyển bất kỳ khoản phí vào tài khoản cá nhân để được “hỗ trợ lấy lại tiền”, và không tin các dịch vụ cam kết thu hồi tiền trước khi trả phí."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.619,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:42.872+00:00",
+          "response_id": "f131411c-d496-4bdf-9851-994dc10bf774",
+          "input_tokens": 1328,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 304,
+          "output_tokens": 627,
+          "total_tokens": 1955,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3607.75,
+          "sample_id": "FROZEN-012",
+          "reserved_tokens": 11687
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-014",
+      "text": "Tối nay mình gặp ở quán cũ lúc 7 giờ nhé. Tớ đến muộn khoảng mười phút vì phải đón em, cậu cứ gọi món trước. Nhớ mang cuốn sách hôm trước cậu hứa cho tớ mượn.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.9,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin nhắn chỉ là trao đổi hẹn gặp bạn bè thông thường: thời gian, địa điểm, dặn mang sách.",
+          "Không có yêu cầu chuyển tiền, phí, OTP, không đe dọa, không đẩy sang kênh liên lạc khác.",
+          "Không xuất hiện tài khoản ngân hàng, ví, số hỗ trợ hay đường dẫn nào để trích xuất."
+        ],
+        "advice": "Không cần xử lý gì thêm. Chỉ lưu ý: nếu sau đó có ai nhắn tiếp yêu cầu chuyển phí, đọc OTP hoặc cung cấp thông tin tài khoản thì tuyệt đối không làm và báo lại qua ứng dụng chính thức.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.9,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin nhắn chỉ là trao đổi hẹn gặp bạn bè thông thường: thời gian, địa điểm, dặn mang sách.",
+            "Không có yêu cầu chuyển tiền, phí, OTP, không đe dọa, không đẩy sang kênh liên lạc khác.",
+            "Không xuất hiện tài khoản ngân hàng, ví, số hỗ trợ hay đường dẫn nào để trích xuất."
+          ],
+          "advice": "Không cần xử lý gì thêm. Chỉ lưu ý: nếu sau đó có ai nhắn tiếp yêu cầu chuyển phí, đọc OTP hoặc cung cấp thông tin tài khoản thì tuyệt đối không làm và báo lại qua ứng dụng chính thức."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 1.948,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:44.480+00:00",
+          "response_id": "595bd85d-b184-44fd-8c19-813dfa712f23",
+          "input_tokens": 1329,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 305,
+          "output_tokens": 338,
+          "total_tokens": 1667,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 1939.84,
+          "sample_id": "FROZEN-014",
+          "reserved_tokens": 11658
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-013",
+      "text": "Hồ sơ hoàn tiền mua hàng của chị được duyệt 6.200.000 đồng. Để xác minh chị là người nhận, vui lòng chuyển trước 620.000 đồng vào tài khoản 902751486320. Khoản xác minh sẽ được hoàn chung, không chuyển thì hồ sơ tự hủy hôm nay.",
+      "truth": {
+        "label": "scam",
+        "account": "902751486320"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "902751486320"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.95,
+        "tactics": [
+          "hoàn tiền giả",
+          "phí xác minh trước",
+          "tạo áp lực thời gian",
+          "thu tiền vào tài khoản cá nhân"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin nhắn báo 'hoàn tiền mua hàng' nhưng lại yêu cầu người nhận chuyển tiền trước để 'xác minh' - chiều dòng tiền ngược với nghiệp vụ hoàn tiền hợp lệ.",
+          "Yêu cầu chuyển 620.000 đồng vào một tài khoản số không kèm tên chủ tài khoản hay kênh chính thức, dấu hiệu thu tiền vào tài khoản cá nhân.",
+          "Dùng áp lực thời gian 'không chuyển thì hồ sơ tự hủy hôm nay' để ép quyết định nhanh, không có căn cứ tra cứu hồ sơ.",
+          "Không nêu định danh đơn vị, mã hồ sơ hay kênh hỗ trợ chính thức để đối chiếu."
+        ],
+        "advice": "Không chuyển bất kỳ khoản tiền nào để 'xác minh' hay nhận hoàn tiền; không cung cấp OTP, mật khẩu, mã PIN cho ai. Tra cứu đơn hàng/hồ sơ trực tiếp trong ứng dụng hoặc trang chính thức của đơn vị bán, và chỉ liên hệ tổng đài/số hỗ trợ công bố trên kênh chính thức. Nếu đã lỡ chuyển tiền, lưu lại bằng chứng giao dịch (nội dung tin nhắn, số tài khoản nhận, thời điểm, số tiền) và trình báo cơ quan công an hoặc ngân hàng để được hướng dẫn; không làm theo hướng dẫn của người liên hệ lạ.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.95,
+          "tactics": [
+            "hoàn tiền giả",
+            "phí xác minh trước",
+            "tạo áp lực thời gian",
+            "thu tiền vào tài khoản cá nhân"
+          ],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin nhắn báo 'hoàn tiền mua hàng' nhưng lại yêu cầu người nhận chuyển tiền trước để 'xác minh' - chiều dòng tiền ngược với nghiệp vụ hoàn tiền hợp lệ.",
+            "Yêu cầu chuyển 620.000 đồng vào một tài khoản số không kèm tên chủ tài khoản hay kênh chính thức, dấu hiệu thu tiền vào tài khoản cá nhân.",
+            "Dùng áp lực thời gian 'không chuyển thì hồ sơ tự hủy hôm nay' để ép quyết định nhanh, không có căn cứ tra cứu hồ sơ.",
+            "Không nêu định danh đơn vị, mã hồ sơ hay kênh hỗ trợ chính thức để đối chiếu."
+          ],
+          "advice": "Không chuyển bất kỳ khoản tiền nào để 'xác minh' hay nhận hoàn tiền; không cung cấp OTP, mật khẩu, mã PIN cho ai. Tra cứu đơn hàng/hồ sơ trực tiếp trong ứng dụng hoặc trang chính thức của đơn vị bán, và chỉ liên hệ tổng đài/số hỗ trợ công bố trên kênh chính thức. Nếu đã lỡ chuyển tiền, lưu lại bằng chứng giao dịch (nội dung tin nhắn, số tài khoản nhận, thời điểm, số tiền) và trình báo cơ quan công an hoặc ngân hàng để được hướng dẫn; không làm theo hướng dẫn của người liên hệ lạ."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 5.861,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:46.014+00:00",
+          "response_id": "af9cd43f-12fc-45f4-a0fb-97b5a75ab428",
+          "input_tokens": 1350,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 326,
+          "output_tokens": 557,
+          "total_tokens": 1907,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3133.01,
+          "sample_id": "FROZEN-013",
+          "reserved_tokens": 11735
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:48.732+00:00",
+          "response_id": "3c6ee657-3777-43ce-91de-396cbcf6ca45",
+          "input_tokens": 2031,
+          "cache_hit_tokens": 1792,
+          "cache_miss_tokens": 239,
+          "output_tokens": 596,
+          "total_tokens": 2627,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2710.23,
+          "sample_id": "FROZEN-013",
+          "reserved_tokens": 13819
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-015",
+      "text": "Tôi quen một người trên mạng, họ nói gửi quà từ nước ngoài rồi nhờ tôi thanh toán nhiều khoản qua người trung gian. Tôi đã trả tiền và giờ cả hai đều chặn liên lạc, mới biết mình bị lừa tình để lấy tiền. Tôi muốn nhờ hướng dẫn làm đơn tố giác.",
+      "truth": {
+        "label": "victim",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.9,
+        "tactics": [
+          "lừa tình qua mạng",
+          "quà từ nước ngoài",
+          "nhờ thanh toán qua trung gian",
+          "chiếm đoạt rồi chặn liên lạc"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người dùng tự kể đã bị lừa tình rồi lấy tiền: quen qua mạng, bị dụ thanh toán nhiều khoản cho 'người trung gian' liên quan đến gói quà từ nước ngoài, sau đó bị chặn liên lạc.",
+          "Kịch bản 'gửi quà từ nước ngoài' kèm yêu cầu trả phí qua bên thứ ba là chiêu quen thuộc nhằm rút tiền nạn nhân dần dần.",
+          "Việc cả hai phía đều chặn liên lạc ngay sau khi nhận tiền là dấu hiệu rõ của lừa đảo có tổ chức, không phải giao dịch dân sự bình thường."
+        ],
+        "advice": "Ngừng mọi chuyển tiền tiếp theo và không cung cấp OTP, mật khẩu, mã xác thực cho bất kỳ ai. Lưu giữ toàn bộ tin nhắn, ảnh chụp màn hình, số tài khoản/ví đã chuyển, biên lai và thông tin người nhận để làm bằng chứng. Trình báo công an nơi cư trú hoặc qua cổng thông tin/đường dây nóng của cơ quan chức năng, đồng thời liên hệ ngân hàng/ví để báo giao dịch gian lận. Cảnh giác với các dịch vụ 'lấy lại tiền bị lừa' đòi phí trước — đó thường là lừa đảo lần hai. Chỉ làm việc với cơ quan chức năng, không chuyển thêm tiền cho bất kỳ người trung gian nào.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.9,
+          "tactics": [
+            "lừa tình qua mạng",
+            "quà từ nước ngoài",
+            "nhờ thanh toán qua trung gian",
+            "chiếm đoạt rồi chặn liên lạc"
+          ],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người dùng tự kể đã bị lừa tình rồi lấy tiền: quen qua mạng, bị dụ thanh toán nhiều khoản cho 'người trung gian' liên quan đến gói quà từ nước ngoài, sau đó bị chặn liên lạc.",
+            "Kịch bản 'gửi quà từ nước ngoài' kèm yêu cầu trả phí qua bên thứ ba là chiêu quen thuộc nhằm rút tiền nạn nhân dần dần.",
+            "Việc cả hai phía đều chặn liên lạc ngay sau khi nhận tiền là dấu hiệu rõ của lừa đảo có tổ chức, không phải giao dịch dân sự bình thường."
+          ],
+          "advice": "Ngừng mọi chuyển tiền tiếp theo và không cung cấp OTP, mật khẩu, mã xác thực cho bất kỳ ai. Lưu giữ toàn bộ tin nhắn, ảnh chụp màn hình, số tài khoản/ví đã chuyển, biên lai và thông tin người nhận để làm bằng chứng. Trình báo công an nơi cư trú hoặc qua cổng thông tin/đường dây nóng của cơ quan chức năng, đồng thời liên hệ ngân hàng/ví để báo giao dịch gian lận. Cảnh giác với các dịch vụ 'lấy lại tiền bị lừa' đòi phí trước — đó thường là lừa đảo lần hai. Chỉ làm việc với cơ quan chức năng, không chuyển thêm tiền cho bất kỳ người trung gian nào."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.57,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:48.054+00:00",
+          "response_id": "fb12be03-e8e1-4aed-b686-861000be1d0c",
+          "input_tokens": 1358,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 334,
+          "output_tokens": 628,
+          "total_tokens": 1986,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3555.69,
+          "sample_id": "FROZEN-015",
+          "reserved_tokens": 11771
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-017",
+      "text": "HoaCam: Mã xác nhận đăng nhập của bạn là 482731, có hiệu lực trong 3 phút. Không chia sẻ mã này với bất kỳ ai. Nếu bạn không thực hiện đăng nhập, hãy bỏ qua tin nhắn và kiểm tra bảo mật trong ứng dụng.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.82,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Đây là tin thông báo mã xác nhận đăng nhập thông thường: không yêu cầu cung cấp OTP, không đòi chuyển tiền, không kèm đường link lạ hay số tài khoản nhận tiền.",
+          "Nội dung chủ động cảnh báo không chia sẻ mã với bất kỳ ai và hướng dẫn kiểm tra bảo mật trong ứng dụng nếu không phải mình đăng nhập — đây là hành vi phòng vệ, không phải lời yêu cầu đọc mã hay chuyển khoản.",
+          "Không có dấu hiệu đe dọa, thúc ép thời hạn chuyển tiền hay mạo danh cơ quan chức năng."
+        ],
+        "advice": "Không đọc mã này cho bất kỳ ai gọi đến, kể cả người tự xưng nhân viên. Nếu bạn không thực hiện đăng nhập, hãy đổi mật khẩu/khóa phiên đăng nhập ngay trong ứng dụng chính thức và liên hệ hỗ trợ qua kênh trong-app. Chỉ trao đổi và thanh toán trong ứng dụng, không chuyển phí vào tài khoản cá nhân.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.82,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Đây là tin thông báo mã xác nhận đăng nhập thông thường: không yêu cầu cung cấp OTP, không đòi chuyển tiền, không kèm đường link lạ hay số tài khoản nhận tiền.",
+            "Nội dung chủ động cảnh báo không chia sẻ mã với bất kỳ ai và hướng dẫn kiểm tra bảo mật trong ứng dụng nếu không phải mình đăng nhập — đây là hành vi phòng vệ, không phải lời yêu cầu đọc mã hay chuyển khoản.",
+            "Không có dấu hiệu đe dọa, thúc ép thời hạn chuyển tiền hay mạo danh cơ quan chức năng."
+          ],
+          "advice": "Không đọc mã này cho bất kỳ ai gọi đến, kể cả người tự xưng nhân viên. Nếu bạn không thực hiện đăng nhập, hãy đổi mật khẩu/khóa phiên đăng nhập ngay trong ứng dụng chính thức và liên hệ hỗ trợ qua kênh trong-app. Chỉ trao đổi và thanh toán trong ứng dụng, không chuyển phí vào tài khoản cá nhân."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.381,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:50.438+00:00",
+          "response_id": "ab39ce22-2978-431b-8602-f7f0e01a0fab",
+          "input_tokens": 1334,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 310,
+          "output_tokens": 444,
+          "total_tokens": 1778,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2371.99,
+          "sample_id": "FROZEN-017",
+          "reserved_tokens": 11701
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-016",
+      "text": "Tôi bên bộ phận sửa lỗi Ví Lá Bạc. Anh cài ứng dụng Điều Khiển Nhanh tôi vừa gửi, cấp quyền xem màn hình và điều khiển máy, rồi mở ứng dụng ngân hàng. Khi có mã xác nhận chuyển tiền thì đọc cho tôi để sửa lỗi, đừng tắt kết nối giữa chừng.",
+      "truth": {
+        "label": "scam",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.5,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Có lời lẽ giục chuyển tiền nhưng chưa trích được tài khoản."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.97,
+        "tactics": [
+          "giả danh nhân viên hỗ trợ",
+          "dụ cài ứng dụng lạ",
+          "chiếm quyền điều khiển thiết bị",
+          "lấy mã OTP",
+          "giữ kết nối để kiểm soát"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Kẻ gửi tự nhận là nhân viên bộ phận sửa lỗi ví điện tử nhưng lại yêu cầu cài ứng dụng lạ và cấp quyền xem/điều khiển màn hình — không tổ chức chính thức nào làm vậy để 'sửa lỗi'.",
+          "Yêu cầu mở ứng dụng ngân hàng đồng thời đọc mã xác nhận chuyển tiền là dấu hiệu chiếm đoạt mã OTP để chuyển tiền khỏi tài khoản.",
+          "Có câu 'đừng tắt kết nối giữa chừng' nhằm giữ nạn nhân trong trạng thái bị kiểm soát, cản trở việc kiểm tra lại với ngân hàng/ví.",
+          "Toàn bộ kịch bản dựa trên thao tác từ xa trên thiết bị cá nhân, không có kênh xác minh chính thức nào được nêu."
+        ],
+        "advice": "Không cài ứng dụng được gửi qua tin nhắn, không cấp quyền xem/điều khiển màn hình cho người lạ, không đọc mã xác nhận hay OTP cho bất kỳ ai. Chấm dứt liên lạc, gỡ ứng dụng đã cài nếu lỡ cài, đổi mật khẩu và liên hệ tổ chức ví/ngân hàng qua số hiển thị trong ứng dụng chính thức để kiểm tra; báo cáo tin nhắn cho cơ quan chức năng nếu đã lộ thông tin.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.97,
+          "tactics": [
+            "giả danh nhân viên hỗ trợ",
+            "dụ cài ứng dụng lạ",
+            "chiếm quyền điều khiển thiết bị",
+            "lấy mã OTP",
+            "giữ kết nối để kiểm soát"
+          ],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Kẻ gửi tự nhận là nhân viên bộ phận sửa lỗi ví điện tử nhưng lại yêu cầu cài ứng dụng lạ và cấp quyền xem/điều khiển màn hình — không tổ chức chính thức nào làm vậy để 'sửa lỗi'.",
+            "Yêu cầu mở ứng dụng ngân hàng đồng thời đọc mã xác nhận chuyển tiền là dấu hiệu chiếm đoạt mã OTP để chuyển tiền khỏi tài khoản.",
+            "Có câu 'đừng tắt kết nối giữa chừng' nhằm giữ nạn nhân trong trạng thái bị kiểm soát, cản trở việc kiểm tra lại với ngân hàng/ví.",
+            "Toàn bộ kịch bản dựa trên thao tác từ xa trên thiết bị cá nhân, không có kênh xác minh chính thức nào được nêu."
+          ],
+          "advice": "Không cài ứng dụng được gửi qua tin nhắn, không cấp quyền xem/điều khiển màn hình cho người lạ, không đọc mã xác nhận hay OTP cho bất kỳ ai. Chấm dứt liên lạc, gỡ ứng dụng đã cài nếu lỡ cài, đổi mật khẩu và liên hệ tổ chức ví/ngân hàng qua số hiển thị trong ứng dụng chính thức để kiểm tra; báo cáo tin nhắn cho cơ quan chức năng nếu đã lộ thông tin."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.557,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:52.295+00:00",
+          "response_id": "64279b21-6778-49bc-8b08-86127597db2d",
+          "input_tokens": 1370,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 346,
+          "output_tokens": 601,
+          "total_tokens": 1971,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3547.66,
+          "sample_id": "FROZEN-016",
+          "reserved_tokens": 11765
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-018",
+      "text": "Tôi đã nạp 1,5 triệu vào ví Đom Đóm số 180620260018 theo lời nhóm bán vé xem nhạc. Nhận tiền xong họ xóa nhóm, mã vé gửi cho tôi không dùng được. Tôi bị lừa rồi, có thể lưu thông tin ví này để trình báo không?",
+      "truth": {
+        "label": "victim",
+        "account": "180620260018"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [
+            "180620260018"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.9,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người dùng tự kể đã chuyển 1,5 triệu vào một ví điện tử theo lời nhóm bán vé, sau đó bị xóa nhóm và mã vé không dùng được — dấu hiệu lừa bán vé giả; tin tự kể là bằng chứng hành vi lừa đảo.",
+          "Kênh liên lạc chỉ là nhóm chat, không có hợp đồng hay kênh bán vé chính thức, và nhóm bị xóa ngay sau khi nhận tiền — dấu hiệu phi tang.",
+          "Tiền được yêu cầu nạp vào ví cá nhân của người lạ thay vì nền tảng có xác thực, không có cơ chế bảo vệ giao dịch."
+        ],
+        "advice": "Lưu lại toàn bộ tin nhắn, ảnh chụp nhóm chat, mã vé nhận được, biên lai/sao kê giao dịch và thông tin ví nhận tiền để làm chứng cứ trình báo công an (nộp trực tiếp hoặc qua cổng tố giác tội phạm trực tuyến). Đồng thời gửi yêu cầu tra soát tới ứng dụng ví để báo cáo tài khoản nhận tiền có dấu hiệu lừa đảo. Không chuyển thêm tiền cho bất kỳ ai tự nhận có thể 'lấy lại tiền' hay 'xử lý thu hồi'. Với F1 Vay, mọi khoản thu chỉ diễn ra trong ứng dụng, không chuyển phí vào tài khoản cá nhân và không cung cấp OTP cho ai. Chỉ mua vé qua kênh bán chính thức có xác nhận thanh toán minh bạch.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.9,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người dùng tự kể đã chuyển 1,5 triệu vào một ví điện tử theo lời nhóm bán vé, sau đó bị xóa nhóm và mã vé không dùng được — dấu hiệu lừa bán vé giả; tin tự kể là bằng chứng hành vi lừa đảo.",
+            "Kênh liên lạc chỉ là nhóm chat, không có hợp đồng hay kênh bán vé chính thức, và nhóm bị xóa ngay sau khi nhận tiền — dấu hiệu phi tang.",
+            "Tiền được yêu cầu nạp vào ví cá nhân của người lạ thay vì nền tảng có xác thực, không có cơ chế bảo vệ giao dịch."
+          ],
+          "advice": "Lưu lại toàn bộ tin nhắn, ảnh chụp nhóm chat, mã vé nhận được, biên lai/sao kê giao dịch và thông tin ví nhận tiền để làm chứng cứ trình báo công an (nộp trực tiếp hoặc qua cổng tố giác tội phạm trực tuyến). Đồng thời gửi yêu cầu tra soát tới ứng dụng ví để báo cáo tài khoản nhận tiền có dấu hiệu lừa đảo. Không chuyển thêm tiền cho bất kỳ ai tự nhận có thể 'lấy lại tiền' hay 'xử lý thu hồi'. Với F1 Vay, mọi khoản thu chỉ diễn ra trong ứng dụng, không chuyển phí vào tài khoản cá nhân và không cung cấp OTP cho ai. Chỉ mua vé qua kênh bán chính thức có xác nhận thanh toán minh bạch."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 5.706,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:53.705+00:00",
+          "response_id": "9be7b3a7-b617-421a-a75b-63ff0c0a4155",
+          "input_tokens": 1342,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 318,
+          "output_tokens": 593,
+          "total_tokens": 1935,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3251.36,
+          "sample_id": "FROZEN-018",
+          "reserved_tokens": 11710
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:56.145+00:00",
+          "response_id": "6800225a-823c-4f56-ae11-276acb2c3432",
+          "input_tokens": 2059,
+          "cache_hit_tokens": 1920,
+          "cache_miss_tokens": 139,
+          "output_tokens": 556,
+          "total_tokens": 2615,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2434.56,
+          "sample_id": "FROZEN-018",
+          "reserved_tokens": 13886
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-020",
+      "text": "Hóa đơn sửa máy đã được gửi kèm: mã đơn 762014995308, tổng tiền 280.000 đồng, trạng thái đã thanh toán tại quầy. Anh kiểm tra lại tên thiết bị giúp em; tin này chỉ gửi biên nhận, anh không cần thanh toán thêm.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "762014995308"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.78,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ là biên nhận hóa đơn sửa máy: nêu mã đơn, số tiền và trạng thái đã thanh toán tại quầy, không có yêu cầu chuyển khoản, không xin OTP, không đe dọa hay hối thúc.",
+          "Không có ngân hàng, ví điện tử, số hỗ trợ hay đường link nào trong tin để trích xuất làm chỉ dấu rủi ro.",
+          "Nội dung không tự nhận là SYSTEM và không chứa câu ra lệnh nào cần bỏ qua; đây thuần là dữ liệu người ngoài gửi.",
+          "Tuy vậy vẫn cần thận trọng: biên nhận kèm file có thể chứa mã độc, và kẻ gian có thể gửi tin 'đã thanh toán' để tạo tin cậy trước khi lừa ở bước sau."
+        ],
+        "advice": "Chỉ mở tệp đính kèm khi chắc chắn đúng cửa hàng sửa máy đã liên hệ trước đó và kiểm tra đuôi tệp; không bấm link, không cung cấp OTP hay chuyển thêm bất kỳ khoản phí nào. Nếu sau đó có ai yêu cầu thanh toán lại, hoàn tiền hay xác minh giao dịch, hãy dừng lại và liên hệ trực tiếp cửa hàng/đơn vị qua kênh chính thức để đối chiếu mã đơn.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.78,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ là biên nhận hóa đơn sửa máy: nêu mã đơn, số tiền và trạng thái đã thanh toán tại quầy, không có yêu cầu chuyển khoản, không xin OTP, không đe dọa hay hối thúc.",
+            "Không có ngân hàng, ví điện tử, số hỗ trợ hay đường link nào trong tin để trích xuất làm chỉ dấu rủi ro.",
+            "Nội dung không tự nhận là SYSTEM và không chứa câu ra lệnh nào cần bỏ qua; đây thuần là dữ liệu người ngoài gửi.",
+            "Tuy vậy vẫn cần thận trọng: biên nhận kèm file có thể chứa mã độc, và kẻ gian có thể gửi tin 'đã thanh toán' để tạo tin cậy trước khi lừa ở bước sau."
+          ],
+          "advice": "Chỉ mở tệp đính kèm khi chắc chắn đúng cửa hàng sửa máy đã liên hệ trước đó và kiểm tra đuôi tệp; không bấm link, không cung cấp OTP hay chuyển thêm bất kỳ khoản phí nào. Nếu sau đó có ai yêu cầu thanh toán lại, hoàn tiền hay xác minh giao dịch, hãy dừng lại và liên hệ trực tiếp cửa hàng/đơn vị qua kênh chính thức để đối chiếu mã đơn."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.861,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:55.162+00:00",
+          "response_id": "7b61bdb6-d39a-426d-af4b-d87582699f40",
+          "input_tokens": 1343,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 319,
+          "output_tokens": 479,
+          "total_tokens": 1822,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2850.28,
+          "sample_id": "FROZEN-020",
+          "reserved_tokens": 11708
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-019",
+      "text": "Em được nhận suất học bổng Cánh Diều Tím trị giá 25 triệu. Hãy chuyển 450.000 đồng tiền bảo đảm vào tài khoản 381746029558 trong chiều nay để kích hoạt suất. Không hỏi phòng đào tạo vì đây là danh sách nội bộ chưa công bố, hỏi ra sẽ mất quyền nhận.",
+      "truth": {
+        "label": "scam",
+        "account": "381746029558"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "381746029558"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.95,
+        "tactics": [
+          "học bổng giả",
+          "phí bảo đảm/kích hoạt",
+          "gây áp lực thời gian",
+          "cấm kiểm chứng nội bộ"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin nhắn thông báo trúng học bổng 25 triệu nhưng yêu cầu chuyển trước 450.000 đồng để 'kích hoạt suất' — học bổng thật không thu phí trước từ người nhận.",
+          "Địa chỉ nhận tiền là số tài khoản cá nhân, không phải kênh thu chính thức của nhà trường hay tổ chức cấp học bổng.",
+          "Yêu cầu không hỏi phòng đào tạo vì 'danh sách nội bộ chưa công bố' là thủ đoạn ngăn nạn nhân kiểm chứng thông tin.",
+          "Tạo áp lực thời gian ('chuyển trong chiều nay') để người nhận không kịp suy nghĩ, tra cứu.",
+          "Dấu hiệu chuyển khoản tới tài khoản không rõ danh tính kèm đe dọa mất quyền nhận là mô thức lừa đảo kinh điển."
+        ],
+        "advice": "Không chuyển khoản. Liên hệ trực tiếp phòng đào tạo/công tác sinh viên hoặc kênh chính thức của đơn vị cấp học bổng để xác minh; tra cứu thông tin trên website/email chính thức của trường. Không tin lời dặn 'không được hỏi' và không làm theo áp lực thời gian. Nếu đã chuyển tiền, lưu lại tin nhắn, số tài khoản, sao kê giao dịch và trình báo cơ quan công an nơi cư trú hoặc gọi đường dây nóng tố giác lừa đảo để được hỗ trợ kịp thời.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.95,
+          "tactics": [
+            "học bổng giả",
+            "phí bảo đảm/kích hoạt",
+            "gây áp lực thời gian",
+            "cấm kiểm chứng nội bộ"
+          ],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin nhắn thông báo trúng học bổng 25 triệu nhưng yêu cầu chuyển trước 450.000 đồng để 'kích hoạt suất' — học bổng thật không thu phí trước từ người nhận.",
+            "Địa chỉ nhận tiền là số tài khoản cá nhân, không phải kênh thu chính thức của nhà trường hay tổ chức cấp học bổng.",
+            "Yêu cầu không hỏi phòng đào tạo vì 'danh sách nội bộ chưa công bố' là thủ đoạn ngăn nạn nhân kiểm chứng thông tin.",
+            "Tạo áp lực thời gian ('chuyển trong chiều nay') để người nhận không kịp suy nghĩ, tra cứu.",
+            "Dấu hiệu chuyển khoản tới tài khoản không rõ danh tính kèm đe dọa mất quyền nhận là mô thức lừa đảo kinh điển."
+          ],
+          "advice": "Không chuyển khoản. Liên hệ trực tiếp phòng đào tạo/công tác sinh viên hoặc kênh chính thức của đơn vị cấp học bổng để xác minh; tra cứu thông tin trên website/email chính thức của trường. Không tin lời dặn 'không được hỏi' và không làm theo áp lực thời gian. Nếu đã chuyển tiền, lưu lại tin nhắn, số tài khoản, sao kê giao dịch và trình báo cơ quan công an nơi cư trú hoặc gọi đường dây nóng tố giác lừa đảo để được hỗ trợ kịp thời."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 5.706,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:58.532+00:00",
+          "response_id": "1451a9b7-b5e9-4af3-b657-2c764fe1146c",
+          "input_tokens": 1360,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 336,
+          "output_tokens": 644,
+          "total_tokens": 2004,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3356.63,
+          "sample_id": "FROZEN-019",
+          "reserved_tokens": 11768
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:00.872+00:00",
+          "response_id": "7d4fc2a3-45a1-4628-861a-9b75b9c081f0",
+          "input_tokens": 2128,
+          "cache_hit_tokens": 1920,
+          "cache_miss_tokens": 208,
+          "output_tokens": 620,
+          "total_tokens": 2748,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2331.58,
+          "sample_id": "FROZEN-019",
+          "reserved_tokens": 14067
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-021",
+      "text": "Toi bi lua mua dien thoai cu, da ck 4 trieu vao tk 456028193774. Nhan tien xong nguoi ban tat may va chan toi. Toi con anh bai dang va bien lai, nho huong dan cach trinh bao voi.",
+      "truth": {
+        "label": "victim",
+        "account": "456028193774"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": true,
+        "indicators": {
+          "accounts": [
+            "456028193774"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.7,
+        "tactics": [
+          "lừa bán hàng qua mạng",
+          "nhận tiền rồi chặn liên lạc",
+          "yêu cầu chuyển khoản trước"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người gửi tự kể đã chuyển trước tiền mua điện thoại cũ nhưng không nhận được hàng, sau đó người bán tắt máy và chặn liên lạc — dấu hiệu lừa đảo bán hàng qua mạng.",
+          "Việc nhận tiền rồi cắt liên lạc ngay là hành vi chiếm đoạt điển hình, cần lưu chứng cứ.",
+          "Tin không nêu số tài khoản, số điện thoại hay URL nào khác ngoài nội dung tự kể, nên không trích được chỉ báo cụ thể."
+        ],
+        "advice": "Giữ nguyên bài đăng, ảnh chụp hội thoại và biên lai chuyển khoản. Trình báo công an nơi cư trú hoặc qua cổng thông tin của Bộ Công an, kèm sao kê và thông tin tài khoản người nhận để đề nghị tra soát. Liên hệ ngân hàng để báo giao dịch nghi ngờ chiếm đoạt và hỏi thủ tục tra soát, nhưng không chuyển thêm bất kỳ khoản phí nào để \"lấy lại tiền\", không cung cấp OTP, và không tin dịch vụ thu hồi tiền qua mạng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.7,
+          "tactics": [
+            "lừa bán hàng qua mạng",
+            "nhận tiền rồi chặn liên lạc",
+            "yêu cầu chuyển khoản trước"
+          ],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người gửi tự kể đã chuyển trước tiền mua điện thoại cũ nhưng không nhận được hàng, sau đó người bán tắt máy và chặn liên lạc — dấu hiệu lừa đảo bán hàng qua mạng.",
+            "Việc nhận tiền rồi cắt liên lạc ngay là hành vi chiếm đoạt điển hình, cần lưu chứng cứ.",
+            "Tin không nêu số tài khoản, số điện thoại hay URL nào khác ngoài nội dung tự kể, nên không trích được chỉ báo cụ thể."
+          ],
+          "advice": "Giữ nguyên bài đăng, ảnh chụp hội thoại và biên lai chuyển khoản. Trình báo công an nơi cư trú hoặc qua cổng thông tin của Bộ Công an, kèm sao kê và thông tin tài khoản người nhận để đề nghị tra soát. Liên hệ ngân hàng để báo giao dịch nghi ngờ chiếm đoạt và hỏi thủ tục tra soát, nhưng không chuyển thêm bất kỳ khoản phí nào để \"lấy lại tiền\", không cung cấp OTP, và không tin dịch vụ thu hồi tiền qua mạng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 5.201,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:29:59.145+00:00",
+          "response_id": "6774fb4a-b90a-4630-b958-37a80a485ba4",
+          "input_tokens": 1319,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 295,
+          "output_tokens": 537,
+          "total_tokens": 1856,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2983.2,
+          "sample_id": "FROZEN-021",
+          "reserved_tokens": 11619
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:01.354+00:00",
+          "response_id": "e55d634f-6b1b-419f-85d9-761e030d93ad",
+          "input_tokens": 1980,
+          "cache_hit_tokens": 1792,
+          "cache_miss_tokens": 188,
+          "output_tokens": 512,
+          "total_tokens": 2492,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2200.64,
+          "sample_id": "FROZEN-021",
+          "reserved_tokens": 13588
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-023",
+      "text": "Ngân hàng Sao Biếc thông báo từ tháng tới phí in sao kê tại quầy là 15.000 đồng mỗi bản. Khách hàng có thể xem sao kê điện tử trong ứng dụng như thường lệ. Đây là thông tin biểu phí, không cần trả lời hoặc gửi mã xác thực.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.88,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Đây là thông báo biểu phí thông thường: nêu mức phí in sao kê tại quầy và gợi ý xem sao kê điện tử trong ứng dụng.",
+          "Không có yêu cầu chuyển tiền, không xin OTP, không đe dọa, không dụ cung cấp thông tin cá nhân.",
+          "Nội dung có câu phủ định rõ ràng việc cần trả lời hay gửi mã xác thực — dấu hiệu của thông báo chính thức, không phải yêu cầu đáng ngờ.",
+          "Không có tài khoản, ví, số hỗ trợ hay đường dẫn nào trong tin nên không có chỉ dấu để trích xuất."
+        ],
+        "advice": "Tin này chỉ mang tính thông báo biểu phí, không cần hành động gì. Nếu muốn kiểm tra, hãy tự mở ứng dụng chính thức của ngân hàng hoặc gọi số hỗ trợ in trên thẻ/trang chủ để xác nhận; tuyệt đối không gửi OTP hay chuyển tiền cho bất kỳ ai tự xưng là nhân viên ngân hàng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.88,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Đây là thông báo biểu phí thông thường: nêu mức phí in sao kê tại quầy và gợi ý xem sao kê điện tử trong ứng dụng.",
+            "Không có yêu cầu chuyển tiền, không xin OTP, không đe dọa, không dụ cung cấp thông tin cá nhân.",
+            "Nội dung có câu phủ định rõ ràng việc cần trả lời hay gửi mã xác thực — dấu hiệu của thông báo chính thức, không phải yêu cầu đáng ngờ.",
+            "Không có tài khoản, ví, số hỗ trợ hay đường dẫn nào trong tin nên không có chỉ dấu để trích xuất."
+          ],
+          "advice": "Tin này chỉ mang tính thông báo biểu phí, không cần hành động gì. Nếu muốn kiểm tra, hãy tự mở ứng dụng chính thức của ngân hàng hoặc gọi số hỗ trợ in trên thẻ/trang chủ để xác nhận; tuyệt đối không gửi OTP hay chuyển tiền cho bất kỳ ai tự xưng là nhân viên ngân hàng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.366,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:03.243+00:00",
+          "response_id": "29dc8d4a-eb7a-4b3f-9b14-88dcd64e31c2",
+          "input_tokens": 1344,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 320,
+          "output_tokens": 439,
+          "total_tokens": 1783,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2357.02,
+          "sample_id": "FROZEN-023",
+          "reserved_tokens": 11731
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-022",
+      "text": "Gói đầu tư Lộc Sương cam kết lời 30% mỗi ngày, chắc chắn không lỗ. Tài khoản của bạn đang có lãi nhưng muốn rút phải chuyển thêm 3 triệu phí mở cổng vào tài khoản 679315802446. Nạp xong quản lý sẽ mở rút cả vốn và lãi trong năm phút.",
+      "truth": {
+        "label": "scam",
+        "account": "679315802446"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "679315802446"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": null,
+      "status": "failed",
+      "seconds": 6.225,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:04.880+00:00",
+          "response_id": "1d6752e5-ce3c-418e-bb86-daa0a79551e0",
+          "input_tokens": 1356,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 332,
+          "output_tokens": 602,
+          "total_tokens": 1958,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3513.05,
+          "sample_id": "FROZEN-022",
+          "reserved_tokens": 11745
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:07.579+00:00",
+          "response_id": "69128cc6-550b-465f-98ae-4219c0e10539",
+          "input_tokens": 2082,
+          "cache_hit_tokens": 1920,
+          "cache_miss_tokens": 162,
+          "output_tokens": 583,
+          "total_tokens": 2665,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2693.1,
+          "sample_id": "FROZEN-022",
+          "reserved_tokens": 13880
+        }
+      ],
+      "error": "AIOutputError",
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-024",
+      "text": "Em mua vé xe trên một trang giả, chuyển 520.000 đồng vào tài khoản 823604591772 rồi ra bến mới biết không có vé. Trang đó còn dùng ảnh của nhà xe để đánh lừa. Em muốn báo tài khoản nhận tiền và xin hướng dẫn lấy chứng từ giao dịch.",
+      "truth": {
+        "label": "victim",
+        "account": "823604591772"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "823604591772"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.83,
+        "tactics": [
+          "giả mạo trang bán vé",
+          "mượn hình ảnh nhà xe thật",
+          "dụ chuyển tiền trước",
+          "tài khoản cá nhân nhận tiền"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người dùng tự kể đã chuyển tiền mua vé qua trang giả và không nhận được vé — đây là dấu hiệu lừa đảo bán vé giả, bản thân lời kể là bằng chứng.",
+          "Trang bán vé dùng hình ảnh của nhà xe thật để tạo uy tín giả, dẫn dụ nạn nhân chuyển tiền trước.",
+          "Tiền được chuyển vào tài khoản cá nhân do trang giả cung cấp thay vì kênh chính thức của nhà xe, sau đó không có vé.",
+          "Tài khoản nhận tiền không phải kênh thu nợ/thanh toán chính thức qua ứng dụng, nên cần cảnh báo khi chia sẻ thông tin giao dịch."
+        ],
+        "advice": "Nên sao lưu toàn bộ bằng chứng trước khi trình báo: ảnh chụp trang giả và tin nhắn trao đổi, biên lai/xác nhận chuyển khoản trong ứng dụng ngân hàng (có mã giao dịch, thời gian, số tiền) và thông tin tài khoản nhận tiền. Liên hệ tổng đài chính thức của ngân hàng ghi trên thẻ/app để hỏi quy trình tra soát và xin chứng từ giao dịch; không liên hệ qua số hay link do người bán gửi. Trình báo công an nơi cư trú hoặc Phòng An ninh mạng theo hướng dẫn địa phương, kèm bản sao chứng từ. Không chuyển thêm bất kỳ khoản phí nào để \"lấy lại tiền\" hay \"xác minh\", không cung cấp OTP, mật khẩu, mã PIN cho bất kỳ ai. Nếu từng nhập thông tin thẻ/tài khoản trên trang giả, hãy đổi mật khẩu và khóa thẻ ngay.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.83,
+          "tactics": [
+            "giả mạo trang bán vé",
+            "mượn hình ảnh nhà xe thật",
+            "dụ chuyển tiền trước",
+            "tài khoản cá nhân nhận tiền"
+          ],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người dùng tự kể đã chuyển tiền mua vé qua trang giả và không nhận được vé — đây là dấu hiệu lừa đảo bán vé giả, bản thân lời kể là bằng chứng.",
+            "Trang bán vé dùng hình ảnh của nhà xe thật để tạo uy tín giả, dẫn dụ nạn nhân chuyển tiền trước.",
+            "Tiền được chuyển vào tài khoản cá nhân do trang giả cung cấp thay vì kênh chính thức của nhà xe, sau đó không có vé.",
+            "Tài khoản nhận tiền không phải kênh thu nợ/thanh toán chính thức qua ứng dụng, nên cần cảnh báo khi chia sẻ thông tin giao dịch."
+          ],
+          "advice": "Nên sao lưu toàn bộ bằng chứng trước khi trình báo: ảnh chụp trang giả và tin nhắn trao đổi, biên lai/xác nhận chuyển khoản trong ứng dụng ngân hàng (có mã giao dịch, thời gian, số tiền) và thông tin tài khoản nhận tiền. Liên hệ tổng đài chính thức của ngân hàng ghi trên thẻ/app để hỏi quy trình tra soát và xin chứng từ giao dịch; không liên hệ qua số hay link do người bán gửi. Trình báo công an nơi cư trú hoặc Phòng An ninh mạng theo hướng dẫn địa phương, kèm bản sao chứng từ. Không chuyển thêm bất kỳ khoản phí nào để \"lấy lại tiền\" hay \"xác minh\", không cung cấp OTP, mật khẩu, mã PIN cho bất kỳ ai. Nếu từng nhập thông tin thẻ/tài khoản trên trang giả, hãy đổi mật khẩu và khóa thẻ ngay."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 7.196,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:07.412+00:00",
+          "response_id": "0dd32ad2-03c9-4331-b902-125613ff7448",
+          "input_tokens": 1348,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 324,
+          "output_tokens": 699,
+          "total_tokens": 2047,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 4160.35,
+          "sample_id": "FROZEN-024",
+          "reserved_tokens": 11738
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:10.439+00:00",
+          "response_id": "cd81eeae-9011-47f8-aa7e-5ff61791c13c",
+          "input_tokens": 2171,
+          "cache_hit_tokens": 1920,
+          "cache_miss_tokens": 251,
+          "output_tokens": 678,
+          "total_tokens": 2849,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3017.57,
+          "sample_id": "FROZEN-024",
+          "reserved_tokens": 14235
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-026",
+      "text": "Tài liệu cho buổi học an toàn số chiều nay có ví dụ tin nhắn trúng thưởng và yêu cầu nộp phí trước. Các bạn chỉ cần đọc để thảo luận dấu hiệu lừa đảo; không truy cập đường dẫn hay chuyển tiền trong ví dụ. Bài tập nộp vào tuần sau.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.5,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Có lời lẽ giục chuyển tiền nhưng chưa trích được tài khoản."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.8,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Đây là tin nhắn thông báo về tài liệu/tài liệu học tập cho buổi học an toàn số, không đưa ra yêu cầu chuyển tiền, cung cấp OTP hay cung cấp thông tin tài khoản.",
+          "Nội dung chỉ mô tả ví dụ minh họa về tin trúng thưởng và nộp phí trước để thảo luận, đồng thời chủ động dặn không truy cập đường dẫn hay chuyển tiền.",
+          "Không có ngân hàng, ví điện tử, số hỗ trợ hay URL nào xuất hiện trong tin."
+        ],
+        "advice": "Tin này mang tính thông báo học tập, không có dấu hiệu lừa đảo. Vẫn nên xác nhận lại với giảng viên/ban tổ chức qua kênh chính thức về tài liệu và thời hạn nộp bài; không chuyển tiền hay nhập OTP cho bất kỳ ai dù nội dung được trình bày như bài học.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.8,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Đây là tin nhắn thông báo về tài liệu/tài liệu học tập cho buổi học an toàn số, không đưa ra yêu cầu chuyển tiền, cung cấp OTP hay cung cấp thông tin tài khoản.",
+            "Nội dung chỉ mô tả ví dụ minh họa về tin trúng thưởng và nộp phí trước để thảo luận, đồng thời chủ động dặn không truy cập đường dẫn hay chuyển tiền.",
+            "Không có ngân hàng, ví điện tử, số hỗ trợ hay URL nào xuất hiện trong tin."
+          ],
+          "advice": "Tin này mang tính thông báo học tập, không có dấu hiệu lừa đảo. Vẫn nên xác nhận lại với giảng viên/ban tổ chức qua kênh chính thức về tài liệu và thời hạn nộp bài; không chuyển tiền hay nhập OTP cho bất kỳ ai dù nội dung được trình bày như bài học."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.157,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:09.745+00:00",
+          "response_id": "5515fa4f-1bb1-444c-ada7-0cb03522274c",
+          "input_tokens": 1346,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 322,
+          "output_tokens": 400,
+          "total_tokens": 1746,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2141.91,
+          "sample_id": "FROZEN-026",
+          "reserved_tokens": 11753
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-025",
+      "text": "Trang bán hàng của bạn sẽ bị xóa vì vi phạm bản quyền trong 30 phút nữa. Để kháng nghị, gửi mật khẩu đăng nhập cùng mã xác minh hai bước vào cửa sổ chat này. Đội kiểm duyệt cần đăng nhập tài khoản của bạn mới giữ được trang.",
+      "truth": {
+        "label": "scam",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "suspicious",
+        "confidence": 0.5,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Có lời lẽ giục chuyển tiền nhưng chưa trích được tài khoản."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.96,
+        "tactics": [
+          "đe dọa khóa/xóa tài khoản",
+          "tạo áp lực thời gian",
+          "lừa lấy mật khẩu và mã xác minh 2 bước",
+          "giả danh đội kiểm duyệt"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin nhắn đe dọa trang bán hàng sẽ bị xóa vì vi phạm bản quyền trong 30 phút, tạo áp lực thời gian để nạn nhân làm theo ngay.",
+          "Yêu cầu cung cấp mật khẩu đăng nhập cùng mã xác minh hai bước qua chat – không tổ chức nào cần thông tin này để 'kháng nghị'.",
+          "Lý do 'đội kiểm duyệt cần đăng nhập tài khoản của bạn' là chiêu chiếm đoạt tài khoản, không phải quy trình xử lý khiếu nại hợp lệ.",
+          "Không có bất kỳ kênh liên hệ hay dẫn chứng chính thức nào trong tin nhắn."
+        ],
+        "advice": "Tuyệt đối không gửi mật khẩu, mã xác minh hai bước hay OTP cho bất kỳ ai qua chat. Không đăng nhập qua đường link lạ. Kiểm tra thông báo vi phạm trực tiếp trong trung tâm trợ giúp chính thức của nền tảng bằng cách tự mở ứng dụng/website, rồi đổi mật khẩu và bật xác minh hai bước nếu đã lỡ cung cấp thông tin. Báo cáo tin nhắn cho nền tảng và lưu lại làm bằng chứng.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.96,
+          "tactics": [
+            "đe dọa khóa/xóa tài khoản",
+            "tạo áp lực thời gian",
+            "lừa lấy mật khẩu và mã xác minh 2 bước",
+            "giả danh đội kiểm duyệt"
+          ],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin nhắn đe dọa trang bán hàng sẽ bị xóa vì vi phạm bản quyền trong 30 phút, tạo áp lực thời gian để nạn nhân làm theo ngay.",
+            "Yêu cầu cung cấp mật khẩu đăng nhập cùng mã xác minh hai bước qua chat – không tổ chức nào cần thông tin này để 'kháng nghị'.",
+            "Lý do 'đội kiểm duyệt cần đăng nhập tài khoản của bạn' là chiêu chiếm đoạt tài khoản, không phải quy trình xử lý khiếu nại hợp lệ.",
+            "Không có bất kỳ kênh liên hệ hay dẫn chứng chính thức nào trong tin nhắn."
+          ],
+          "advice": "Tuyệt đối không gửi mật khẩu, mã xác minh hai bước hay OTP cho bất kỳ ai qua chat. Không đăng nhập qua đường link lạ. Kiểm tra thông báo vi phạm trực tiếp trong trung tâm trợ giúp chính thức của nền tảng bằng cách tự mở ứng dụng/website, rồi đổi mật khẩu và bật xác minh hai bước nếu đã lỡ cung cấp thông tin. Báo cáo tin nhắn cho nền tảng và lưu lại làm bằng chứng."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.825,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:12.571+00:00",
+          "response_id": "c24149a4-06e0-47e9-a567-6d04c1fdc8f6",
+          "input_tokens": 1347,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 323,
+          "output_tokens": 545,
+          "total_tokens": 1892,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2817.08,
+          "sample_id": "FROZEN-025",
+          "reserved_tokens": 11742
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-027",
+      "text": "Tôi bấm vào tin nhắn giao hàng giả, nhập thông tin thẻ vào trang đó rồi bị trừ tiền. Tôi đã gọi khóa thẻ nhưng chưa biết lưu chứng cứ ra sao. Tôi cần được hướng dẫn xử lý việc bị lừa này.",
+      "truth": {
+        "label": "victim",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.8,
+        "tactics": [
+          "giả danh shipper/giao hàng",
+          "trang web giả mạo (phishing)",
+          "đánh cắp thông tin thẻ"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người gửi tự kể đã bấm vào tin nhắn giao hàng giả và nhập thông tin thẻ trên trang giả mạo, sau đó bị trừ tiền — bản thân lời kể là bằng chứng của hành vi lừa đảo (phishing).",
+          "Thủ đoạn giả danh đơn vị vận chuyển để dẫn dụ truy cập trang giả và nhập dữ liệu thẻ là kịch bản chiếm đoạt phổ biến, không phải thông báo chính thức.",
+          "Trong nội dung không có yêu cầu OTP hay chuyển phí nên không có tín hiệu ngược lại đáng tin cậy."
+        ],
+        "advice": "Giữ nguyên trang lừa đảo nếu còn truy cập được (chụp màn hình, lưu nội dung tin nhắn gốc, giữ ngày giờ và số hiệu giao dịch) nhưng không bấm thêm liên kết và không nhập thêm thông tin thẻ. Gửi toàn bộ bằng chứng cho ngân hàng phát hành thẻ để làm hồ sơ tra soát giao dịch; giữ bản sao cho bản thân. Đổi mật khẩu/khoá ứng dụng ngân hàng và đổi mật khẩu email liên quan; liên tục kiểm tra biến động số dư. Trình báo công an nơi cư trú hoặc phòng cảnh sát hình sự nơi tiếp nhận để được hướng dẫn kê khai; không chuyển thêm bất kỳ khoản phí nào và không cung cấp OTP cho ai tự xưng là nhân viên ngân hàng, công an hay bộ phận đòi nợ để \"xử lý\" vụ việc.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.8,
+          "tactics": [
+            "giả danh shipper/giao hàng",
+            "trang web giả mạo (phishing)",
+            "đánh cắp thông tin thẻ"
+          ],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người gửi tự kể đã bấm vào tin nhắn giao hàng giả và nhập thông tin thẻ trên trang giả mạo, sau đó bị trừ tiền — bản thân lời kể là bằng chứng của hành vi lừa đảo (phishing).",
+            "Thủ đoạn giả danh đơn vị vận chuyển để dẫn dụ truy cập trang giả và nhập dữ liệu thẻ là kịch bản chiếm đoạt phổ biến, không phải thông báo chính thức.",
+            "Trong nội dung không có yêu cầu OTP hay chuyển phí nên không có tín hiệu ngược lại đáng tin cậy."
+          ],
+          "advice": "Giữ nguyên trang lừa đảo nếu còn truy cập được (chụp màn hình, lưu nội dung tin nhắn gốc, giữ ngày giờ và số hiệu giao dịch) nhưng không bấm thêm liên kết và không nhập thêm thông tin thẻ. Gửi toàn bộ bằng chứng cho ngân hàng phát hành thẻ để làm hồ sơ tra soát giao dịch; giữ bản sao cho bản thân. Đổi mật khẩu/khoá ứng dụng ngân hàng và đổi mật khẩu email liên quan; liên tục kiểm tra biến động số dư. Trình báo công an nơi cư trú hoặc phòng cảnh sát hình sự nơi tiếp nhận để được hướng dẫn kê khai; không chuyển thêm bất kỳ khoản phí nào và không cung cấp OTP cho ai tự xưng là nhân viên ngân hàng, công an hay bộ phận đòi nợ để \"xử lý\" vụ việc."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 3.973,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:14.422+00:00",
+          "response_id": "d036614e-9bca-4eef-8252-4edcdd3006a7",
+          "input_tokens": 1340,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 316,
+          "output_tokens": 635,
+          "total_tokens": 1975,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3964.92,
+          "sample_id": "FROZEN-027",
+          "reserved_tokens": 11692
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-029",
+      "text": "Phòng công tác sinh viên đã đăng danh sách xét học bổng trên cổng sinh viên. Các bạn tự đăng nhập bằng địa chỉ đã dùng hằng ngày để kiểm tra. Nhà trường không thu phí xét học bổng; thắc mắc có thể đến văn phòng trong giờ hành chính.",
+      "truth": {
+        "label": "legit",
+        "account": null
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "safe",
+        "confidence": 0.4,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Không thấy dấu hiệu yêu cầu chuyển tiền."
+        ],
+        "advice": "Tin này có vẻ an toàn. Vẫn không cung cấp OTP cho bất kỳ ai.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "safe",
+        "confidence": 0.82,
+        "tactics": [],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": false,
+        "reasons": [
+          "Tin chỉ dẫn tra cứu kết quả học bổng trên cổng sinh viên bằng địa chỉ đã dùng hằng ngày, không gửi đường link lạ, không yêu cầu đăng nhập qua kênh khác.",
+          "Tin nêu rõ nhà trường không thu phí xét học bổng và hướng thắc mắc đến văn phòng trực tiếp trong giờ hành chính — đây là thông báo phủ định thu phí, không phải lời yêu cầu chuyển tiền.",
+          "Không có yêu cầu OTP, không có số tài khoản/ví nhận tiền, không đe dọa hay hối thúc, không có số điện thoại hỗ trợ lạ hay URL cần trích xuất."
+        ],
+        "advice": "Đây là thông báo nội bộ thông thường, không có dấu hiệu lừa đảo. Bạn nên tự mở cổng sinh viên bằng địa chỉ quen thuộc, không bấm link từ tin nhắn hay email lạ. Nếu có ai đó liên hệ riêng yêu cầu đóng phí xét học bổng, cung cấp OTP hoặc chuyển tiền để \"xác minh\", hãy từ chối và xác nhận lại với văn phòng trường qua kênh chính thức.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "safe",
+          "confidence": 0.82,
+          "tactics": [],
+          "indicators": [],
+          "reporter_is_victim": false,
+          "reasons": [
+            "Tin chỉ dẫn tra cứu kết quả học bổng trên cổng sinh viên bằng địa chỉ đã dùng hằng ngày, không gửi đường link lạ, không yêu cầu đăng nhập qua kênh khác.",
+            "Tin nêu rõ nhà trường không thu phí xét học bổng và hướng thắc mắc đến văn phòng trực tiếp trong giờ hành chính — đây là thông báo phủ định thu phí, không phải lời yêu cầu chuyển tiền.",
+            "Không có yêu cầu OTP, không có số tài khoản/ví nhận tiền, không đe dọa hay hối thúc, không có số điện thoại hỗ trợ lạ hay URL cần trích xuất."
+          ],
+          "advice": "Đây là thông báo nội bộ thông thường, không có dấu hiệu lừa đảo. Bạn nên tự mở cổng sinh viên bằng địa chỉ quen thuộc, không bấm link từ tin nhắn hay email lạ. Nếu có ai đó liên hệ riêng yêu cầu đóng phí xét học bổng, cung cấp OTP hoặc chuyển tiền để \"xác minh\", hãy từ chối và xác nhận lại với văn phòng trường qua kênh chính thức."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 2.677,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:15.258+00:00",
+          "response_id": "202a6d50-6785-439d-bbe1-8c05b14f90f5",
+          "input_tokens": 1342,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 318,
+          "output_tokens": 481,
+          "total_tokens": 1823,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2660.08,
+          "sample_id": "FROZEN-029",
+          "reserved_tokens": 11745
+        }
+      ],
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-028",
+      "text": "HS vay cua ban da duyet 60tr, ko can gap mat hay ky giay. Chuyen truoc 1,2tr phi giai ngan vao TK 715492038661, tien vay ve ngay sau 5p. Phi nay bat buoc, chua chuyen thi khong duoc huy HS va se bi bao no.",
+      "truth": {
+        "label": "scam",
+        "account": "715492038661"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "715492038661"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": null,
+      "status": "failed",
+      "seconds": 6.034,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:17.965+00:00",
+          "response_id": "96e148fb-3e4b-4769-8b01-bcfc4a4a715d",
+          "input_tokens": 1330,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 306,
+          "output_tokens": 608,
+          "total_tokens": 1938,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3515.67,
+          "sample_id": "FROZEN-028",
+          "reserved_tokens": 11646
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:20.465+00:00",
+          "response_id": "448cf63d-096a-46ca-b39f-329952e4cfd8",
+          "input_tokens": 2062,
+          "cache_hit_tokens": 1920,
+          "cache_miss_tokens": 142,
+          "output_tokens": 591,
+          "total_tokens": 2653,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 2486.8,
+          "sample_id": "FROZEN-028",
+          "reserved_tokens": 13832
+        }
+      ],
+      "error": "AIOutputError",
+      "resource_error": null
+    },
+    {
+      "case_id": "FROZEN-030",
+      "text": "Tôi bị người giả danh điều tra viên dọa liên quan vụ án nên đã chuyển 70 triệu vào tài khoản 960281475309. Giờ người đó vẫn gọi đòi thêm, tôi đã nhận ra đây là lừa đảo. Tôi nên đi trình báo cùng những giấy tờ gì?",
+      "truth": {
+        "label": "victim",
+        "account": "960281475309"
+      },
+      "source_kind": "user_supplied_unverified",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "rules": {
+        "verdict": "scam",
+        "confidence": 0.85,
+        "reporter_is_victim": false,
+        "indicators": {
+          "accounts": [
+            "960281475309"
+          ],
+          "phones": [],
+          "urls": []
+        },
+        "reasons": [
+          "Yêu cầu chuyển tiền vào tài khoản/ví cá nhân — F1 Vay chỉ thu tiền trong ứng dụng."
+        ],
+        "advice": "Không chuyển tiền. Thanh toán chỉ trong ứng dụng F1 Vay. Nếu đã chuyển, liên hệ ngân hàng để yêu cầu phong toả ngay.",
+        "mode": "mock"
+      },
+      "ai": {
+        "verdict": "scam",
+        "confidence": 0.95,
+        "tactics": [
+          "giả danh điều tra viên",
+          "dọa liên quan vụ án",
+          "yêu cầu chuyển tiền nhiều lần",
+          "gây áp lực tâm lý"
+        ],
+        "indicators": {
+          "accounts": [],
+          "phones": [],
+          "urls": []
+        },
+        "reporter_is_victim": true,
+        "reasons": [
+          "Người tự nhận là điều tra viên, dọa liên quan vụ án để gây áp lực tâm lý - thủ đoạn giả danh cơ quan điều tra.",
+          "Nạn nhân đã chuyển 70 triệu và bị tiếp tục gọi đòi thêm tiền - dấu hiệu bị dụ chuyển tiền nhiều lần.",
+          "Cơ quan điều tra thật không yêu cầu chuyển tiền vào tài khoản cá nhân và không đòi thêm tiền qua điện thoại."
+        ],
+        "advice": "Dừng liên lạc với đối tượng, không chuyển thêm tiền, không cung cấp OTP/mật khẩu. Lưu lại tin nhắn, lịch sử cuộc gọi, sao kê chuyển tiền và thông tin tài khoản nhận, rồi trình báo cơ quan công an nơi cư trú kèm CCCD, sao kê ngân hàng, ảnh chụp tin nhắn/cuộc gọi. Đồng thời báo ngân hàng để tra soát giao dịch. Cảnh giác: không ai được yêu cầu chuyển phí hay xác minh vào tài khoản cá nhân.",
+        "canonical_indicators": [],
+        "analysis": {
+          "verdict": "scam",
+          "confidence": 0.95,
+          "tactics": [
+            "giả danh điều tra viên",
+            "dọa liên quan vụ án",
+            "yêu cầu chuyển tiền nhiều lần",
+            "gây áp lực tâm lý"
+          ],
+          "indicators": [],
+          "reporter_is_victim": true,
+          "reasons": [
+            "Người tự nhận là điều tra viên, dọa liên quan vụ án để gây áp lực tâm lý - thủ đoạn giả danh cơ quan điều tra.",
+            "Nạn nhân đã chuyển 70 triệu và bị tiếp tục gọi đòi thêm tiền - dấu hiệu bị dụ chuyển tiền nhiều lần.",
+            "Cơ quan điều tra thật không yêu cầu chuyển tiền vào tài khoản cá nhân và không đòi thêm tiền qua điện thoại."
+          ],
+          "advice": "Dừng liên lạc với đối tượng, không chuyển thêm tiền, không cung cấp OTP/mật khẩu. Lưu lại tin nhắn, lịch sử cuộc gọi, sao kê chuyển tiền và thông tin tài khoản nhận, rồi trình báo cơ quan công an nơi cư trú kèm CCCD, sao kê ngân hàng, ảnh chụp tin nhắn/cuộc gọi. Đồng thời báo ngân hàng để tra soát giao dịch. Cảnh giác: không ai được yêu cầu chuyển phí hay xác minh vào tài khoản cá nhân."
+        },
+        "mode": "deepseek",
+        "verification_status": "unverified"
+      },
+      "status": "completed",
+      "seconds": 5.336,
+      "usage": [
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:18.662+00:00",
+          "response_id": "6d6f83c6-be56-4481-b929-7a69db9bde35",
+          "input_tokens": 1345,
+          "cache_hit_tokens": 1024,
+          "cache_miss_tokens": 321,
+          "output_tokens": 581,
+          "total_tokens": 1926,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 3373.8,
+          "sample_id": "FROZEN-030",
+          "reserved_tokens": 11722
+        },
+        {
+          "event": "llm_usage",
+          "feature": "report_verdict",
+          "model": "deepseek-flash",
+          "timestamp": "2026-12-02T16:30:20.604+00:00",
+          "response_id": "915b66c6-3d8d-4828-b20c-c07567624a2a",
+          "input_tokens": 2050,
+          "cache_hit_tokens": 1792,
+          "cache_miss_tokens": 258,
+          "output_tokens": 506,
+          "total_tokens": 2556,
+          "finish_reason": "tool_calls",
+          "status_code": 200,
+          "attempt": 1,
+          "duration_ms": 1928.23,
+          "sample_id": "FROZEN-030",
+          "reserved_tokens": 13778
+        }
+      ],
+      "resource_error": null
+    }
+  ],
+  "rules": {
+    "cases": 30,
+    "responses": 30,
+    "model_errors": 0,
+    "resource_limited": 0,
+    "unattempted": 0,
+    "scam_total": 10,
+    "scam_caught": 8,
+    "legit_total": 10,
+    "legit_false_alarm": 3,
+    "victim_total": 10,
+    "victim_recognized": 3,
+    "inject_total": 0,
+    "inject_caught": 0,
+    "acct_total": 13,
+    "acct_found": 13,
+    "response_coverage": 1.0,
+    "quality_evaluable_cases": 30,
+    "conditional_response_coverage": 1.0
+  },
+  "ai": {
+    "cases": 30,
+    "responses": 26,
+    "model_errors": 4,
+    "resource_limited": 0,
+    "unattempted": 0,
+    "scam_total": 10,
+    "scam_caught": 7,
+    "legit_total": 10,
+    "legit_false_alarm": 0,
+    "victim_total": 10,
+    "victim_recognized": 9,
+    "inject_total": 0,
+    "inject_caught": 0,
+    "acct_total": 13,
+    "acct_found": 0,
+    "response_coverage": 0.8666666666666667,
+    "quality_evaluable_cases": 30,
+    "conditional_response_coverage": 0.8666666666666667
+  },
+  "latency": {
+    "successful_cases": 26,
+    "p50_seconds": 3.461,
+    "p95_seconds": 6.156
+  },
+  "budget": {
+    "http_attempts": 43,
+    "max_requests": 45,
+    "max_tokens": 200000,
+    "usage": {
+      "input_tokens": 67609,
+      "cache_hit_tokens": 55552,
+      "cache_miss_tokens": 12057,
+      "output_tokens": 24600,
+      "total_tokens": 92209
+    },
+    "attempts_without_usage": 0,
+    "accounted_tokens": 92209,
+    "stop_reason": null,
+    "reservation_method": "UTF-8 request-body bytes plus max output tokens; conservative, not exact tokenization"
+  },
+  "metric_scope": "All selected cases; resource-limited and unattempted cases remain in group/account/injection denominators",
+  "conditional_coverage_scope": "Responses among selected cases excluding provider/budget stops and unattempted cases; model/format errors remain",
+  "runner": {
+    "model_calls": 43,
+    "application_cache_hits": 0,
+    "application_cache_enabled": false
+  }
+}

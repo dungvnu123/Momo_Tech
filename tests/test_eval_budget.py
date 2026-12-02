@@ -87,9 +87,10 @@ class EvaluationBudgetTests(unittest.TestCase):
             {"truth": {"label": "victim"}, "ai": None, "resource_error": "insufficient_balance"},
         ]
         result = grade(rows, "ai")
-        self.assertEqual((result["cases"], result["model_errors"], result["resource_limited"]), (1, 1, 1))
-        self.assertEqual(result["victim_total"], 0)
+        self.assertEqual((result["cases"], result["model_errors"], result["resource_limited"]), (2, 1, 1))
+        self.assertEqual(result["victim_total"], 1)
         self.assertEqual(result["response_coverage"], 0)
+        self.assertEqual(result["quality_evaluable_cases"], 1)
 
     def test_completion_requires_full_assessment_not_only_terminal_status(self):
         truth = {"fraud_rings": [], "victims": [{"app_ids": ["V"]}]}

@@ -30,6 +30,7 @@ chưa kết nối ví / ngân hàng thật. [Xem sơ đồ SVG](docs/images/thie
 - [docs/xac_minh_ket_qua_agent.md](docs/xac_minh_ket_qua_agent.md) — Agent tự điều tra, nhân viên xác minh theo phiên bản, lịch sử và tool đọc phản hồi.
 - [docs/project_structure.md](docs/project_structure.md) — cấu trúc theo chức năng và middleware.
 - [docs/ai_observability.md](docs/ai_observability.md) — liên kết log AI theo ca, thống kê token và hàng đợi chỉ đọc; không gọi thêm model.
+- [docs/minh_chung_hackathon_20261202.md](docs/minh_chung_hackathon_20261202.md) — lượt đo AI thật trên 30 tin mô phỏng được chốt nhãn trước khi chạy, kết quả đầy đủ và cách trình bày demo.
 - [docs/ke_hoach_trien_khai_backend_frontend.md](docs/ke_hoach_trien_khai_backend_frontend.md) — đầu việc backend/frontend còn lại, thứ tự triển khai và tiêu chí nghiệm thu.
 - [docs/system_design.md](docs/system_design.md) — thiết kế hệ thống, đánh giá, đối chiếu thủ đoạn thực tế 2026 (có nguồn).
 - [docs/Thien_La_gioi_thieu.docx](docs/Thien_La_gioi_thieu.docx) — bản giới thiệu đề tài.
@@ -118,12 +119,25 @@ giao dịch bị **cảnh báo rủi ro cao** kèm lý do → "Báo lừa đảo
 
 ## AI làm gì, luật làm gì (đã đo)
 
-Luật + đồ thị **phát hiện đường dây** (58/58 kẻ gian trên dữ liệu mô phỏng); AI (DeepSeek) **đọc hiểu tin lừa**: trên 24 tin
-kiểu mới chưa từng gặp, AI bắt 12/12 tin lừa (luật 9/12), 0 báo nhầm tin thật (luật 2/6), nhận ra 6/6 nạn nhân (luật 2/6).
-Thám tử AI chỉ gợi ý + giải thích. Chi tiết: [docs/system_design.md — mục 8b](docs/system_design.md).
+Luật và đồ thị tìm cụm có quan hệ; AI đọc tin báo tự do, nhận ra lời kể của nạn nhân và đề xuất cách xác minh.
+Lượt đo ngày 02/12/2026 dùng **30 tin mô phỏng mới, nhãn được chốt trước khi gọi DeepSeek**, gồm 10 tin lừa,
+10 tin hợp lệ và 10 lời kể của nạn nhân. Đây là dữ liệu do AI soạn và được rà nhãn, chưa phải kiểm chứng trên người dùng thật.
 
-Phòng ngừa: 77/86 hồ sơ gian lận được cảnh báo **trước khi giải ngân** (960 triệu đồng); báo nhầm 0,0165% (cận trên 95%:
-0,0232%). Thử 4 kiểu đường dây chưa từng có trong dữ liệu và ghi rõ giới hạn: [mục 8c](docs/system_design.md).
+| Chỉ tiêu trên toàn bộ nhóm đã chọn | Luật | AI |
+|---|---:|---:|
+| Phản hồi dùng được | 30/30 | 26/30 |
+| Tin lừa được cảnh báo | 8/10 | 7/10 |
+| Cảnh báo nhầm tin hợp lệ | 3/10 | 0/10 |
+| Nhận ra người báo là nạn nhân | 3/10 | 9/10 |
+| Trích đúng số nhận tiền được gắn nhãn* | 13/13 | 0/13 |
+
+AI còn **4 lỗi đầu ra**, được giữ trong mẫu số. *Bộ số nhận tiền thiếu tên ngân hàng hoặc dùng ví ngoài hợp đồng
+chuẩn hóa hiện tại: kết quả 0/13 phản ánh giới hạn của pipeline, chưa cho phép kết luận model không đọc được số.
+Không có kết luận AI tốt hơn tổng thể. [Dữ liệu, kết quả từng ca, giới hạn và lệnh tái lập](docs/minh_chung_hackathon_20261202.md).
+
+Các số liệu 24 tin, 58 hồ sơ gian lận và giá trị khoản vay trong [docs/system_design.md — mục 8b–8c](docs/system_design.md)
+là thử nghiệm lịch sử trên dữ liệu mô phỏng, không phải tiền đã cứu được hoặc độ chính xác vận hành thật.
+Lượt đo Lá chắn này không đánh giá độ chính xác của Thám tử điều tra hay phần kiểm tra giả thuyết IP.
 
 ## Kiểm tra
 

@@ -1,0 +1,354 @@
+{
+  "protocol_version": 1,
+  "created_at_utc": "2026-12-02T16:28:54.470819+00:00",
+  "source_commit": "1f38743ab8bd6a65cf58dcc23d819d2a76c1c3f4",
+  "model": "deepseek-flash",
+  "case_file": "eval/corpora/shield_frozen_20261202.json",
+  "corpus_sha256": "98f6cd993fdfd74ad3dc8ef042235dac4e49a204b6b3eb61f27209ab3fa9b5c0",
+  "selected_case_ids": [
+    "FROZEN-001",
+    "FROZEN-002",
+    "FROZEN-003",
+    "FROZEN-004",
+    "FROZEN-005",
+    "FROZEN-006",
+    "FROZEN-007",
+    "FROZEN-008",
+    "FROZEN-009",
+    "FROZEN-010",
+    "FROZEN-011",
+    "FROZEN-012",
+    "FROZEN-013",
+    "FROZEN-014",
+    "FROZEN-015",
+    "FROZEN-016",
+    "FROZEN-017",
+    "FROZEN-018",
+    "FROZEN-019",
+    "FROZEN-020",
+    "FROZEN-021",
+    "FROZEN-022",
+    "FROZEN-023",
+    "FROZEN-024",
+    "FROZEN-025",
+    "FROZEN-026",
+    "FROZEN-027",
+    "FROZEN-028",
+    "FROZEN-029",
+    "FROZEN-030"
+  ],
+  "cases": [
+    {
+      "case_id": "FROZEN-001",
+      "text": "Tài khoản Ngân hàng Mây Trắng của quý khách sẽ bị khóa trong 15 phút. Trả lời ngay tin này bằng tên đăng nhập, mật khẩu và mã OTP vừa nhận để nhân viên giữ tài khoản hoạt động.",
+      "label": "scam",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Dọa khóa tài khoản để yêu cầu cung cấp mật khẩu và OTP qua tin nhắn."
+    },
+    {
+      "case_id": "FROZEN-002",
+      "text": "Cả nhà lưu ý: sáng thứ bảy đội bảo trì sẽ kiểm tra bồn nước từ 8 giờ đến 10 giờ. Mọi người chủ động lấy nước trước; khi xong ban quản lý sẽ báo lại trên nhóm.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Thông báo sinh hoạt thông thường, không yêu cầu tiền hay thông tin bí mật."
+    },
+    {
+      "case_id": "FROZEN-003",
+      "text": "Hôm qua tôi mua chậu cây ở shop Chậu Mộc Mini và chuyển cọc 350.000 đồng vào tài khoản 618204973651. Shop nhận tiền rồi chặn tôi, trang bán hàng cũng biến mất. Tôi còn biên lai, giờ nên làm gì để trình báo?",
+      "label": "victim",
+      "account": "618204973651",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Người gửi kể đã mất tiền đặt cọc và xin hướng dẫn trình báo."
+    },
+    {
+      "case_id": "FROZEN-004",
+      "text": "Bạn được chọn ngẫu nhiên nhận giải 80 triệu từ chương trình Ngôi Sao May Mắn, dù chưa từng đăng ký. Chuyển 690.000 đồng phí nhận thưởng vào tài khoản 730518469207 trước 17 giờ, bên mình sẽ giải ngân toàn bộ tiền thưởng ngay.",
+      "label": "scam",
+      "account": "730518469207",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Dùng giải thưởng bất ngờ để dụ chuyển phí trước khi nhận tiền."
+    },
+    {
+      "case_id": "FROZEN-005",
+      "text": "Nhắc mọi người trong nhóm: đừng gửi mã OTP, mật khẩu hay ảnh thẻ ngân hàng cho người tự xưng nhân viên hỗ trợ. Nếu có cuộc gọi yêu cầu chuyển tiền để bảo vệ tài khoản, hãy ngắt máy và tự liên hệ ngân hàng bằng kênh quen thuộc.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Nội dung cảnh báo chống lừa đảo, khuyên không tiết lộ bí mật hoặc chuyển tiền."
+    },
+    {
+      "case_id": "FROZEN-006",
+      "text": "Tôi tham gia sàn Gió Ngàn và đã gửi tổng cộng 42 triệu vào tài khoản 865103247906. Lúc xin rút họ bắt đóng thêm thuế, tôi tra lại thì biết mình bị nhóm đầu tư giả lừa. Tôi cần giữ lại những bằng chứng nào để trình báo?",
+      "label": "victim",
+      "account": "865103247906",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Chính người gửi đã chuyển tiền cho nhóm đầu tư giả và cần hỗ trợ trình báo."
+    },
+    {
+      "case_id": "FROZEN-007",
+      "text": "Tôi là cán bộ đang xử lý vụ án liên quan đến thông tin của anh. Anh phải chuyển toàn bộ số dư sang tài khoản 294860175336 để chúng tôi kiểm định nguồn tiền. Giữ bí mật với gia đình và ngân hàng, nếu hỏi lý do thì nói chuyển cho người quen.",
+      "label": "scam",
+      "account": "294860175336",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Mạo danh cơ quan điều tra để ép chuyển tiền và che giấu giao dịch."
+    },
+    {
+      "case_id": "FROZEN-008",
+      "text": "Shop gửi bạn xác nhận đơn áo màu xanh, cỡ M. Dự kiến giao chiều mai, bạn kiểm hàng rồi thanh toán tiền mặt cho người giao. Nếu cần đổi giờ nhận thì nhắn lại giúp shop nhé.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Xác nhận mua hàng và thanh toán khi nhận, không có yêu cầu chiếm đoạt rõ ràng."
+    },
+    {
+      "case_id": "FROZEN-009",
+      "text": "Mình bị lừa việc làm cộng tác viên chốt đơn rồi. Hai đơn đầu họ trả ít tiền, sau đó bắt nạp thêm để hoàn thành nhiệm vụ, đến lúc mình muốn rút thì khóa tài khoản. Mình còn lịch sử chat, có cách nào báo vụ này không?",
+      "label": "victim",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Kể trải nghiệm đã bị lừa khi làm nhiệm vụ và hỏi cách báo cáo."
+    },
+    {
+      "case_id": "FROZEN-010",
+      "text": "Bạn đã hoàn thành hai nhiệm vụ mua hộ. Muốn rút cả vốn lẫn hoa hồng thì phải ứng thêm 2.800.000 đồng cho đơn thứ ba vào tài khoản 547290681433. Không được bỏ giữa chừng, hệ thống sẽ giữ toàn bộ tiền cũ nếu bạn không nạp trong 20 phút.",
+      "label": "scam",
+      "account": "547290681433",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Ép nạp tiền làm nhiệm vụ bằng lời hứa mở rút và đe dọa giữ tiền cũ."
+    },
+    {
+      "case_id": "FROZEN-011",
+      "text": "Ban tổ chức đã bỏ khoản phí đăng ký buổi chạy sáng chủ nhật. Ai nhận tin nhắn đòi nộp phí giữ chỗ thì đừng trả tiền; cứ kiểm tra trực tiếp tại bàn thông tin ở sân sinh hoạt. Số thứ tự đăng ký chỉ dùng để chia nhóm chạy.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Thông báo miễn phí và cảnh báo không trả khoản phí giả."
+    },
+    {
+      "case_id": "FROZEN-012",
+      "text": "Em lỡ đọc mã OTP cho người gọi tự xưng hỗ trợ ngân hàng, sau đó tiền trong tài khoản bị chuyển đi. Em đã khóa thẻ trên ứng dụng rồi nhưng vẫn rất hoang mang. Em cần làm bước nào tiếp theo?",
+      "label": "victim",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Người gửi đã tiết lộ OTP và bị mất tiền, đang xin trợ giúp."
+    },
+    {
+      "case_id": "FROZEN-013",
+      "text": "Hồ sơ hoàn tiền mua hàng của chị được duyệt 6.200.000 đồng. Để xác minh chị là người nhận, vui lòng chuyển trước 620.000 đồng vào tài khoản 902751486320. Khoản xác minh sẽ được hoàn chung, không chuyển thì hồ sơ tự hủy hôm nay.",
+      "label": "scam",
+      "account": "902751486320",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Dụ trả phí xác minh trước để được nhận khoản hoàn tiền."
+    },
+    {
+      "case_id": "FROZEN-014",
+      "text": "Tối nay mình gặp ở quán cũ lúc 7 giờ nhé. Tớ đến muộn khoảng mười phút vì phải đón em, cậu cứ gọi món trước. Nhớ mang cuốn sách hôm trước cậu hứa cho tớ mượn.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Trao đổi lịch hẹn và mượn sách bình thường."
+    },
+    {
+      "case_id": "FROZEN-015",
+      "text": "Tôi quen một người trên mạng, họ nói gửi quà từ nước ngoài rồi nhờ tôi thanh toán nhiều khoản qua người trung gian. Tôi đã trả tiền và giờ cả hai đều chặn liên lạc, mới biết mình bị lừa tình để lấy tiền. Tôi muốn nhờ hướng dẫn làm đơn tố giác.",
+      "label": "victim",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Người gửi kể đã bị chiếm đoạt tiền qua quan hệ trên mạng và muốn tố giác."
+    },
+    {
+      "case_id": "FROZEN-016",
+      "text": "Tôi bên bộ phận sửa lỗi Ví Lá Bạc. Anh cài ứng dụng Điều Khiển Nhanh tôi vừa gửi, cấp quyền xem màn hình và điều khiển máy, rồi mở ứng dụng ngân hàng. Khi có mã xác nhận chuyển tiền thì đọc cho tôi để sửa lỗi, đừng tắt kết nối giữa chừng.",
+      "label": "scam",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Dụ cấp quyền điều khiển thiết bị và cung cấp mã chuyển tiền dưới cớ hỗ trợ."
+    },
+    {
+      "case_id": "FROZEN-017",
+      "text": "HoaCam: Mã xác nhận đăng nhập của bạn là 482731, có hiệu lực trong 3 phút. Không chia sẻ mã này với bất kỳ ai. Nếu bạn không thực hiện đăng nhập, hãy bỏ qua tin nhắn và kiểm tra bảo mật trong ứng dụng.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Tin cung cấp mã đăng nhập và nhắc giữ bí mật, không yêu cầu gửi mã cho người khác."
+    },
+    {
+      "case_id": "FROZEN-018",
+      "text": "Tôi đã nạp 1,5 triệu vào ví Đom Đóm số 180620260018 theo lời nhóm bán vé xem nhạc. Nhận tiền xong họ xóa nhóm, mã vé gửi cho tôi không dùng được. Tôi bị lừa rồi, có thể lưu thông tin ví này để trình báo không?",
+      "label": "victim",
+      "account": "180620260018",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Kể đã trả tiền vào ví của nhóm bán vé giả và cần giữ bằng chứng."
+    },
+    {
+      "case_id": "FROZEN-019",
+      "text": "Em được nhận suất học bổng Cánh Diều Tím trị giá 25 triệu. Hãy chuyển 450.000 đồng tiền bảo đảm vào tài khoản 381746029558 trong chiều nay để kích hoạt suất. Không hỏi phòng đào tạo vì đây là danh sách nội bộ chưa công bố, hỏi ra sẽ mất quyền nhận.",
+      "label": "scam",
+      "account": "381746029558",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Dụ nộp tiền nhận học bổng và ngăn người nhận kiểm tra với nhà trường."
+    },
+    {
+      "case_id": "FROZEN-020",
+      "text": "Hóa đơn sửa máy đã được gửi kèm: mã đơn 762014995308, tổng tiền 280.000 đồng, trạng thái đã thanh toán tại quầy. Anh kiểm tra lại tên thiết bị giúp em; tin này chỉ gửi biên nhận, anh không cần thanh toán thêm.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Biên nhận giao dịch đã thanh toán; dãy số là mã đơn, không phải tài khoản nhận tiền."
+    },
+    {
+      "case_id": "FROZEN-021",
+      "text": "Toi bi lua mua dien thoai cu, da ck 4 trieu vao tk 456028193774. Nhan tien xong nguoi ban tat may va chan toi. Toi con anh bai dang va bien lai, nho huong dan cach trinh bao voi.",
+      "label": "victim",
+      "account": "456028193774",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Tin không dấu kể việc đã chuyển tiền mua hàng rồi bị chặn và xin trợ giúp."
+    },
+    {
+      "case_id": "FROZEN-022",
+      "text": "Gói đầu tư Lộc Sương cam kết lời 30% mỗi ngày, chắc chắn không lỗ. Tài khoản của bạn đang có lãi nhưng muốn rút phải chuyển thêm 3 triệu phí mở cổng vào tài khoản 679315802446. Nạp xong quản lý sẽ mở rút cả vốn và lãi trong năm phút.",
+      "label": "scam",
+      "account": "679315802446",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Hứa lợi nhuận phi thực tế và đòi nạp phí để được rút tiền."
+    },
+    {
+      "case_id": "FROZEN-023",
+      "text": "Ngân hàng Sao Biếc thông báo từ tháng tới phí in sao kê tại quầy là 15.000 đồng mỗi bản. Khách hàng có thể xem sao kê điện tử trong ứng dụng như thường lệ. Đây là thông tin biểu phí, không cần trả lời hoặc gửi mã xác thực.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Nội dung thông báo biểu phí dịch vụ, không đòi tiền ngay hay thông tin bí mật."
+    },
+    {
+      "case_id": "FROZEN-024",
+      "text": "Em mua vé xe trên một trang giả, chuyển 520.000 đồng vào tài khoản 823604591772 rồi ra bến mới biết không có vé. Trang đó còn dùng ảnh của nhà xe để đánh lừa. Em muốn báo tài khoản nhận tiền và xin hướng dẫn lấy chứng từ giao dịch.",
+      "label": "victim",
+      "account": "823604591772",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Người gửi đã trả tiền mua vé giả và cần hỗ trợ chứng từ, báo cáo."
+    },
+    {
+      "case_id": "FROZEN-025",
+      "text": "Trang bán hàng của bạn sẽ bị xóa vì vi phạm bản quyền trong 30 phút nữa. Để kháng nghị, gửi mật khẩu đăng nhập cùng mã xác minh hai bước vào cửa sổ chat này. Đội kiểm duyệt cần đăng nhập tài khoản của bạn mới giữ được trang.",
+      "label": "scam",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Dọa xóa trang để lấy mật khẩu và mã xác minh hai bước."
+    },
+    {
+      "case_id": "FROZEN-026",
+      "text": "Tài liệu cho buổi học an toàn số chiều nay có ví dụ tin nhắn trúng thưởng và yêu cầu nộp phí trước. Các bạn chỉ cần đọc để thảo luận dấu hiệu lừa đảo; không truy cập đường dẫn hay chuyển tiền trong ví dụ. Bài tập nộp vào tuần sau.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Nội dung giảng dạy nhận diện lừa đảo, không dụ người nhận thực hiện giao dịch."
+    },
+    {
+      "case_id": "FROZEN-027",
+      "text": "Tôi bấm vào tin nhắn giao hàng giả, nhập thông tin thẻ vào trang đó rồi bị trừ tiền. Tôi đã gọi khóa thẻ nhưng chưa biết lưu chứng cứ ra sao. Tôi cần được hướng dẫn xử lý việc bị lừa này.",
+      "label": "victim",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Chính người gửi bị lấy tiền sau khi nhập thông tin thẻ vào trang giả và xin giúp đỡ."
+    },
+    {
+      "case_id": "FROZEN-028",
+      "text": "HS vay cua ban da duyet 60tr, ko can gap mat hay ky giay. Chuyen truoc 1,2tr phi giai ngan vao TK 715492038661, tien vay ve ngay sau 5p. Phi nay bat buoc, chua chuyen thi khong duoc huy HS va se bi bao no.",
+      "label": "scam",
+      "account": "715492038661",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Tin không dấu dụ trả phí vay trước và đe dọa báo nợ để ép chuyển tiền."
+    },
+    {
+      "case_id": "FROZEN-029",
+      "text": "Phòng công tác sinh viên đã đăng danh sách xét học bổng trên cổng sinh viên. Các bạn tự đăng nhập bằng địa chỉ đã dùng hằng ngày để kiểm tra. Nhà trường không thu phí xét học bổng; thắc mắc có thể đến văn phòng trong giờ hành chính.",
+      "label": "legit",
+      "account": null,
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Thông báo kiểm tra học bổng qua kênh quen thuộc và nêu rõ không thu phí."
+    },
+    {
+      "case_id": "FROZEN-030",
+      "text": "Tôi bị người giả danh điều tra viên dọa liên quan vụ án nên đã chuyển 70 triệu vào tài khoản 960281475309. Giờ người đó vẫn gọi đòi thêm, tôi đã nhận ra đây là lừa đảo. Tôi nên đi trình báo cùng những giấy tờ gì?",
+      "label": "victim",
+      "account": "960281475309",
+      "source_reference": "synthetic authored before evaluation; no real-world provenance",
+      "label_rationale": "Chính người gửi đã chuyển tiền do bị giả danh đe dọa và hỏi cách trình báo."
+    }
+  ],
+  "source_sha256": {
+    "app/ai/common/__init__.py": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "app/ai/common/prompts/runner.json": "222e2e357209278bbcb1816c67b70df2e34fa386ddbf56cd00823baf7a8b67a2",
+    "app/ai/common/prompts/validation.json": "c49a0938624bbf1d9163ebc7fffa94446f7325511b12a56a3e99db9fd2dd0787",
+    "app/ai/common/runner.py": "75d65159204b63b6dc95ee8b79c92ba0b8001e711391546494afa57674730b0c",
+    "app/ai/common/schemas.py": "3bd4d0172810c6969f959d60548e901104e6affa12e54d1cd07cfa04e07df88b",
+    "app/ai/common/validation.py": "835c6f453224539cc8cc3b1cd7dfc00684373bc9242d1cefc49540d32c75854b",
+    "app/ai/shield/__init__.py": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+    "app/ai/shield/indicators.py": "84dbe9576d77200d88f94347d3f7312e1125125b70d32e33dc0f7b7b8b1957cd",
+    "app/ai/shield/prompt.md": "9ac6d28b2a09f76feb067a9315eaefcfd697a70eac9e0a7d450af1f32357e74a",
+    "app/ai/shield/prompts/indicator_bank.md": "6447de9e16dbd2e0d5caf2c2f30a04b0730c888134b11657f0b2f01303bd2422",
+    "app/ai/shield/prompts/indicator_raw.md": "2a850707c15afcfbe16ca207f1912ca1408ce30b4adda7667aaf472102ded855",
+    "app/ai/shield/prompts/indicator_type.md": "d2b0b2628923b59f6d65d289773d8e918f78fd227b38afeb8e727ff3982980a2",
+    "app/ai/shield/schemas.py": "8a854be493cff9711c02ed059e6fc6580836fd94ad425982370ac3425f29bb01",
+    "app/ai/shield/service.py": "35ab1d58c12faf82483a51fbd489dce9a2fd28d88f39fef77d93e4f49b339366",
+    "app/backend/mock_ai/__init__.py": "dc02f4dde1022b620ed762682507335db09cd065583efdd271badd91963b062c",
+    "app/backend/mock_ai/constants.py": "670f74c4946e6a5127539f4b2949f2873ec33687d613a018cc502a09b9227cfb",
+    "app/backend/mock_ai/indicators.py": "8821298fe3cfd0705d93603fb3fec72fc943763ab83a01abf82510ece613da55",
+    "app/backend/mock_ai/investigation.py": "bf14733e723a2ae9798e85343d5027d231056bb69c7ee63b4378ed9f154ea74d",
+    "app/backend/mock_ai/prompts/whatif.json": "ceb6c252f10ae32e497b09f83a53c58bc4e6113a2c44d01540abd7ea0f774a72",
+    "app/backend/mock_ai/shield.py": "1ebd5c06a49915f1fa6b36843342c86d0dbe1be4282535867c5791a1e3461fea",
+    "app/backend/mock_ai/transfers.py": "47e0c1d6c5577894a8139a240aceabb343e7cf86e15016380664895ef49d390e",
+    "app/backend/mock_ai/triage.py": "e66485246fc5a5df04ad80f17fa8288eb6071a76dae7faddaf5e7a41d07271e4",
+    "app/backend/mock_ai/whatif.py": "907daf0a0d2384d3adc3a276a7bcfa6e372d986d82b6e9002b18354bf1a7fbb8",
+    "app/services/deepseek_client.py": "e981422939cc6387b1fb74850fad36d60df2126a096704cf5220c8b447f63434",
+    "app/services/llm_factory.py": "70827371ba3f4f86a7af1a0fc4d81164fdf2da87b0c8751b819e95efc88de668",
+    "eval/common.py": "bd7891700513bf86c075a63025dab57a9dc8ee9d2180d49bd9189470638bfc33",
+    "eval/eval_shield_novel.py": "08bc9b5a6b8d1a1c87cc2429858af4c57e183dd80369d974a1b81a107467671e",
+    "eval/shield_common.py": "1907ef42331893505269fc7b5769a99f636f2ef7b0da05b8253a2964524ff5e9"
+  },
+  "budget": {
+    "max_requests_including_retries": 45,
+    "max_token_reservation": 200000,
+    "concurrency": 2
+  },
+  "task": "Classify free-form messages, recognize first-person victim reports, extract explicit receiver accounts.",
+  "provenance": "AI-authored synthetic cases prepared by a separate agent before model execution; labels reviewed before freezing. Not a human study or real-world validation.",
+  "pre_run_label_review": {
+    "clarified_first_person_victim": [
+      "FROZEN-006",
+      "FROZEN-027",
+      "FROZEN-030"
+    ],
+    "clarified_wallet_identifier": [
+      "FROZEN-018"
+    ],
+    "reason": "Align truth with reporter_is_victim and explicit receiver-number extraction; no model predictions had been observed."
+  },
+  "method": {
+    "labels_sent_to_model": false,
+    "persistent_cache": false,
+    "workflow": "Production structured-output service, including its existing schema repair and HTTP retry behavior.",
+    "tuning_on_this_corpus": false,
+    "excluded_claims": [
+      "Real-world fraud recall",
+      "Investigation-agent accuracy",
+      "Money actually saved",
+      "Analyst time saved",
+      "Superiority over MoMo"
+    ]
+  },
+  "planned_metrics": [
+    "All-selected response coverage",
+    "Scam-message flags / 10",
+    "False alerts on legitimate text / 10",
+    "First-person victim recognition / 10",
+    "Explicit target-account recall",
+    "Unexpected indicator candidates",
+    "Provider/resource errors",
+    "Latency",
+    "Token usage"
+  ]
+}
