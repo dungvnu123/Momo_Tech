@@ -58,8 +58,10 @@ trước/sau, ai bị tách khỏi cụm, căn cứ nào còn lại. Dữ liệu
 
 - [ ] Đo lại trên `build.py` sạch, ghi `docs/system_design.md` mục **8e. Kiểm tra giả thuyết** (kèm giới hạn ở trên).
 - [ ] Nhãn "Mong manh" trên thẻ hàng đợi (API đã trả `robustness`; chưa vẽ tag trong `queue.js::alertItem` — Dũng đề nghị để sau).
-- [ ] Rào chắn xác minh: Dũng đề nghị để sau. Đã làm + có test, chỉ kích hoạt với cảnh báo mong manh + xác nhận nghi tham gia.
-  Nếu muốn tắt cho demo: bỏ 1 dòng `fragile_guard(alert, case, body)` trong `add_review`.
+- [x] Rào chắn xác minh: **chốt GIỮ** (02/12) — chỉ chặn cảnh báo mong manh + xác nhận nghi tham gia khi thiếu bằng chứng độc lập;
+  các ca khác xác minh bình thường. Tắt khi cần: bỏ 1 dòng `fragile_guard(alert, case, body)` trong `add_review`.
+- [x] Chip bỏ thử: **chốt để đủ các nhóm dấu hiệu** cảnh báo đang có (chạy bằng luật, không tốn AI). Nút "Để AI giải thích" (plan AI)
+  chỉ làm cho IP trước.
 
 ## Demo
 
