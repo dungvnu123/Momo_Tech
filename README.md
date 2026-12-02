@@ -177,6 +177,45 @@ Chỉ bật `THIENLA_BEHIND_PROXY=1` khi chạy sau reverse proxy do mình quả
 - [x] PostgreSQL + Docker, app ví khách, mô phỏng hoạt động
 - [ ] Triển khai online
 
+## Tài sản có sẵn, bên thứ ba và công cụ AI
+
+Khai báo theo quy định sở hữu trí tuệ của cuộc thi. Phần không liệt kê dưới đây do đội tạo ra trong thời gian cuộc thi.
+
+**Tài sản có sẵn của thành viên đội**
+
+| Tài sản | Dùng vào | Ghi chú |
+|---|---|---|
+| [feature-flow](https://github.com/hoangvunghi/feature-flow) (v0.3.0) | Bộ vẽ và trình chiếu 21 luồng ở `/flows/` | Công cụ của thành viên đội, commit đầu 23/11/2026 — trước khi bắt đầu repo Thiên La (27/11/2026). Nội dung các luồng Thiên La (`flows/`) viết trong thời gian thi. |
+
+**Thư viện mã nguồn mở**
+
+| Thư viện | Phiên bản | Giấy phép |
+|---|---|---|
+| FastAPI | 0.165 | MIT |
+| Pydantic | 2.14 | MIT |
+| LangGraph | 1.2 | MIT |
+| Uvicorn | 0.54 | BSD-3-Clause |
+| HTTPX | 0.29 | BSD-3-Clause |
+| NetworkX | 3.7 | BSD-3-Clause |
+| python-dotenv | 1.2 | BSD-3-Clause |
+| psycopg | 3.3 | LGPL-3.0 (dùng như thư viện, không sửa mã) |
+| Cytoscape.js | 3.30.2 | MIT |
+| three.js | r160 | MIT |
+| Lenis | 1.1.18 | MIT |
+| GSAP + ScrollTrigger | 3.12.5 | GSAP Standard License (miễn phí, kể cả dùng thương mại) |
+| PostgreSQL | 16 (Docker) | PostgreSQL License |
+
+**Phông chữ:** Be Vietnam Pro, Inter Tight — SIL Open Font License 1.1 (qua Google Fonts).
+
+**Dịch vụ bên thứ ba:** DeepSeek API — model AI chạy trong sản phẩm (Lá chắn, kiểm tra chuyển tiền, chatbot, Thám tử),
+dùng theo điều khoản của DeepSeek. Thiếu key thì sản phẩm tự chạy bằng bản luật.
+
+**Công cụ AI hỗ trợ phát triển:** Claude Code (Anthropic) — hỗ trợ viết code, tài liệu và kiểm thử. Đội chịu trách nhiệm
+về thiết kế, các tín hiệu phát hiện, cách đo và toàn bộ nội dung đã nộp.
+
+**Dữ liệu:** 100% mô phỏng, tự sinh bằng `gen_data.py` (seed cố định). Thương hiệu "F1 Vay" là hư cấu; không dùng dữ liệu
+khách hàng, dữ liệu nội bộ của tổ chức nào hay tên ngân hàng thật.
+
 ## Môi trường phát triển
 
 Toàn bộ dự án dùng **uv**, Python **3.12** (xem `.python-version`). Khai báo
