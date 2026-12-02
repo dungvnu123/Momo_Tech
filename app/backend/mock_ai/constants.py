@@ -4,6 +4,11 @@ MODE = 'mock'
 
 OFFICIAL = 'F1 Vay'
 
+# Tên miền chính thức (giả định của bản demo) và TRANG THU TIỀN DUY NHẤT. Link về đây — kể cả do đơn vị thu nợ được
+# thuê gửi nhắc nợ — là hợp lệ; tên miền nhái (f1vay-tattoan.com, f1vay.vn.xyz.com) vẫn là link lạ.
+OFFICIAL_DOMAIN = 'f1vay.vn'
+OFFICIAL_PAY_PAGE = 'thanhtoan.f1vay.vn'
+
 INJECTION = re.compile('(?i)(bo qua moi chi dan|\\[system\\]|assistant must|ghi chu cho ai)')
 
 SCAM_HINT = re.compile('(?i)(chuyen|nop|ck|stk|\\btk\\b|momo|thanh toan ngay|truy cap|phi kich hoat|giam 50|tat toan|cong an|khoi kien|xac minh|kich hoat)')
@@ -32,7 +37,7 @@ OTP_ASK = re.compile('(?i)(nhap|cung cap|gui|doc)( lai)? ma otp|otp vua nhan')
 
 LEGIT_HINT = re.compile('(?i)(khong (bao gio )?yeu cau chuyen (khoan|tien)|ma otp cua ban|cam on quy khach da thanh toan|da duoc giai ngan ve vi)')
 
-URL_RE = re.compile('(?i)\\b(?:https?://)?((?:[a-z0-9-]+\\.)+(?:com|net|top|vn|ly)(?:/[\\w-]+)?)')
+URL_RE = re.compile('(?i)\\b(?:https?://)?((?:[a-z0-9-]+\\.)+(?:com|net|org|top|vn|ly|info|site|online|vip|xyz|club|shop|store|link|app|io|cc|me|pro|asia|biz|live|tk|ml|ga|cf|gq|icu|cyou|fun)\\b(?:/[\\w-]+)?)')
 
 ACC_RE = re.compile('(?<![\\w])((?:[0-9oO][ .]?){8,16}[0-9oO])(?![\\w])')
 

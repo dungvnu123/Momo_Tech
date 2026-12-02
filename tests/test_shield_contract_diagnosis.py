@@ -105,3 +105,15 @@ class ShieldReceiverTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ModelLeadMismatchTests(unittest.TestCase):
+    """Model ghi lệch danh sách số chưa xác minh (sai loại/đoạn chữ) không được làm hỏng cả lượt — hệ thống tự tính lại."""
+
+    def test_mismatched_model_leads_are_recomputed_not_rejected(self):
+        text = "Tôi đã nạp 1,5 triệu vào ví Đom Đóm số 180620260018 theo lời nhóm bán vé. Tôi bị lừa rồi."
+        from app.ai.shield.schemas import UnresolvedReceiver
+        wrong = UnresolvedReceiver(kind="bank_account", raw="ví Đom Đóm số 180620260018", number="180620260018")
+        view = analyze(text, unresolved_receivers=[wrong])
+        self.assertEqual([v["number"] for v in view["unresolved_receivers"]], ["180620260018"])
+        self.assertNotEqual(view["unresolved_receivers"][0]["raw"], wrong.raw)

@@ -56,9 +56,12 @@ def _explicit_other_bank(bank, text, mention):
 
 def validate_report(result, text):
     mentions = receiver_mentions(text)
-    leads = unresolved_receivers(mentions)
-    if any(item not in leads for item in getattr(result, "unresolved_receivers", ())):
-        raise ValueError("Số nhận tiền chưa xác minh phải khớp loại và đoạn số trong tin báo.")
+    # Chỉ từ chối khi model BỊA số (không phải số nhận tiền nào trong tin, vd lấy mã OTP). Lệch loại/đoạn chữ thì bỏ qua:
+    # cuối hàm danh sách này luôn được tính lại từ chính văn bản. Trước đây bắt khớp y hệt làm 7/7 ca AIOutputError
+    # (đều là tin có số thiếu tên ngân hàng) dù kết quả của model bị ghi đè.
+    lead_numbers = {lead.number for lead in unresolved_receivers(mentions)}
+    if any(item.number not in lead_numbers for item in getattr(result, "unresolved_receivers", ())):
+        raise ValueError("Số nhận tiền chưa xác minh phải là đoạn số có trong tin báo.")
     scoped = []
     qualified_other_mentions = set()
     for index, indicator in enumerate(result.indicators):

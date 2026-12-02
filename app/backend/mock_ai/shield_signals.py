@@ -1,0 +1,148 @@
+# path: app/backend/mock_ai/shield_signals.py
+"""Luật dự phòng của Lá chắn theo Ý ĐỊNH, không theo câu chữ một kịch bản.
+
+Tin lừa = LỜI YÊU CẦU (chuyển tiền, đưa mã/mật khẩu, bấm link, cài app, liên hệ ngoài kênh) đi cùng một CÁI CỚ
+(giả danh cơ quan, dọa khóa/phạt, quà/lãi hời, đòi phí mới cho nhận, người thân gặp nạn, vay dễ).
+Lời kể nạn nhân = MẤT TIỀN/LÀM THEO đi cùng HẬU QUẢ (bị chặn, mất liên lạc, không rút được, cần giúp).
+Câu cảnh báo kiểu "không chia sẻ OTP", "không thu qua tài khoản cá nhân" bị loại trước khi xét.
+Tất cả chạy trên văn bản đã bỏ dấu, chữ thường.
+"""
+import re
+
+_W = r"(?:[^.!?;\n]|\.(?=\d)){0,60}?"   # khoảng chữ ngắn trong cùng một vế câu (dấu chấm trong số tiền không ngắt câu)
+
+# Câu phủ định/cảnh báo: xoá cả cụm "không … <hành động>" để không bị đọc thành lời yêu cầu.
+NEGATION = re.compile(
+    r"\b(?:khong|dung|chang|chua|tuyet doi khong|nghiem cam|khong bao gio|khong can|khong phai|never|do not|don't)\b"
+    r"[^.!?;,\n]{0,80}")   # phủ định dừng ở dấu phẩy: "nếu không phải bạn, hãy gọi 09…" vẫn là lời yêu cầu
+
+PAYMENT_VERB = r"(?:chuyen|nop|dong|nap|thanh toan|dat coc|coc|ck|gui tien|ung (?:truoc|them|tien)|tra truoc|mua don|send|pay|transfer|purchase|buy)"
+PERSONAL_DEST = re.compile(r"\b(?:stk|so tk|\btk\b|so tai khoan|tai khoan|vi|momo|zalopay|qua so|vao so)\b")
+# Tiền phải là đối tượng của động từ: "nộp bài tập" không phải nộp tiền.
+MONEY = (r"(?:tien|phi|fee|thue|coc|so du|toan bo|vnd|usd|\d[\d.,]*\s?(?:k|d|vnd|dong|tr|trieu|nghin|ngan|cu|xu|m)\b|"
+         r"stk|so tk|\btk\b|so tai khoan|tai khoan|vi|momo|zalopay|qua so|vao so|don (?:mau|hang)|account|wallet|\$\s?\d+|kit|payment link)")
+PAY_ASK = re.compile(r"\b" + PAYMENT_VERB + r"\b" + _W + MONEY + r"|" + MONEY + _W + r"\b" + PAYMENT_VERB + r"\b")
+CRED_ASK = re.compile(
+    r"\b(?:cung cap|doc|gui|nhap|cho biet|tra loi|bao|send|enter|provide|share)\b" + _W +
+    r"\b(?:otp|ma xac (?:thuc|nhan|minh)|ma \d so|mat khau|password|cvv|so the|thong tin the|ma pin|"
+    r"recovery phrase|seed phrase|\d+-word|ten dang nhap|ma (?:so )?gom \d|ma \d chu so|ma (?:so )?vua (?:nhan|gui)|"
+    r"ma (?:so )?gui ve|day so (?:tren|o) man hinh|ma tren man hinh)\b"
+    r"|\b(?:otp|mat khau|ma xac (?:thuc|nhan|minh))\b" + _W + r"\b(?:cho (?:toi|em|minh|nhan vien|tong dai)|vao (?:cua so|day))")
+REMOTE = re.compile(r"\.apk\b|tro nang|dieu khien (?:may|tu xa)|chia se man hinh|xem man hinh|anydesk|teamviewer|ultraviewer"
+                    r"|\*\d{2,4}[*#\d]*#")
+LINK_ASK = re.compile(r"\b(?:truy cap|bam (?:vao )?(?:link|duong dan)|vao link|click|cai (?:dat )?(?:app|ung dung)|tai ve|"
+                      r"dang nhap (?:tai|qua|vao)|cap nhat (?:thong tin )?(?:tai|qua|ngay tai)|"
+                      r"(?:xac nhan|xac thuc|khang nghi|kiem tra|update|verify|confirm)\b[^.!?;\n]{0,60}?\b(?:tai|qua|at|via|o)\s+[a-z0-9-]+\.[a-z]{2,})\b")
+CONTACT_ASK = re.compile(r"\b(?:ib|inbox|ket ban|nhan tin|lien he|lien lac|goi)\b" + _W + r"\b(?:zalo|telegram|tele|messenger|nhan vien|tro ly|so)\b"
+                         r"|\b(?:zalo|telegram)\b\s*[@0-9]"
+                         r"|\b(?:goi|lien he|lien lac|nhan tin)\b(?: ngay)?(?: cho)?(?: so)? ?0[3-9]\d")   # số di động cá nhân, không phải tổng đài 1900/1800
+
+PRETEXTS = {
+    "authority": r"\b(?:cong an|toa an|vien kiem sat|dieu tra vien|can bo|co quan|cuc thue|chi cuc thue|csgt|canh sat|"
+                 r"dien luc|evn|vneid|hai quan|customs|ngan hang nha nuoc|bo phan (?:ho tro|ky thuat|sua loi)|"
+                 r"nhan vien (?:ngan hang|ho tro|tai chinh|tong dai)|support|tong dai vien|ben tai chinh)\b",
+    "threat": r"\b(?:(?:bi|se bi|sap bi) (?:khoa|thu hoi|cat|dong bang|xoa|phong toa|ban)|het hieu luc|frozen|suspended|"
+              r"trieu tap|lenh bat|phat nguoi|vi pham|no xau|rua tien|ma tuy|vu an|khoi kien|"
+              r"trong \d+ ?(?:phut|gio|h|p)\b|truoc \d+ ?(?:h|gio)|within \d+|giu bi mat|khong (?:duoc )?noi voi|dung goi)\b",
+    "reward": r"\b(?:trung (?:thuong|giai)|giai (?:nhi|nhat|ba)|qua tang|tri an|hoan (?:tien|thue|ve)|duoc hoan|refund|"
+              r"nang han muc|da duoc (?:duyet|phe duyet)|duyet (?:roi|\d)|hoa hong|lai \d+ ?%|loi \d+ ?%|cam ket|hoan von|"
+              r"viec nhe|ctv|cong tac vien|nhiem vu|keo|vip|xa kho|gia soc|hoc bong|lucky|prize|"
+              r"trung suat|suat (?:mien phi|uu dai)|tang voucher|voucher \d|lai suat 0|0% lai|tro cap|"
+              r"congratulations|you have been selected|been selected|\$\d+ ?/ ?day|kiem \d|ngay kiem)\b",
+    "fee_gate": r"\bde (?:xac minh|kich hoat|chung minh|bao ve tai khoan|mo khoa|giai ngan|nang han muc)\b"
+                r"|\bxac minh (?:ho so|tai khoan|danh tinh|thong tin|nguon tien)\b"
+                r"|\b(?:phi|thue|tien coc|dat coc|bao dam|bao hiem|bao lanh|mo khoa|kich hoat|chung minh|xac minh|giu cho|"
+                r"giu may|giu lich|giu suat|clearance fee|starter kit)\b" + _W +
+                r"\b(?:de|moi|thi|roi|truoc|sau do)\b" + _W +
+                r"\b(?:nhan|giai ngan|rut|hoan|giu|kich hoat|mo|duoc|ve|tra)\b"
+                r"|\b(?:phi|thue)\b" + _W + r"\b(?:giai ngan|nhan thuong|nhan giai|van chuyen|mo khoa|kich hoat|ho so|xac minh|"
+                r"tham dinh|luu kho|dich vu)\b|\b(?:to start|de bat dau)\b",
+    "emergency": r"\b(?:cap cuu|benh vien|tai nan|bi bat|o don|dang mo|vien phi|dat coc mo|gap lam|hospital|"
+                 r"chuyen gap|can gap|gap \d|tien phat)\b",
+    "impersonate": r"\b(?:doi so (?:moi)?|so moi|het pin|dien thoai (?:hong|mat|het pin)|dt (?:\w+ )?het pin|"
+                   r"ban (?:cua|cung phong cua) (?:chong|vo|con|bo|me|anh|chi|em)|nho (?:anh|chi|em|a|c|chu|bac) (?:nhan|bao|chuyen))\b",
+    "fake_alert": r"\b(?:phat sinh giao dich|giao dich (?:la|bat thuong|dang ngo)|tai nuoc ngoai|neu khong phai (?:quy khach|ban)|"
+                  r"thiet bi la|dang nhap (?:tren|tu) thiet bi|payment failed|card details|account suspension)\b",
+    "easy_loan": r"\b(?:khong can the chap|ko can the chap|giai ngan trong ngay|chi can cccd|vay nhanh|phi ho so)\b",
+    "takeover": r"\b(?:bi chiem (?:zalo|facebook|tai khoan|nick)|gia mao)\b",
+    "collection": r"\b(?:tat toan|no qua han|chua thanh toan|thu hoi no|den nha lam viec|giam \d+ ?%|giam lai)\b",
+}
+PRETEXT = {name: re.compile(p) for name, p in PRETEXTS.items()}
+
+# Thông báo giao dịch/hoá đơn đã xong, không đòi gì thêm.
+NOTICE = re.compile(r"\bsd:|\bnd:|[+-]\d[\d,.]*\s?(?:vnd|d)\b|thanh toan thanh cong|da thanh toan|cam on (?:quy khach|ban)|"
+                    r"da nhan du|da hoan tat|giao dich thanh cong|da duoc giai ngan|thanh toan (?:truc tiep )?(?:cho shipper|khi nhan)")
+
+LOSS = re.compile(
+    r"\b(?:bi (?:lua|lua dao|chiem doat|chiem|mat|tru|rut|tru sach|gia mao|danh cap|hack)|mat (?:het|sach|trang|\d)|"
+    r"lo (?:chuyen|cai|bam|doc|nhap|dua|gui)|chuyen nham|(?:chuyen|nop|nap|dua) het|khong he vay|dung ten (?:toi|em|minh)|"
+    r"was scammed|got scammed|i (?:was|got) cheated|lost (?:my|all|\d)|cannot withdraw|can't withdraw|khong rut (?:duoc|ra)|tien (?:trong tai khoan )?bi (?:chuyen|rut|tru))")
+ACTED = re.compile(r"\b(?:toi|minh|em|to|con|me toi|bo toi|vo toi)\b" + _W + r"\b(?:chuyen|nap|dong|ck|dat coc|coc|cung cap|nhap)\b"
+                   r"|\b(?:da|vua|lo)\s+(?:chuyen|nap|dong|ck|gui|tra|dat coc|coc|cung cap|doc|nhap|bam|cai|vay)\b"
+                   r"|\b(?:chuyen|nap|dong|ck|dat coc|vay)\b" + _W + r"\b(?:roi|xong)\b")
+AFTERMATH = re.compile(
+    r"\b(?:chan (?:toi|em|minh|lien lac|zalo)|chan lien lac|chan roi|xoa (?:nhom|tai khoan|trang)|bien mat|"
+    r"khong (?:con )?(?:lien lac|lien he|goi) (?:duoc|lai)|goi lai khong duoc|khong (?:ai )?nghe may|tat may|"
+    r"(?:bi )?block|khong giao hang|khong nhan duoc hang|dong cua|doi ten|to cao|doi no|"
+    r"scammed|cannot withdraw|blocked me|to giac|hang gia|mat tich|khong (?:dang nhap|vao) (?:duoc|nua)|"
+    r"khong (?:rut|nhan|dung) duoc|bat (?:nop|nap|dong) them|doi them|"
+    r"phai lam (?:gi|sao)|lam sao|lay lai|can (?:giup|ho tro|lam gi)|ho tro (?:toi|em|minh|chan|bao cao)|"
+    r"trinh bao|bao cao|khoa (?:the|tai khoan)|nhan ra|moi biet|mat het|can bao|bao ngay|"
+    r"theo (?:huong dan|loi) (?:cua )?(?:mot|1|nguoi|nhom|chi|anh|ben|ho))\b")
+MONEY_VERB_ANYWHERE = re.compile(r"\b(?:chuyen|nap|ck|dat coc|vay|cung cap|muon cccd|transferred|paid|sent)\b|\b(?:dong|nop) (?:\d|tien|phi)")   # không có "dong": trùng "đồng" (tiền)
+REPORTER = re.compile(r"\b(?:toi|minh|em|to|chau|con|bo toi|me toi|me em|vo toi|chong toi|gia dinh|bo minh|me minh|"
+                      r"ba (?:ngoai|noi) (?:em|toi)|anh trai|chi gai|i|my|we)\b")
+HYPOTHETICAL = re.compile(r"\b(?:neu|gia su|trong truong hop|phong khi|de tranh|dung de|canh giac|vi du)\b")
+# Vế câu kể lại/minh hoạ/cảnh báo về lừa đảo, hoặc việc ĐÃ xong — không phải lời yêu cầu người đọc làm gì.
+NOT_A_REQUEST = re.compile(r"\b(?:vi du|thao luan|dau hieu lua dao|canh bao|luu y|nhac (?:moi nguoi|nho)|tai lieu|"
+                           r"da (?:tat toan|thanh toan|chuyen|nhan|nop|dong)|se (?:lien he|goi lai|lien lac|goi cho)|"
+                           r"da ket thuc|(?:cong|hoan) tu dong|tu dong (?:cong|hoan))\b")
+
+
+# Lời nhắc cảnh giác/giáo dục (khác tiêu đề "Cảnh báo:" mà tin lừa hay dùng).
+EDUCATIONAL = re.compile(r"\b(?:vi du|thao luan|dau hieu lua dao|luu y|nhac (?:moi nguoi|nho)|tai lieu|canh giac|"
+                         r"canh bao (?:voi|ve|nguoi dan|moi nguoi|ba con|cac ban))\b")
+# "Nếu có ai/cuộc gọi/tin nhắn yêu cầu …" = lời dặn cảnh giác; còn "giảm 50% nếu tất toán sớm" vẫn là cái cớ.
+WARNING_IF = re.compile(r"\bneu (?:co |nhan duoc |gap )?(?:ai|nguoi|cuoc goi|tin nhan|ke|bat ky)\b")
+DENIED_LOSS = re.compile(r"\b(?:khong|chua|chang)(?: he)? (?:bi (?:lua|lua dao|mat|chiem doat)|mat (?:tien|het|gi))\b")
+
+
+def _clauses(text):
+    return [c for c in re.split(r"[!?;\n]+|\.(?!\d)", text) if c.strip()]
+
+
+def assess(text):
+    """text: đã bỏ dấu + chữ thường. Trả các tín hiệu đã hiểu ý, dùng chung cho quyết định và lý do."""
+    negated = [NEGATION.sub(" ", c) for c in _clauses(text)]
+    # Lời yêu cầu: bỏ vế kể lại/minh hoạ, và bỏ phần giả định "nếu …" (tách theo dấu phẩy để giữ "…, hãy gọi 09…")
+    positive = " . ".join(", ".join(part for part in c.split(",") if not HYPOTHETICAL.search(part))
+                          for c in negated if not NOT_A_REQUEST.search(c))
+    # Cái cớ: giữ vế kể lại ("hồ sơ đã chuyển sang công an"), nhưng bỏ phần giả định và lời nhắc cảnh giác
+    context = " . ".join(", ".join(part for part in c.split(",") if not WARNING_IF.search(part))
+                         for c in negated if not EDUCATIONAL.search(c))
+    asks = set()
+    if CRED_ASK.search(positive):
+        asks.add("credential")
+    if REMOTE.search(text):
+        asks.add("remote")
+    if PAY_ASK.search(positive):
+        asks.add("payment")
+    if LINK_ASK.search(positive):
+        asks.add("link")
+    if CONTACT_ASK.search(positive):
+        asks.add("contact")
+    pretexts = {name for name, pattern in PRETEXT.items() if pattern.search(context)}
+    # Lời kể: bỏ vế giả định và đúng cụm phủ định sự mất mát ("không bị lừa", "chưa mất tiền");
+    # giữ "gọi lại không được", "không rút được" vì đó chính là hậu quả.
+    narrative = [DENIED_LOSS.sub(" ", c) for c in _clauses(text) if not HYPOTHETICAL.search(c)]
+    joined = " . ".join(narrative)
+    loss = bool(LOSS.search(joined))
+    acted = bool(ACTED.search(joined))
+    aftermath = bool(AFTERMATH.search(joined))
+    reporter = bool(REPORTER.search(joined))
+    # Lời kể dài: chủ ngữ ngôi thứ nhất và động từ tiền có thể cách nhau xa
+    acted = acted or (reporter and bool(MONEY_VERB_ANYWHERE.search(joined)))
+    victim = (loss and (reporter or aftermath)) or (acted and aftermath and reporter)
+    return {"asks": asks, "pretexts": pretexts, "victim": victim,
+            "notice": bool(NOTICE.search(text)) and not (asks - {"payment"}) and not pretexts - {"reward"},
+            "personal_dest": bool(PERSONAL_DEST.search(positive))}
