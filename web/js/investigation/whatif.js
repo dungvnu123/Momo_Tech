@@ -49,7 +49,7 @@ async function runWhatIf(family) {
     </div>
     ${r.n_reports ? `<p>Vẫn còn <b>${r.n_reports} tin báo</b> liên quan — tin báo không phải trùng hợp nên giữ cảnh báo.</p>` : ""}
     <p><b>Có thể chỉ là:</b> ${esc(r.benign)}</p>
-    ${groups ? `<p><b>Hồ sơ vẫn dính nhau nhờ bằng chứng độc lập:</b></p><ul>${groups}</ul>` : ""}
+    ${groups ? `<p><b>Hồ sơ vẫn dính nhau nhờ bằng chứng độc lập${kept ? "" : " <small>(liên kết chưa tới ngưỡng cảnh báo)</small>"}:</b></p><ul>${groups}</ul>` : ""}
     ${r.detached.length ? `<p><b>Cần đánh giá lại</b> (chỉ dính vào cụm nhờ dấu hiệu vừa bỏ): ${r.detached.map(esc).join(", ")}</p>` : ""}
     <p><b>${kept ? "Nên kiểm tra thêm" : "Cần xác minh trước khi xử lý"}:</b></p><ul>${r.questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>`;
   if (cy) {   // làm mờ dấu vết đã bỏ + hồ sơ bị tách khỏi cụm
