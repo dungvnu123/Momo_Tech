@@ -31,7 +31,7 @@
 > Ngoặc vuông là thao tác trên màn hình, không đọc. Dấu `/` là chỗ ngắt hơi.
 
 **[0:00 — Trang giới thiệu, cuộn chậm]**
-Xin chào, chúng tôi là đội Thiên La. / Năm 2025, người Việt mất hơn tám nghìn tỷ đồng vì lừa đảo trực tuyến. / Với vay
+Xin chào, chúng tôi là đội F1. / Năm 2025, người Việt mất hơn tám nghìn tỷ đồng vì lừa đảo trực tuyến. / Với vay
 tiêu dùng trên ví điện tử, kẻ gian đi hai đường: / dụ người dân vay rồi chuyển tiền đi, / hoặc dùng SIM rác, ví thuê để
 vay rồi biến mất. / Hai đường này dùng chung tài khoản, chung hotline, / nhưng tin báo của nạn nhân và hồ sơ vay lại
 nằm ở hai nơi. / Thiên La nối chúng lại.

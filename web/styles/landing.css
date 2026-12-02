@@ -693,3 +693,4 @@ html:not(.motion) #transform {
 }
 /* Nền nút tối cố định, còn --bone đã bị theme hồng đổi sang màu tối → ép chữ sáng cho khỏi chìm. */
 .vol__cue, .reader__close { color: #fff; }
+.foot__tab .wordmark { color: #fff; }
