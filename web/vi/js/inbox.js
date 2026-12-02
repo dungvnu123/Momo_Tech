@@ -12,13 +12,13 @@ $("#inbox").onclick = async (e) => {
   $("#m-result").innerHTML = ""; $("#m-report").disabled = !!CUR.reported_verdict;
   go("msg"); api(`inbox/${CUR.msg_id}/read`, {}).catch(() => {});
 };
-const VERDICT = { scam: ["Lừa đảo", "v-hold"], suspicious: ["Đáng ngờ", "v-warn"], safe: ["An toàn", "v-allow"] };
 $("#m-report").onclick = async () => {
   $("#m-report").disabled = true;
   try {
-    const r = await api(`report/${CUR.msg_id}`, {}), [t, cls] = VERDICT[r.verdict];
-    $("#m-result").innerHTML = `<div class="verdict ${cls}"><h2>${t}</h2>${r.times_reported ? `Đã có ${Number(r.times_reported)} tin báo cùng dấu vết.` : ""}
+    const r = await api(`report/${CUR.msg_id}`, {}), verdict = shieldVerdictView(r);
+    $("#m-result").innerHTML = `<div class="verdict ${verdict.style}"><h2>${verdict.title}</h2>${r.times_reported ? `Đã có ${Number(r.times_reported)} tin báo cùng dấu vết.` : ""}
       <ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><b>${esc(r.advice)}</b></div>
+      ${verdict.source ? `<p class="muted">${verdict.source}</p>` : ""}
       ${unresolvedReceiversHtml(r.unresolved_receivers)}
       ${r.unresolved_receivers?.length ? '<button id="m-clarify" type="button" class="link">Soạn câu hỏi cho trợ lý về nơi nhận tiền ↗</button>' : ""}`;
     const clarify = $("#m-clarify");

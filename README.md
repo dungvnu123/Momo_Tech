@@ -137,8 +137,12 @@ Bản cập nhật sau lượt đo giữ số có ngữ cảnh nhận tiền tro
 
 Ngày 03/12, chạy lại đúng 30 tin với DeepSeek trên bản `d8a8801` cho **27/30 phản hồi AI hợp lệ**, cảnh báo 8/10 tin lừa,
 báo nhầm 0/10 tin hợp lệ và nhận ra 9/10 nạn nhân. Luồng AI giữ 10/13 số nhận tiền để hỏi thêm, bộ luật giữ 13/13.
-Ba trong bốn ca từng lỗi đã chạy được, một ca vẫn lỗi và hai ca phát sinh lỗi. Khi thử lại nhánh dự phòng cho ba ca AI lỗi,
-bộ luật gắn nhãn an toàn cho một tin lừa và một lời kể của nạn nhân. [Đối chiếu hai lượt trên cùng dữ liệu](eval/evidence/shield-repeat-20261203/so_sanh.md).
+Trong ba ca AI lỗi ở bản đó, bộ luật dự phòng gắn nhãn an toàn cho một tin lừa và một lời kể của nạn nhân.
+[Đối chiếu hai lượt gọi DeepSeek](eval/evidence/shield-repeat-20261203/so_sanh.md).
+
+Sau khi sửa bộ luật, cả ba ca trên đều có cảnh báo khi phát lại ngoại tuyến. Người bị lừa được hướng dẫn dừng gửi tiền,
+giữ biên lai và liên hệ ngân hàng hoặc ví qua kênh chính thức. Khi chạy riêng bộ luật trên đủ 30 tin, hệ thống cảnh báo
+9/10 tin lừa và báo nhầm 3/10 tin hợp lệ. [Kết quả trước và sau khi sửa, theo từng nhóm tin](eval/evidence/shield-repeat-20261203/kiem_tra_du_phong.md).
 
 Các số liệu 24 tin, 58 hồ sơ gian lận và giá trị khoản vay trong [docs/system_design.md — mục 8b–8c](docs/system_design.md)
 là thử nghiệm lịch sử trên dữ liệu mô phỏng, không phải tiền đã cứu được hoặc độ chính xác vận hành thật.

@@ -1,4 +1,3 @@
-const VERDICT = { scam: ["Lừa đảo", "Đừng chuyển tiền"], suspicious: ["Đáng ngờ", "Cần xác minh thêm"], safe: ["An toàn", "Không thấy dấu hiệu lừa"] };
 // Gửi báo tin THẬT (lưu nguồn, có khoá chống gửi lặp); gắn hồ sơ thì AI điều tra tiếp — khác "Phân tích thử"
 let reportKey = null;
 async function submitReport() {
@@ -42,12 +41,13 @@ async function runShield() {
   out.innerHTML = `<p class="muted">Đang phân tích…</p>`;
   try {
     const r = await api("shield/analyze", { text });
-    const [t, sub] = VERDICT[r.verdict];
+    const verdict = shieldVerdictView(r);
+    const detail = [verdict.detail, r.reporter_is_victim ? "Người gửi có vẻ là nạn nhân" : ""].filter(Boolean).join(" · ");
     const ind = r.indicators, all = [...ind.accounts.map((x) => "TK " + x), ...ind.phones.map((x) => "SĐT/ví " + x), ...ind.urls.map((x) => "Link " + x)];
-    out.innerHTML = `<div class="verdict v-${r.verdict}">${t}<small>${sub}${r.reporter_is_victim ? " · người gửi có vẻ là nạn nhân" : ""}</small></div>
+    out.innerHTML = `<div class="verdict ${verdict.style}">${verdict.title}${detail ? `<small>${detail}</small>` : ""}</div>
       ${r.times_reported ? `<p><span class="tag hot">Đã có ${Number(r.times_reported)} tin báo có dấu vết trùng</span></p>` : ""}
       ${(r.graph_memory || []).length ? `<h3>Hệ thống đã biết số này</h3><ul class="reasons">${r.graph_memory.map((m) => `<li><b>${esc(m.recipient_label || m.id)}</b>: ${m.labels.map(esc).join(" · ")}</li>`).join("")}</ul>` : ""}
-      ${r.mode === "rules_fallback" ? `<p class="muted">AI tạm không phản hồi — kết quả từ bộ luật dự phòng.</p>` : ""}
+      ${verdict.source ? `<p class="muted">${verdict.source}</p>` : ""}
       <h3>Vì sao</h3><ul class="reasons">${r.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       ${all.length ? `<h3>Dấu vết trích được</h3><p>${all.map((x) => `<span class="tag">${esc(x)}</span>`).join("")}</p>` : ""}
       ${unresolvedReceiversHtml(r.unresolved_receivers)}

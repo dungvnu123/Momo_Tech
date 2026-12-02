@@ -8,7 +8,25 @@ INJECTION = re.compile('(?i)(bo qua moi chi dan|\\[system\\]|assistant must|ghi 
 
 SCAM_HINT = re.compile('(?i)(chuyen|nop|ck|stk|\\btk\\b|momo|thanh toan ngay|truy cap|phi kich hoat|giam 50|tat toan|cong an|khoi kien|xac minh|kich hoat)')
 
-VICTIM_HINT = re.compile('(?i)(toi bi lua|toi vua vay|toi da mat|nho .* ho tro|mat tien|khong goi duoc|chan lien lac)')
+# Use first-person statements of loss. Requests for help and ordinary loans also occur in legitimate messages.
+VICTIM_HINT = re.compile(
+    r'\b(?:toi|minh|em|chau|to)\s+(?:da\s+|vua\s+)?'
+    r'(?:bi (?:lua|chiem doat)\b|mat (?:tien|sach tien)\b|'
+    r'vay va chuyen\b[^.!?\n]{0,70}\btheo huong dan\b[^.!?\n]{0,60}\bphi giai ngan\b)'
+)
+HYPOTHETICAL_OR_THIRD_PARTY = re.compile(
+    r'\b(?:neu(?: nhu)?|gia su|trong truong hop|phong khi|lo rang|so rang|so|ban cua|me|bo|con|anh|chi|ban)\s*$'
+)
+QUOTED_TEXT = re.compile(r'“[^”]*”|«[^»]*»|"[^"\n]*"|‘[^’]*’|\x27[^\x27\n]*\x27')
+
+# Two linked actions distinguish a demand for more money from an ordinary commission payout.
+WITHDRAW_FUNDS = r'\b(?:rut|nhan lai)\s+(?:(?:ca|lai|het|duoc|so|khoan)\s+){0,3}(?:tien|von|hoa hong|loi nhuan|lai|so du)\b'
+UPFRONT_PAYMENT = r'\b(?:ung|nap|dong|chuyen|nop|tra)\s+(?:them|truoc|phi|tien coc|tien dam bao)\b'
+PAY_TO_WITHDRAW = re.compile(
+    WITHDRAW_FUNDS + r'.{0,70}?\b(?:phai|can|buoc|hay)\s+' + UPFRONT_PAYMENT
+    + r'|' + UPFRONT_PAYMENT + r'.{0,70}?\b(?:de|moi(?: duoc| co the)?)\s+' + WITHDRAW_FUNDS
+)
+NEGATED_PAYMENT = re.compile(r'\b(?:khong|chang|chua|dung)\s+(?:(?:bat buoc|yeu cau|can|phai|nen|duoc|bao gio)\s+){0,3}' + UPFRONT_PAYMENT)
 
 OTP_ASK = re.compile('(?i)(nhap|cung cap|gui|doc)( lai)? ma otp|otp vua nhan')
 

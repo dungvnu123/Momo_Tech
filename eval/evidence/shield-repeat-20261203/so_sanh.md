@@ -41,7 +41,7 @@ Cả 33 lượt HTTP đều trả 200. Mỗi ca trong 3 ca lỗi cuối đã g�
 | FROZEN-018 | `safe`, đồng thời đánh dấu người báo là nạn nhân | Lời khuyên an toàn mâu thuẫn với việc người gửi kể đã mất tiền. |
 | FROZEN-028 | `scam` | Tin đòi phí giải ngân được cảnh báo. |
 
-Ưu tiên kiểm tra cách bộ luật chọn nhãn và lời khuyên khi AI không trả được kết quả, đặc biệt ở ca có dấu hiệu nạn nhân. Đây là phép phát lại trên mã ứng dụng tại máy, tách riêng khỏi lượt gọi DeepSeek.
+Bảng trên ghi nhận kết quả dự phòng của bản `d8a8801`. Đội đã sửa cách chọn nhãn và lời khuyên, sau đó phát lại ngoại tuyến cả 30 tin. [Đối chiếu bộ luật trước và sau khi sửa](kiem_tra_du_phong.md).
 
 ## Điều kiện và chi phí vận hành quan sát được
 

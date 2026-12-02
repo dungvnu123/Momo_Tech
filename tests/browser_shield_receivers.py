@@ -20,7 +20,8 @@ def run():
         "/api/reports": {"report_id": "R-demo", "unresolved_receivers": [BANK]},
         "/api/khach/inbox": [{"msg_id": 1, "body": TEXT, "ts": "2026-12-02", "sender": "Người gửi"}],
         "/api/khach/me": {"name": "Demo", "phone": "", "balance": 0, "loan": {}, "contacts": []},
-        "/api/khach/report/1": {**analysis, "unresolved_receivers": [WALLET]},
+        "/api/khach/report/1": {**analysis, "unresolved_receivers": [WALLET], "verdict": "safe",
+                               "mode": "luật (AI lỗi)", "confidence": 0.4},
         "/api/khach/chat/conversations": {"items": []},
     }
     chat_writes = []
@@ -70,11 +71,22 @@ def run():
             expect(result).to_contain_text("2 tin báo có dấu vết trùng")
             expect(result.get_by_text("Số nhận tiền cần xác minh")).to_have_count(0)
 
+            analysis.update(verdict="safe", mode="rules_fallback", confidence=0.4, times_reported=0, graph_memory=[])
+            page.locator("#shield-go").click()
+            expect(result.locator(".verdict")).to_have_text("Chưa thấy dấu hiệu rõ")
+            expect(result).to_contain_text("luật dự phòng")
+            expect(result.locator(".v-allow")).to_have_count(0)
+            analysis.update(mode="luật (chưa cấu hình AI)", confidence=0.8)
+            page.locator("#shield-go").click()
+            expect(result.locator(".verdict.v-allow")).to_contain_text("An toàn")
+
             page.goto("http://localhost/vi/")
             page.locator('[data-go="inbox"]:visible').first.click()
             page.locator("#inbox .msg").click()
             page.locator("#m-report").click()
             expect(page.locator("#m-result")).to_contain_text("998877665544 · Cần xác minh ví nhận tiền")
+            expect(page.locator("#m-result h2")).to_have_text("Chưa thấy dấu hiệu rõ")
+            expect(page.locator("#m-result")).to_contain_text("luật dự phòng")
             page.locator("#m-clarify").click()
             draft = page.locator("#chat-text")
             expect(draft).to_be_focused()
