@@ -72,6 +72,11 @@ input[type=checkbox] {
   border-color: var(--red);
 }
 
+.btn.ghost.danger {
+  background: white;
+  color: var(--red);
+}
+
 .btn:disabled {
   opacity: .55;
   cursor: not-allowed;

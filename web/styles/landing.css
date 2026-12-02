@@ -691,3 +691,5 @@ html:not(.motion) #transform {
 @media (prefers-reduced-motion: reduce) {
   .tl-uplink-arc { animation: none; }
 }
+/* Nền nút tối cố định, còn --bone đã bị theme hồng đổi sang màu tối → ép chữ sáng cho khỏi chìm. */
+.vol__cue, .reader__close { color: #fff; }
