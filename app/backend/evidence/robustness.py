@@ -6,6 +6,7 @@ Hàm thuần, không ghi dữ liệu, không gọi AI. Cảnh báo gốc, kết 
 chỉ là cần xác minh thêm trước khi xử lý khách.
 """
 import json
+from math import isfinite
 from pathlib import Path
 
 from ..mock_ai import triage_clusters
@@ -59,8 +60,12 @@ def robustness(signals, n_reports):
             "families": rows, "n_reports": n_reports or 0}
 
 
-def _groups(app_ids, keys, drop_links):
-    parent = {x: x for x in app_ids}
+def _groups(app_ids, keys, drop_links, reported=None):
+    # Keep the intermediate nodes: one report may connect several recipients,
+    # or a reporter directly to another recipient. Projecting only each key's
+    # members loses those paths and can incorrectly detach an application.
+    apps = {x: ("app", x) for x in app_ids}
+    parent = {node: node for node in apps.values()}
 
     def find(x):
         while parent[x] != x:
@@ -68,31 +73,49 @@ def _groups(app_ids, keys, drop_links):
             x = parent[x]
         return x
 
-    links = {}
+    def union(a, b):
+        parent.setdefault(a, a)
+        parent.setdefault(b, b)
+        parent[find(a)] = find(b)
+
+    links, targets = [], dict(apps)
+    report_targets = {target for destinations in (reported or {}).values() for target in destinations}
     for (kind, value), members in keys.items():
-        inside = sorted(set(members) & set(app_ids))
-        if kind in drop_links or kind not in LINK_LABELS or len(inside) < 2:
+        if kind not in LINK_LABELS:
             continue
-        for m in inside[1:]:
-            parent[find(m)] = find(inside[0])
-        links.setdefault(kind, []).append(inside)
+        node = ("link", kind, value)
+        targets[f"{kind}:{value}"] = node
+        parent.setdefault(node, node)
+        inside = sorted(set(members) & apps.keys())
+        if kind not in drop_links and inside:
+            for member in inside:
+                union(apps[member], node)
+            if len(inside) > 1 or f"{kind}:{value}" in report_targets:
+                links.append((LINK_LABELS[kind], node))
+    for report_id, destinations in (reported or {}).items():
+        node = ("report", report_id)
+        valid = [targets[target] for target in destinations if target in targets]
+        if valid:
+            for target in valid:
+                union(node, target)
+            links.append(("Tin báo", node))
     groups = {}
-    for x in app_ids:
-        groups.setdefault(find(x), []).append(x)
+    for identifier, node in apps.items():
+        groups.setdefault(find(node), []).append(identifier)
     out = []
-    for members in groups.values():
-        kinds = sorted({LINK_LABELS[k] for k, sets in links.items() for s in sets if set(s) & set(members)})
+    for root, members in groups.items():
+        kinds = sorted({label for label, node in links if find(node) == root})
         out.append({"app_ids": sorted(members), "links": kinds})
     return sorted(out, key=lambda g: (-len(g["app_ids"]), g["app_ids"]))
 
 
-def what_if(signals, n_reports, app_ids, keys, family):
+def what_if(signals, n_reports, app_ids, keys, family, reported=None):
     """Kết quả trước/sau khi bỏ thử một nhóm dấu hiệu, kèm nhóm hồ sơ còn dính nhau nhờ bằng chứng độc lập."""
     if family not in FAMILIES:
         raise ValueError(family)
     result = drop_signals(signals, n_reports, family)
-    before = _groups(app_ids, keys, set())
-    after = _groups(app_ids, keys, FAMILIES[family]["links"])
+    before = _groups(app_ids, keys, set(), reported)
+    after = _groups(app_ids, keys, FAMILIES[family]["links"], reported)
     linked_before = {x for g in before if len(g["app_ids"]) > 1 for x in g["app_ids"]}
     detached = sorted(x for g in after if len(g["app_ids"]) == 1 for x in g["app_ids"] if x in linked_before)
     return {
@@ -109,11 +132,97 @@ def what_if(signals, n_reports, app_ids, keys, family):
     }
 
 
-# Mã bằng chứng gắn với nhóm dấu hiệu: hồ sơ ("apps:") chứa IP/eKYC/SIM nên không tính là độc lập khi cảnh báo mong manh.
-_TIED_RELATIONS = {"device": "application_relation:shared_device:", "reference": "application_relation:shared_reference:"}
+def _review_records(case):
+    """Read source observations from this saved version, never infer them from an ID.
+
+    Derived technical/credit snapshots and unsupported tools deliberately do not
+    qualify: they can repeat the very signal being tested. Missing provenance
+    requires more information instead of assuming independence.
+    """
+    records = []
+    for step in case.get("tool_steps", []):
+        result = step.get("result", {})
+        if not result.get("ok"):
+            continue
+        data, name = result.get("data", {}), step.get("name")
+        if name in {"read_case_snapshot", "cluster_money_flow", "money_flow", "get_transfer"}:
+            rows = list(data.get("transfers", []))
+            if data.get("transfer"):
+                rows.append(data["transfer"])
+            records.extend(("transfer", row) for row in rows)
+        if name == "related_applications":
+            records.extend(("relation", row) for row in data.get("application_relations", []))
+        if name in {"read_case_snapshot", "cluster_money_flow", "reports_mentioning"}:
+            records.extend(("report", row) for row in data.get("reports", []))
+    return [(kind, row) for kind, row in records if isinstance(row, dict)]
 
 
-def independent_refs(refs, critical):
-    """Mã bằng chứng không phụ thuộc nhóm dấu hiệu then chốt (giao dịch, tin báo, liên kết khác…)."""
-    tied = ("apps:",) + tuple(_TIED_RELATIONS[f] for f in critical if f in _TIED_RELATIONS)
-    return [r for r in refs if not r.startswith(tied)]
+def _source_matches(row, tables, identifier):
+    source = row.get("source", {})
+    return (isinstance(source, dict) and source.get("table") in tables and identifier
+            and source.get("id") == identifier
+            and row.get("record_id") == f"{source['table']}:{identifier}")
+
+
+def _transfer_families(row):
+    # Only observed risk facts qualify; an ordinary transfer with a known ID
+    # does not provide another basis for confirming a suspected participant.
+    families = set()
+    if row.get("simo_flag") is True:
+        families.add("simo")
+    if row.get("customer_says_coached") is True:
+        families.add("coaching")
+    try:
+        minutes, amount, loan = (float(row[field]) for field in
+                                 ("minutes_after_disbursal", "amount", "loan_amount"))
+        if (all(isfinite(value) for value in (minutes, amount, loan)) and loan > 0
+                and 0 <= minutes <= 120 and amount >= 0.8 * loan
+                and row.get("recipient_name_matches_applicant") is False
+                and row.get("status") == "done"):
+            families.add("cashout")
+    except (KeyError, TypeError, ValueError, OverflowError):
+        pass
+    return families
+
+
+def independent_refs(refs, critical, *, case=None, app_id=None):
+    """Conservative source check for one person's selected-version evidence.
+
+    This checks for a separate observed basis, not guilt or source truth. A
+    reviewer still evaluates the content. IDs alone, derived snapshots, normal
+    transactions and evidence about another person cannot satisfy the guard.
+    """
+    if not case or not app_id or not critical:
+        return []
+    critical, selected = set(critical), set(refs)
+    records = _review_records(case)
+    transfers = [row for kind, row in records if kind == "transfer"
+                 and _source_matches(row, {"transfers", "khach_transfers"}, row.get("transfer_id"))]
+    accepted = set()
+    relation_families = {"shared_device": "device", "shared_reference": "reference"}
+    for kind, row in records:
+        ref = row.get("record_id")
+        if ref not in selected:
+            continue
+        if kind == "relation":
+            family = relation_families.get(row.get("relation_type"))
+            members = sorted(set(row.get("app_ids", [])))
+            expected = "application_relation:" + str(row.get("relation_type")) + ":" + ":".join(members)
+            if (family and family not in critical and app_id in members and len(members) == 2
+                    and ref == expected and set(row.get("source_refs", [])) == {"apps:" + x for x in members}):
+                accepted.add(ref)
+        elif kind == "transfer" and row in transfers and row.get("app_id") == app_id:
+            families = _transfer_families(row)
+            if families and not families & critical and row.get("status") in {"done", "held"}:
+                accepted.add(ref)
+        elif kind == "report" and _source_matches(row, {"reports"}, row.get("report_id")):
+            # Model classification or a bare numeric match is not verification.
+            # Require the saved report's verified, bank/wallet-qualified match
+            # to a source transfer belonging to the person under review.
+            qualified = {node for node, basis in row.get("recipient_match_basis", {}).items()
+                         if basis in {"bank_qualified_identifier", "wallet_identifier"}}
+            if (row.get("verification_status") == "verified" and row.get("verdict") in {"scam", "suspicious"}
+                    and not (row.get("reporter_is_victim") and app_id in row.get("reporter_app_ids", []))
+                    and any(t.get("app_id") == app_id and t.get("recipient_node_id") in qualified for t in transfers)):
+                accepted.add(ref)
+    return [ref for ref in dict.fromkeys(refs) if ref in accepted]

@@ -125,10 +125,21 @@ def m010_proactive_warnings(store):
     )""")
 
 
+def m011_what_if_runs(store):
+    store.run("ALTER TABLE investigation_runs ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'investigation'")
+    store.run("ALTER TABLE investigation_runs ADD COLUMN IF NOT EXISTS drop_family TEXT")
+    store.run("ALTER TABLE investigation_runs ADD COLUMN IF NOT EXISTS base_version_id TEXT")
+    store.run("ALTER TABLE investigation_runs ADD COLUMN IF NOT EXISTS as_of TEXT")
+    store.run("ALTER TABLE investigation_runs ADD COLUMN IF NOT EXISTS input_snapshot TEXT")
+    store.run("DROP INDEX IF EXISTS investigation_runs_one_running")
+    store.run("CREATE UNIQUE INDEX IF NOT EXISTS investigation_runs_one_running_kind ON investigation_runs "
+              "(alert_id, kind, COALESCE(drop_family, ''), COALESCE(base_version_id, '')) WHERE status='running'")
+
+
 MIGRATIONS = [(1, m001_realtime_base), (2, m002_recipient_scope), (3, m003_idempotency),
               (4, m004_transfer_intents), (5, m005_case_verification), (6, m006_investigation_runs),
               (7, m007_workflow_and_knowledge), (8, m008_customer_chat), (9, m009_roles_runs_audit),
-              (10, m010_proactive_warnings)]
+              (10, m010_proactive_warnings), (11, m011_what_if_runs)]
 
 
 def ensure_schema(store):

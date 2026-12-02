@@ -23,13 +23,20 @@ def fragile_guard(alert, case, body):
     nếu chưa dẫn ít nhất một bằng chứng độc lập (giao dịch, tin báo, liên kết khác)."""
     if body.outcome != "confirmed" or (alert.get("kind") or "cluster") != "cluster":
         return
-    if not any(item.get("role") == "suspected_participant" for item in case.get("application_assessments", [])):
+    suspects = set(case.get("members", [])) | {
+        item["app_id"] for item in case.get("application_assessments", [])
+        if item.get("role") == "suspected_participant" and item.get("app_id")
+    }
+    if not suspects:
         return
     verdict = robustness.robustness(alert["signals_on"], alert.get("n_reports") or 0)
-    if verdict["label"] == "fragile" and not robustness.independent_refs(body.evidence_refs, verdict["critical"]):
+    missing = sorted(app_id for app_id in suspects if not robustness.independent_refs(
+        body.evidence_refs, verdict["critical"], case=case, app_id=app_id
+    ))
+    if verdict["label"] == "fragile" and missing:
         names = ", ".join(robustness.CATALOG[f]["label"] for f in verdict["critical"]) or "một nhóm dấu hiệu"
-        raise HTTPException(409, f"Cảnh báo chỉ dựa vào {names}; cần thêm bằng chứng độc lập "
-                                 "hoặc chọn 'Cần thêm thông tin'")
+        raise HTTPException(409, f"Cảnh báo phụ thuộc {names}; chưa đủ nguồn độc lập cho {', '.join(missing)}. "
+                                 "Cần đối chiếu thêm bằng chứng hoặc chọn 'Cần thêm thông tin'")
 
 
 def list_reviews(store, alert_id, *, limit=50, offset=0):

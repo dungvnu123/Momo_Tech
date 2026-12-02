@@ -2,11 +2,18 @@ import base64
 import json
 from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
+from pydantic import BaseModel, ConfigDict
+from typing import Literal
 from app import db
 from ..cases import runs
 from ..evidence import robustness
 from ..store import mask
 from .common import alert_row
+
+
+class WhatIfRunIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    drop: Literal["ip"]
 
 
 def register(app, tools, adapter, META):
@@ -148,8 +155,9 @@ def register(app, tools, adapter, META):
             raise HTTPException(422, "Dấu hiệu không hỗ trợ bỏ thử")
         a = cluster_alert(aid)
         from ..evidence.links import alert_links
-        _, keys, _, _ = alert_links(tools, a)
-        return {"alert_id": aid, **robustness.what_if(a["signals_on"], a.get("n_reports") or 0, a["app_ids"], keys, drop)}
+        _, keys, reported, _ = alert_links(tools, a)
+        return {"alert_id": aid, "app_ids": a["app_ids"], "as_of": a["ts"],
+                **robustness.what_if(a["signals_on"], a.get("n_reports") or 0, a["app_ids"], keys, drop, reported=reported)}
 
 
     @app.get("/api/apps/{app_id}")
@@ -167,6 +175,33 @@ def register(app, tools, adapter, META):
 
 
     SSE = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
+
+    @app.post("/api/alerts/{aid}/what-if-runs")
+    async def create_what_if_run(aid: str, body: WhatIfRunIn, request: Request):
+        from ..staff.sessions import actor
+        actor(request, tools, "investigator")
+        a = cluster_alert(aid)
+        if "ip" not in robustness.present_families(a["signals_on"]):
+            raise HTTPException(409, "Cảnh báo không có dấu hiệu chung IP để phân tích thử")
+        if "input_snapshot" not in db.table_columns(tools.db, "investigation_runs"):
+            raise HTTPException(503, "Chưa có bảng phiên phân tích thử — chạy migrate")
+        from ..evidence.links import alert_links
+        # Pin the comparison version before starting the background task.
+        base = tools.q("SELECT version_id, body FROM case_versions WHERE alert_id=? "
+                       "ORDER BY created_at DESC, version_id DESC LIMIT 1", aid)
+        base_version_id = base[0]["version_id"] if base else None
+        base_case = json.loads(base[0]["body"]) if base else None
+        if base_case is None:
+            old = tools.q("SELECT body FROM cases WHERE alert_id=?", aid)
+            base_case = json.loads(old[0]["body"]) if old else None
+        _, keys, reported, _ = alert_links(tools, a)
+        whatif = {"app_ids": list(a["app_ids"]), "as_of": a["ts"],
+                  **robustness.what_if(a["signals_on"], a.get("n_reports") or 0, a["app_ids"], keys, body.drop,
+                                      reported=reported)}
+        run, created = runs.start_run(tools, adapter, a, whatif=whatif, base_case=base_case, base_version_id=base_version_id)
+        response = {k: run[k] for k in ("run_id", "alert_id", "status", "kind", "drop", "base_version_id", "as_of")}
+        response["events_url"] = f"/api/investigation-runs/{run['run_id']}/events"
+        return JSONResponse(response, status_code=202 if created else 200)
 
     @app.post("/api/alerts/{aid}/investigation-runs")
     async def create_run(aid: str, request: Request):

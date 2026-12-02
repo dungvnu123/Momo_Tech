@@ -10,6 +10,7 @@ const COLOR = {
 async function openAlert(id, btn, preferredVersion = null) {
   alertSelectionVersion++;
   current = id;
+  whatIfReset();
   const verification = loadVerification(id, preferredVersion);
   stopInvestigate(); // stream của cảnh báo cũ không được chạy tiếp lên màn này
   document.querySelectorAll("#alert-list .item").forEach((x) => x.classList.toggle("on", x === btn));

@@ -8,6 +8,11 @@
 > Tự phản biện cho mọi lượt điều tra thường + luật chặn trong `validate_case` → **để sau** (mục cuối).
 > Phần backend + giao diện **đã xong** — xem `2026-12-02-kiem-tra-gia-thuyet-backend.md`.
 
+> **Cập nhật triển khai:** đã nối tool snapshot, prompt, phiên chạy riêng, bản luật dự phòng và nút AI.
+> Migration **11** thêm metadata phiên thử; server tự nâng cấp khi khởi động trên DB đã có.
+> Kết quả thử chỉ nằm trong `investigation_runs`/`investigation_events`, không ghi vào kết luận,
+> phiên bản hay xác minh gốc. Phần dưới giữ các ca demo thật để chạy khi có DB/model phù hợp.
+
 **Goal:** Sau khi nhân viên bỏ thử một dấu hiệu, bấm **"Để AI giải thích"** → Thám tử AI phân tích lại **chỉ bằng bằng chứng còn hiệu
 lực** và trả lời: nhận định trước/sau, bằng chứng độc lập nào còn đứng (dẫn mã bản ghi), ai cần đánh giá lại, cần bổ sung gì.
 
@@ -17,7 +22,8 @@ mọi thứ suy ra từ IP** bằng bản tính lại. Lượt chạy đi qua h�
 
 **Tech Stack:** DeepSeek qua adapter hiện có, BaseAgent, Pydantic, unittest với phản hồi giả lập (không gọi API thật trong test).
 
-**Mốc Thám tử AI hiện tại** (system_design 8b, 43 ca): 25/58 kẻ gian, báo nhầm 20 vô hại, 7 nạn nhân bị coi là gian.
+**Mốc lịch sử của Thám tử AI** (system_design 8b, 43 ca): 25/58 kẻ gian, báo nhầm 20 vô hại, 7 nạn nhân bị coi là gian.
+Đây không phải kết quả đo lại sau thay đổi này.
 
 ---
 
@@ -25,8 +31,8 @@ mọi thứ suy ra từ IP** bằng bản tính lại. Lượt chạy đi qua h�
 
 **Files:** Modify `app/backend/agent_tools.py`; Test `tests/test_agent_tools_whatif.py`
 
-- [ ] `BackendAgentTools(store, alert, *, whatif=None)` — `whatif` là dict trả từ `robustness.what_if` (backend gọi sẵn).
-- [ ] Khi có `whatif`, **thay** (không chỉ ẩn):
+- [x] `BackendAgentTools(store, alert, *, whatif=None)` — `whatif` là dict trả từ `robustness.what_if` (backend gọi sẵn).
+- [x] Khi có `whatif`, **thay** (không chỉ ẩn):
   - Tín hiệu cụm trong `read_case_snapshot` / ngữ cảnh cụm → `whatif["after"]["signals"]`.
   - Lý do sàng lọc / tiêu đề / `reason` của cảnh báo (vd "Tổ hợp tín hiệu: ekyc, ip_block") → `whatif["after"]["reason"]`
     (lý do này được tính từ IP nên không được lọt vào agent).
@@ -34,8 +40,8 @@ mọi thứ suy ra từ IP** bằng bản tính lại. Lượt chạy đi qua h�
   - `related_applications`: liên kết thuộc họ bị bỏ → rỗng + `note: "Đã bỏ dấu hiệu này trong bản thử"`.
   - Kết luận cũ (phiên bản gốc) chỉ đưa vào **đầu vào so sánh**, gắn nhãn rõ "nhận định gốc — có dùng dấu hiệu đã bỏ";
     không đưa như bằng chứng.
-- [ ] Không đụng dữ liệu gốc: chỉ biến đổi ở lớp trả kết quả tool.
-- [ ] Test: với `drop=ip`, không tool nào trả chuỗi IP, `ip_block`, `home_ip_burst` (quét toàn bộ JSON trả về); `money_flow`,
+- [x] Không đụng dữ liệu gốc: chỉ biến đổi ở lớp trả kết quả tool; lọc đầu vào trước khi tính technical profile, tín hiệu vai trò và summary.
+- [x] Test: với `drop=ip`, không tool nào trả chuỗi IP, `ip_block`, `home_ip_burst` (quét toàn bộ JSON trả về); `money_flow`,
   `reports_mentioning`, `timeline` trả y như không có `whatif`.
 
 ### Task 2: Lượt chạy "phân tích thử" lưu riêng, gắn phiên bản gốc
@@ -43,33 +49,34 @@ mọi thứ suy ra từ IP** bằng bản tính lại. Lượt chạy đi qua h�
 **Files:** Modify `app/backend/http/alerts.py` (`POST /api/alerts/{aid}/what-if-runs` body `{"drop":"ip"}`),
 `app/backend/cases/runs.py`; Test `tests/test_whatif_runs.py`
 
-- [ ] Backend gọi `alert_links` + `robustness.what_if` (đã có) → truyền vào agent.
-- [ ] Run lưu `kind="what_if"`, `drop`, **`base_version_id`** (phiên bản kết quả gốc mới nhất tại lúc bấm). Không tạo `case_versions`,
+- [x] Backend gọi `alert_links` + `robustness.what_if` (giữ cả đường nối qua tin báo) → truyền vào agent.
+- [x] Run lưu `kind="what_if"`, `drop`, **`base_version_id`** (phiên bản kết quả gốc mới nhất tại lúc bấm). Không tạo `case_versions`,
   không đổi `alerts`, `cases`. Test đếm trước/sau.
-- [ ] Quyền như điều tra (`investigator`), rate-limit 12/phút. Thiếu `LLM_API_KEY` → Task 4.
-- [ ] Giao diện (phần mình làm khi API xong): nút **"Để AI giải thích"** trong khối `#whatif` sau khi chọn chip, stream tiến trình như nút
+- [x] Quyền như điều tra (`investigator`), rate-limit 12/phút. Thiếu `LLM_API_KEY` → Task 4.
+- [x] Giao diện: nút **"Nhờ AI đánh giá lại khi bỏ IP"** trong khối `#whatif` sau khi chọn chip, stream tiến trình như nút
   Điều tra, hiện kết quả ngay dưới bảng Trước/Sau.
 
 ### Task 3: Prompt lượt thử
 
 **Files:** Create `app/agents/investigation/prompts/what_if.md` (tiếng Việt; Python chỉ ghép biến)
 
-- [ ] Yêu cầu agent:
+- [x] Yêu cầu agent (nối vào prompt thực dùng của web, giữ nguyên schema điều tra thường):
   1. Nhận định gốc dựa vào những gì (đầu vào so sánh).
   2. Giả sử `<dấu hiệu>` chỉ là trùng hợp (`<giải thích vô hại>` từ catalog) — tìm bằng chứng **độc lập** còn lại (thiết bị, dòng tiền,
      tin báo, thời gian…), mỗi ý dẫn mã bản ghi.
   3. Kết luận sau: giữ / hạ xuống "chưa đủ thông tin" / tăng nếu thấy bằng chứng mới.
   4. Hồ sơ cần đánh giá lại (bắt đầu từ `whatif["detached"]`) + thông tin cần bổ sung (câu hỏi catalog, được thêm câu riêng).
-- [ ] Tin báo: không coi là tự động đúng — nêu rõ tin báo nào, đã đối chiếu chưa.
-- [ ] Schema kết quả lượt thử: `before_role`/`after_role` theo hồ sơ, `independent_evidence: list[str]` (mã đã đọc; mã bịa bị lọc
-  bằng cơ chế hiện có), `missing_information`.
+- [x] Tin báo: không coi là tự động đúng — nêu rõ tin báo nào, đã đối chiếu chưa.
+- [x] Schema kết quả riêng tại `app/agents/investigation/whatif.py`: `application_comparisons` chứa
+  `before_role`/`after_role`, `independent_evidence: list[Evidence]` chứa `source` + `record_ids` và
+  `missing_information`. Bằng chứng được lấy từ kết quả đã qua kiểm tra nguồn, độ phủ và quy thuộc hồ sơ của agent.
 
 ### Task 4: Bản luật dự phòng (không có key)
 
 **Files:** Create `app/backend/mock_ai/whatif.py`; Test `tests/test_mock_whatif.py`
 
-- [ ] Sinh lời giải thích từ `whatif`: "Khi bỏ <nhãn>: <còn/không còn> căn cứ; bằng chứng độc lập: …; cần đánh giá lại: …; nên hỏi: …".
-  `mode="rule"`. Demo không chết khi DeepSeek lỗi.
+- [x] Sinh lời giải thích từ `whatif`: "Khi bỏ <nhãn>: <còn/không còn> căn cứ; cần đánh giá lại: …; nên hỏi: …".
+  `mode="rule"`. Khi thiếu key hoặc DeepSeek lỗi, giữ vai trò sau là chưa xác định và không tự tạo mã bằng chứng độc lập.
 
 ### Task 5: Kiểm tra hai tình huống (bắt buộc)
 
@@ -77,7 +84,14 @@ mọi thứ suy ra từ IP** bằng bản tính lại. Lượt chạy đi qua h�
   cần đánh giá lại, không bịa bằng chứng IP.
 - [ ] **Bỏ IP → vẫn còn căn cứ độc lập:** C00013 (trại SIM + VPN). AI giữ nhận định, dẫn lô SIM / máy giả lập / eKYC / quá hạn kỳ đầu.
 - [ ] Ghi số lần đúng, token và thời gian mỗi lượt vào `docs/system_design.md` 8e (chung với số backend).
-- [ ] Toàn bộ test (mốc **469 passed**): `unset VIRTUAL_ENV; LLM_API_KEY= THIENLA_PASSWORD= THIENLA_SECRET= DEMO_PIN= DEMO_AUTOFILL= THIENLA_BEHIND_PROXY= uv run --with pytest python -m pytest -q`
+- [x] Toàn bộ unittest: **501 tests passed** trên PostgreSQL kiểm thử cô lập; không gọi API model.
+- [x] `tests/browser_whatif.py`: trình duyệt Edge thật kiểm POST/SSE, phiên bản gốc, so vai trò,
+  bản luật dự phòng, dữ liệu gốc giữ nguyên và màn hình 390px không tràn.
+
+Kiểm thử mới dùng phản hồi provider giả lập, không gọi API model: `test_agent_tools_whatif.py`,
+`test_whatif_integration.py`, `test_mock_whatif.py`, `realtime/test_whatif_runs.py`.
+Trên PowerShell có thể dùng `.venv/Scripts/python.exe -m unittest discover -s tests` với các biến
+key/mật khẩu demo để rỗng và `TEST_DATABASE_URL` trỏ DB test riêng. Số đo model thật chưa được cập nhật.
 
 ---
 

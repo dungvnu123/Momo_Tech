@@ -1,4 +1,5 @@
 from pathlib import Path
+from copy import deepcopy
 from app.utils import load_prompt_catalog
 
 
@@ -16,6 +17,7 @@ from .evidence.relations import related_applications
 from .cases.context import snapshot_reviews
 from .evidence.credit import credit_profile, instant
 from .evidence.case_snapshot import protected_victim_ids, read_case_snapshot
+from .evidence.whatif_context import application_view, copy_whatif, technical_summary, withheld_reviews
 
 _TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/agent_feedback.json')
 
@@ -46,8 +48,14 @@ class BackendAgentTools:
     }
     descriptions = load_prompt_catalog(Path(__file__).parent / "prompts" / "tool_descriptions.json")
 
-    def __init__(self, store, alert):
-        self.store, self.alert = store, {**alert, "context": dict(alert.get("context") or {})}
+    def __init__(self, store, alert, *, whatif=None):
+        self.whatif = copy_whatif(whatif)
+        self.store, self.alert = store, deepcopy(alert)
+        self.alert["context"] = dict(self.alert.get("context") or {})
+        if self.whatif is not None:
+            after = self.whatif["after"]
+            self.alert.update(signals={signal: True for signal in after["signals"]},
+                              signals_on=list(after["signals"]), title=after["reason"], reason=after["reason"])
         self.cutoff = alert["ts"]
         from app import db
         focused = alert.get("transfer_id") or ""
@@ -60,7 +68,7 @@ class BackendAgentTools:
                     if instant(r["applied_at"]) <= instant(self.cutoff)]
         self.tokens = {}
         self.readable_ids = set(self.ids)
-        self.review_snapshot = snapshot_reviews(store, self.alert)
+        self.review_snapshot = withheld_reviews() if self.whatif is not None else snapshot_reviews(store, self.alert)
 
     @property
     def definitions(self):
@@ -147,15 +155,18 @@ class BackendAgentTools:
                 data["review_context"] = {k: v for k, v in self.review_snapshot.items() if k != "items"}
                 data["review_context"]["preview_truncated"] = self.review_snapshot["total"] > 10
             elif name == "get_application":
-                row = application_at(self, self.store.apps([args.app_id])[0])
+                row = application_view(self, application_at(self, self.store.apps([args.app_id])[0]))
                 fields = ("app_id", "amount", "applied_at", "ip_type", "sim_age_days", "fill_time_sec",
                           "is_emulator", "is_rooted_or_hooked", "device_first_seen_hours")
+                if self.whatif is not None:
+                    fields = tuple(field for field in fields if field != "ip_type")
                 data = {"application": {k: row[k] for k in fields},
                         "loan": {k: row[k] for k in ("loan_id", "loan_record_id", "amount", "disbursed_at")},
                         "victim_self_report_count": sum(r["reporter_is_victim"] and args.app_id in r["reporter_app_ids"]
                                                         for r in self.reports())}
             elif name == "tech_profile":
-                data = {"app_ids": ids[:100], **self.store.tech_profile(ids)}
+                profile = self.store.tech_profile(ids)
+                data = {"app_ids": ids[:100], **(technical_summary(profile) if self.whatif is not None else profile)}
             elif name == "money_flow":
                 data = money_flow(self, ids, self.reports(), args.offset, args.limit)
             elif name == "get_transfer":

@@ -1,5 +1,6 @@
 import asyncio
 import json
+from copy import deepcopy
 from uuid import uuid4
 
 from app import db
@@ -16,7 +17,8 @@ def mark_interrupted(store):
 
 
 def get_run(store, run_id):
-    rows = store.q("SELECT run_id, alert_id, status, mode, error_code, version_id, created_at::text AS created_at, "
+    rows = store.q("SELECT run_id, alert_id, status, mode, error_code, version_id, kind, drop_family AS drop, base_version_id, as_of, "
+                   "created_at::text AS created_at, "
                    "finished_at::text AS finished_at, result FROM investigation_runs WHERE run_id=?", run_id)
     if not rows:
         return None
@@ -25,21 +27,25 @@ def get_run(store, run_id):
     return run
 
 
-def list_runs(store, alert_id):
-    return store.q("SELECT run_id, status, mode, error_code, version_id, created_at::text AS created_at, "
-                   "finished_at::text AS finished_at FROM investigation_runs WHERE alert_id=? ORDER BY created_at DESC LIMIT 20",
-                   alert_id)
+def list_runs(store, alert_id, *, kind="investigation"):
+    return store.q("SELECT run_id, status, mode, error_code, version_id, kind, drop_family AS drop, base_version_id, as_of, "
+                   "created_at::text AS created_at, finished_at::text AS finished_at FROM investigation_runs "
+                   "WHERE alert_id=? AND kind=? ORDER BY created_at DESC LIMIT 20", alert_id, kind)
 
 
 def events_after(store, run_id, after):
     return store.q("SELECT seq, payload FROM investigation_events WHERE run_id=? AND seq>? ORDER BY seq", run_id, after)
 
 
-async def _execute(store, adapter, alert, run_id):
+async def _execute(store, adapter, alert, run_id, *, whatif=None, base_case=None, base_version_id=None):
     seq, status, mode, result, error = 0, "failed", None, None, None
     try:
         with llm_trace(run_id=run_id, alert_id=alert["alert_id"]):
-            async for event in adapter.investigate(alert):
+            events = adapter.explain_what_if(alert, whatif, base_case, base_version_id) if whatif is not None else adapter.investigate(alert)
+            async for event in events:
+                if whatif is not None and event.get("type") == "case":
+                    event = {**event, "case": {**event["case"], "run_id": run_id, "base_version_id": base_version_id,
+                                               "as_of": alert["ts"], "kind": "what_if"}}
                 seq += 1
                 store.run("INSERT INTO investigation_events (run_id, seq, payload) VALUES (?,?,?)",
                           run_id, seq, json.dumps(event, ensure_ascii=False))
@@ -57,14 +63,28 @@ async def _execute(store, adapter, alert, run_id):
               (result or {}).get("version_id"), run_id)   # version_id: phiên bản đã lưu để nhân viên xác minh
 
 
-def start_run(store, adapter, alert):
-    run_id = "IR" + uuid4().hex
-    created = store.q("INSERT INTO investigation_runs (run_id, alert_id, status) VALUES (?,?, 'running') "
-                      "ON CONFLICT DO NOTHING RETURNING run_id", run_id, alert["alert_id"])
-    if not created:
-        running = store.q("SELECT run_id FROM investigation_runs WHERE alert_id=? AND status='running'", alert["alert_id"])
-        return get_run(store, running[0]["run_id"]), False
-    task = asyncio.get_running_loop().create_task(_execute(store, adapter, alert, run_id))
+def start_run(store, adapter, alert, *, whatif=None, base_case=None, base_version_id=None):
+    kind = "what_if" if whatif is not None else "investigation"
+    drop = whatif["family"] if whatif is not None else None
+    snapshot = {"alert": alert, "what_if": whatif, "base_case": base_case}
+    for _ in range(2):
+        run_id = "IR" + uuid4().hex
+        created = store.q("INSERT INTO investigation_runs "
+                          "(run_id, alert_id, status, kind, drop_family, base_version_id, as_of, input_snapshot) "
+                          "VALUES (?,?,'running',?,?,?,?,?) ON CONFLICT DO NOTHING RETURNING run_id",
+                          run_id, alert["alert_id"], kind, drop, base_version_id, alert["ts"],
+                          json.dumps(snapshot, ensure_ascii=False))
+        if created:
+            break
+        running = store.q("SELECT run_id FROM investigation_runs WHERE alert_id=? AND kind=? "
+                          "AND drop_family IS NOT DISTINCT FROM ? AND base_version_id IS NOT DISTINCT FROM ? "
+                          "AND status='running'", alert["alert_id"], kind, drop, base_version_id)
+        if running:
+            return get_run(store, running[0]["run_id"]), False
+    else:
+        raise RuntimeError("run_creation_conflict")
+    task = asyncio.get_running_loop().create_task(_execute(store, adapter, deepcopy(alert), run_id,
+        whatif=deepcopy(whatif), base_case=deepcopy(base_case), base_version_id=base_version_id))
     _tasks.add(task)
     task.add_done_callback(_tasks.discard)
     return get_run(store, run_id), True

@@ -1,0 +1,13 @@
+{
+  "summary": "Bản phân tích theo luật khi bỏ “{label}”: trước — {before}; sau — {after}. Còn {groups} nhóm hồ sơ liên kết và {detached} hồ sơ tách khỏi liên kết cũ. Cần đối chiếu bằng chứng riêng trước khi kết luận vai trò từng người.",
+  "decisions": {
+    "investigate": "đủ căn cứ sàng lọc để điều tra",
+    "skip": "chưa đủ căn cứ sàng lọc để điều tra"
+  },
+  "unknown_decision": "chưa xác định kết quả sàng lọc",
+  "detached_reason": "Hồ sơ không còn nối với hồ sơ khác sau khi bỏ nhóm dấu hiệu này. Chưa đủ bằng chứng riêng để giữ hoặc thay đổi nhận định về vai trò; việc tách khỏi cụm không chứng minh hồ sơ vô hại.",
+  "linked_reason": "Hồ sơ còn liên kết với nhóm khác qua dấu hiệu chưa bị bỏ. Liên kết chung chưa đủ xác định vai trò của người này; cần kiểm tra giao dịch, tin báo và hồ sơ gốc.",
+  "unknown_reason": "Bản thử chưa cung cấp bằng chứng riêng cho hồ sơ này. Chưa xác định vai trò sau khi bỏ nhóm dấu hiệu; kết luận gốc được giữ nguyên để nhân viên đối chiếu.",
+  "missing_records": "Đối chiếu các bản ghi giao dịch, tin báo và dữ liệu hồ sơ gốc không phụ thuộc dấu hiệu đã bỏ; bản luật chưa truy xuất bằng chứng riêng.",
+  "role_limit": "Các vai trò sau khi bỏ dấu hiệu đều chưa xác định; cần người có thẩm quyền xác minh trước khi xử lý khách hàng."
+}

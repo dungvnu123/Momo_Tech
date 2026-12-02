@@ -47,6 +47,7 @@ LIMITS = [
     ("/api/ai/shield/analyze", 30, 60),
     ("/api/live", 6, 60),
     ("/investigate", 12, 60),
+    ("/what-if-runs", 12, 60),
     ("/api/investigations", 12, 60),
     ("/api/ai/pipeline/run", 2, 60),
     ("/api/v1/agents/run", 12, 60),

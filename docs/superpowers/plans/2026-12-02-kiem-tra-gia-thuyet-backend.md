@@ -18,16 +18,18 @@ trước/sau, ai bị tách khỏi cụm, căn cứ nào còn lại. Dữ liệu
 | API độ vững | `GET /api/alerts/{aid}/robustness` | `{label: solid/fragile, critical, families[], n_reports}` |
 | API phân tích thử | `GET /api/alerts/{aid}/what-if?drop=ip` | `{before, after, removed_signals, groups_after, detached, benign, questions, n_reports}`. `drop` lạ → 422; cảnh báo giao dịch/hồ sơ lẻ → 409. |
 | Nhãn hàng đợi | `GET /api/alerts` → `items[].robustness` | Tính từ cột `signals` có sẵn, không truy vấn thêm. |
-| Rào chắn xác minh | `app/backend/cases/reviews.py::fragile_guard` | Cảnh báo mong manh + xác nhận có người `suspected_participant` mà chỉ dẫn mã `apps:` → 409. "Cần thêm thông tin" / "Bác" không bị chặn. |
+| Rào chắn xác minh | `app/backend/cases/reviews.py::fragile_guard` | Kiểm nội dung bản ghi đã đọc trong đúng phiên bản và đúng hồ sơ nghi tham gia. Snapshot tổng hợp, mã nguồn đơn thuần và giao dịch thường không tự thành căn cứ độc lập. "Cần thêm thông tin" / "Bác" không bị chặn. |
 | Giao diện | `web/js/investigation/whatif.js`, khối `#whatif` trong `web/index.html`, CSS cuối `investigation.css` | Chip dấu hiệu (viền vàng = then chốt) → bảng Trước/Sau, nhóm còn dính nhờ bằng chứng độc lập, hồ sơ cần đánh giá lại, câu hỏi xác minh; đồ thị làm mờ dấu vết đã bỏ + hồ sơ bị tách. |
 | Đo | `app/ai/evaluation/robustness_eval.py` | `uv run python -X utf8 -m app.ai.evaluation.robustness_eval` |
-| Test | `tests/test_robustness.py`, `tests/realtime/test_robustness_api.py`, `FragileGuardTests` trong `tests/test_case_verification.py` | Toàn bộ: **469 passed** (trước 454). |
+| Test | `tests/test_robustness.py`, `tests/realtime/test_robustness_api.py`, `FragileGuardTests` trong `tests/test_case_verification.py` | Toàn bộ unittest sau tích hợp AI: **501 passed** trên DB test cô lập; thêm browser test cho luồng what-if. |
 
 **Nhóm dấu hiệu** (`FAMILIES`): `ip` (ip_block, home_ip_burst) · `device` · `reference` · `recipient` (shared_recipient) ·
 `cashout` (fast_out_stranger) · `sim` · `ekyc` · `emulator` · `repayment` (**fpd_cluster**) · `simo`. Test đọc thẳng dict
 `signals` trong `engine.evaluate` và kiểm mọi tín hiệu thuộc đúng 1 nhóm. Tin báo **không** cho bỏ thử.
 
 **Thời điểm:** bản thử dùng `BackendAgentTools(tools, alert)` như đồ thị chi tiết → dữ liệu **as-of thời điểm cảnh báo gốc**.
+Đường nối qua tin báo được giữ trong phép chia nhóm; bỏ IP không tự làm mất đường nối qua tài khoản nhận và tin báo còn hiệu lực.
+Phần AI đã nối qua lượt chạy riêng (migration 11), nút **Nhờ AI đánh giá lại khi bỏ IP** chỉ xuất hiện sau bản thử IP.
 
 ## Số đo (DB local, cảnh báo mới nhất mỗi cụm)
 

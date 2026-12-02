@@ -1,0 +1,10 @@
+{
+  "technical_label_sim_new": "SIM < 30 ngày",
+  "technical_label_emulator": "giả lập",
+  "technical_label_hooked": "máy bị hook",
+  "technical_label_device_new": "máy mới gắn ví < 24h",
+  "technical_label_fast_fill": "điền đơn < 90 giây",
+  "technical_label_night": "nộp lúc 0–6h",
+  "no_remaining_technical_signal": "Không có dấu hiệu kỹ thuật bất thường trong các quan sát còn lại của bản thử.",
+  "withheld_review_scope": "Phản hồi cũ được giữ trong lịch sử so sánh; không dùng làm bằng chứng độc lập trong bản thử."
+}

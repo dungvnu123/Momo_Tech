@@ -325,3 +325,38 @@ class FragileGuardTests(RealtimeFixture):
     def test_needs_information_and_reject_still_allowed(self):
         self.assertEqual(self.review(outcome="needs_information", evidence_refs=[]).status_code, 201)
         self.assertEqual(self.review(expected_revision=1).status_code, 201)
+
+    def save_tool_version(self, name, arguments, run_id):
+        result = BackendAgentTools(self.store, self.alert).call(name, arguments)
+        self.assertTrue(result["ok"], result)
+        case = {**self.case, "run_id": run_id, "tool_steps": [{"name": name, "result": result}]}
+        persist_case(self.store, self.alert, case)
+        return case
+
+    def test_saved_technical_and_credit_snapshots_do_not_supply_independent_proof(self):
+        case = self.save_tool_version("read_case_snapshot", {}, "derived-snapshots")
+        for ref in ("technical_snapshot:A", "credit_snapshot:A"):
+            response = self.review(version_id=case["version_id"], outcome="confirmed", evidence_refs=[ref])
+            self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(self.store.q("SELECT COUNT(*) n FROM case_reviews")[0]["n"], 0)
+
+    def test_saved_normal_transfer_does_not_supply_independent_proof(self):
+        self.store.run("UPDATE transfers SET amount='100000',to_name='PRIVATE NAME' WHERE transfer_id='CK00001'")
+        case = self.save_tool_version("get_transfer", {"transfer_id": "CK00001"}, "ordinary-transfer")
+        response = self.review(version_id=case["version_id"], outcome="confirmed", evidence_refs=["transfers:CK00001"])
+        self.assertEqual(response.status_code, 409, response.text)
+
+    def test_independent_transfer_is_accepted_only_for_version_that_read_it(self):
+        # This fixture transfers 90% of the loan to another name after ten
+        # minutes: a separate observed basis from the IP/eKYC trigger. Remove
+        # the victim report so this positive case does not imply blaming a
+        # protected self-reporting victim.
+        self.store.run("DELETE FROM reports")
+        case = self.save_tool_version("get_transfer", {"transfer_id": "CK00001"}, "independent-cashout")
+        old = self.review(outcome="confirmed", evidence_refs=["transfers:CK00001"])
+        self.assertEqual(old.status_code, 422, old.text)
+        current = self.review(version_id=case["version_id"], outcome="confirmed", evidence_refs=["transfers:CK00001"])
+        self.assertEqual(current.status_code, 201, current.text)
+        review = self.store.q("SELECT version_id,evidence_refs FROM case_reviews")[0]
+        self.assertEqual(review["version_id"], case["version_id"])
+        self.assertEqual(json.loads(review["evidence_refs"]), ["transfers:CK00001"])

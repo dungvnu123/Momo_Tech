@@ -12,19 +12,21 @@ from .loans import applications_at
 from .transactions import transaction_rows, transaction_view
 from .rule_leads import rule_leads
 from .relations import attach_coordination
+from .whatif_context import application_view, excludes_ip
 
 _TEXT = load_prompt_catalog(Path(__file__).parent / 'prompts/case_snapshot.json')
 
 
-def _technical_profile(app, credit):
+def _technical_profile(app, credit, *, exclude_ip=False):
     adverse, unknown = [], []
     observations = {}
-    kind = app.get("ip_type")
-    observations["ip_type"] = kind if kind in {"vpn", "datacenter", "mobile", "residential", "corporate"} else None
-    if kind in {"vpn", "datacenter"}:
-        adverse.append("vpn_or_datacenter")
-    elif kind not in {"mobile", "residential", "corporate"}:
-        unknown.append("ip_type")
+    if not exclude_ip:
+        kind = app.get("ip_type")
+        observations["ip_type"] = kind if kind in {"vpn", "datacenter", "mobile", "residential", "corporate"} else None
+        if kind in {"vpn", "datacenter"}:
+            adverse.append("vpn_or_datacenter")
+        elif kind not in {"mobile", "residential", "corporate"}:
+            unknown.append("ip_type")
     for field, threshold, label in (
         ("sim_age_days", 30, "new_sim"),
         ("device_first_seen_hours", 24, "new_device"),
@@ -64,7 +66,7 @@ def _technical_profile(app, credit):
         night = None
         observations["applied_at"] = None
         unknown.append("applied_at")
-    return {
+    result = {
         "record_id": "technical_snapshot:" + app["app_id"],
         "app_id": app["app_id"],
         "observations": observations,
@@ -76,15 +78,20 @@ def _technical_profile(app, credit):
         "source_refs": [app["loan_record_id"], *credit.get("source_refs", [])],
         "limitation": _TEXT['technical_limitation'],
     }
+    if exclude_ip:
+        result["excluded_signal_families"] = ["ip"]
+    return result
 
 
 def evidence_inputs(context, ids):
-    apps = applications_at(context, ids)
+    apps = [application_view(context, app) for app in applications_at(context, ids)]
     reports = [dict(row, record_id="reports:" + row["report_id"]) for row in context.reports()]
     transfers = [transaction_view(context, row, reports) for row in transaction_rows(context, ids)]
     credit = credit_profile(context, ids)
     credits = {row["app_id"]: row for row in credit["credit_profiles"]}
-    technical = attach_coordination([_technical_profile(app, credits[app["app_id"]]) for app in apps], apps)
+    technical = attach_coordination([
+        _technical_profile(app, credits[app["app_id"]], exclude_ip=excludes_ip(context)) for app in apps
+    ], apps)
     return apps, transfers, reports, credit, technical
 
 

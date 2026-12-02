@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 from .reports import analyze_report
 from .transfers import check_transfer
 from .investigation import investigate
+from .whatif import explain_what_if
 
 
 class BackendAI:
@@ -31,6 +32,12 @@ class BackendAI:
 
     async def investigate(self, alert):
         async for event in investigate(self, alert):
+            if event.get("type") == "case":
+                self._mark(event["case"])
+            yield event
+
+    async def explain_what_if(self, alert, whatif, base_case=None, base_version_id=None):
+        async for event in explain_what_if(self, alert, whatif, base_case, base_version_id):
             if event.get("type") == "case":
                 self._mark(event["case"])
             yield event

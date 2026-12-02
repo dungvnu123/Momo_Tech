@@ -58,3 +58,20 @@ class RobustnessApiTests(RealtimeFixture):
         self.assertEqual(client.get("/api/alerts/ALIP/what-if?drop=rpt").status_code, 422)
         self.assertEqual(client.get("/api/alerts/ALTX/what-if?drop=ip").status_code, 409)
         self.assertEqual(client.get("/api/alerts/NOPE/robustness").status_code, 404)
+
+    def test_what_if_endpoint_preserves_report_bridge_between_recipients(self):
+        original = self.store.apps(["A"])[0]
+        for identifier in ("B", "C"):
+            row = {**original, "app_id": identifier, "phone": "090000000" + ("2" if identifier == "B" else "3")}
+            self.store.run("INSERT INTO apps (" + ",".join(row) + ") VALUES (" + ",".join("?" for _ in row) + ")", *row.values())
+        self.store.run("UPDATE alerts SET app_ids='[\"A\",\"B\",\"C\"]',n_reports=1 WHERE alert_id='ALIP'")
+        keys = {("ip", "x"): {"A", "B", "C"}, ("rcv", "recipient_1"): {"A"}, ("rcv", "recipient_2"): {"B"}}
+        reported = {"TB1": {"rcv:recipient_1", "rcv:recipient_2"}}
+        client, before = self.http(), self.snapshot()
+        with patch("app.backend.evidence.links.alert_links", return_value=([], keys, reported, {})):
+            response = client.get("/api/alerts/ALIP/what-if?drop=ip")
+        self.assertEqual(response.status_code, 200, response.text)
+        out = response.json()
+        self.assertEqual(out["groups_after"], [{"app_ids": ["A", "B"], "links": ["Nơi nhận tiền", "Tin báo"]}])
+        self.assertEqual(out["detached"], ["C"])
+        self.assertEqual(self.snapshot(), before)
