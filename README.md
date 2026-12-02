@@ -210,7 +210,7 @@ Khai báo theo quy định sở hữu trí tuệ của cuộc thi. Phần không
 **Dịch vụ bên thứ ba:** DeepSeek API — model AI chạy trong sản phẩm (Lá chắn, kiểm tra chuyển tiền, chatbot, Thám tử),
 dùng theo điều khoản của DeepSeek. Thiếu key thì sản phẩm tự chạy bằng bản luật.
 
-**Công cụ AI hỗ trợ phát triển:** Claude Code (Anthropic) — hỗ trợ viết code, tài liệu và kiểm thử. Đội chịu trách nhiệm
+**Công cụ AI hỗ trợ phát triển:** Claude Code (Anthropic) và Codex (OpenAI) — hỗ trợ viết code, tài liệu và kiểm thử. Đội chịu trách nhiệm
 về thiết kế, các tín hiệu phát hiện, cách đo và toàn bộ nội dung đã nộp.
 
 **Dữ liệu:** 100% mô phỏng, tự sinh bằng `gen_data.py` (seed cố định). Thương hiệu "F1 Vay" là hư cấu; không dùng dữ liệu
