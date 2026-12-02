@@ -94,6 +94,9 @@ async function openAlert(id, btn, preferredVersion = null) {
         "border-color": "#d82d8b"
       }
     }, {
+      selector: ".whatif-off",
+      style: { opacity: 0.18 }
+    }, {
       selector: ".victim",
       style: {
         "background-color": "#1c8a5a"
@@ -106,6 +109,7 @@ async function openAlert(id, btn, preferredVersion = null) {
   cy.on("dbltap", (e) => {
     if (e.target === cy) fitGraph();
   });
+  loadWhatIf(id, a);
   loadWorkflow(id);
   loadRuns(id); // lịch sử các lần điều tra + nối lại phiên đang chạy (vd vừa tải lại trang)
   await verification;

@@ -587,6 +587,13 @@
                 <div id="graph" aria-label="Đồ thị quan hệ hồ sơ và dấu vết"></div>
                 <div class="legend"><span><i class="dot app"></i>Hồ sơ vay</span><span><i class="dot dev"></i>Thiết bị</span><span><i class="dot ref"></i>Tham chiếu</span><span><i class="dot rcv"></i>Người nhận</span><span><i class="dot ip"></i>IP / SIM</span></div>
                 <div id="history" class="history"></div>
+                <section id="whatif" class="whatif" hidden aria-labelledby="whatif-title">
+                  <div class="wf-head"><h4 id="whatif-title">Kiểm tra giả thuyết</h4><span id="whatif-label" class="wf-label"></span></div>
+                  <p id="whatif-sub" class="muted"></p>
+                  <p class="wf-hint">Nghĩ đây chỉ là trùng hợp? Chọn dấu hiệu để phân tích thử khi bỏ dấu hiệu đó:</p>
+                  <div id="whatif-chips" class="wf-chips"></div>
+                  <div id="whatif-result" aria-live="polite"></div>
+                </section>
               </div>
               <div id="case-panel-assessment"
                 class="case-panel"
@@ -792,6 +799,7 @@
     <script src="js/investigation/workflow.js"></script>
     <script src="js/investigation/queue.js"></script>
     <script src="js/investigation/graph.js"></script>
+    <script src="js/investigation/whatif.js"></script>
     <script src="js/investigation/panels.js"></script>
     <script src="js/investigation/runner.js"></script>
     <script src="js/investigation/case.js"></script>

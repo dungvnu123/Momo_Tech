@@ -1,0 +1,52 @@
+{
+  "ip": {
+    "label": "Chung IP",
+    "benign": "Ở chung nhà trọ, ký túc xá, cùng công ty hoặc quán net nên dùng chung mạng; nhiều người dùng chung một dịch vụ VPN.",
+    "questions": ["Các hồ sơ có cùng địa chỉ thường trú hoặc cùng nơi làm việc không?", "Ngoài chung mạng, các hồ sơ có dùng chung thiết bị hoặc chuyển tiền về cùng tài khoản không?"]
+  },
+  "device": {
+    "label": "Chung thiết bị",
+    "benign": "Người trong gia đình dùng chung điện thoại, hoặc cửa hàng điện thoại cài ứng dụng hộ khách.",
+    "questions": ["Các hồ sơ có cùng họ hoặc cùng địa chỉ không?", "Thiết bị có gắn với nhiều người lạ trong thời gian ngắn không?"]
+  },
+  "reference": {
+    "label": "Chung SĐT tham chiếu",
+    "benign": "Anh chị em, vợ chồng ghi cùng một người thân làm tham chiếu.",
+    "questions": ["Người khai cùng số tham chiếu có quan hệ gia đình không?", "Số tham chiếu có xuất hiện ở nhiều hồ sơ không cùng họ không?"]
+  },
+  "recipient": {
+    "label": "Nơi nhận tiền chung",
+    "benign": "Cùng trả tiền nhà cho một chủ trọ, cùng mua hàng ở một cửa hàng hoặc đóng học phí cho một trường.",
+    "questions": ["Tài khoản nhận tiền từ nhiều người trong thời gian dài hay chỉ dồn trong vài ngày sau giải ngân?", "Tài khoản nhận có bị tin báo nào nhắc tới không?"]
+  },
+  "cashout": {
+    "label": "Chuyển gần hết tiền vay cho người lạ",
+    "benign": "Vay để trả tiền cho người bán, trả nợ người quen hoặc chuyển cho người thân khác tên.",
+    "questions": ["Người nhận có quan hệ với khách vay không?", "Khách có từng chuyển cho người nhận này trước đây không?"]
+  },
+  "sim": {
+    "label": "Lô SIM mới",
+    "benign": "Nhiều người cùng mua SIM mới ở một đại lý trong đợt khuyến mãi.",
+    "questions": ["Các SIM có được dùng gọi điện, nhắn tin bình thường không?", "Các hồ sơ có dấu hiệu kỹ thuật chung khác không?"]
+  },
+  "ekyc": {
+    "label": "Phiên eKYC bất thường",
+    "benign": "Máy yếu, thiếu sáng hoặc khách lớn tuổi phải chụp nhiều lần.",
+    "questions": ["Phiên eKYC có kèm thiết bị lạ vừa gắn với ví hoặc máy root không?", "Khách có xác nhận đã tự thực hiện khoản vay không?"]
+  },
+  "emulator": {
+    "label": "Máy giả lập",
+    "benign": "Hiếm khi vô hại: khách thường không vay trên máy giả lập.",
+    "questions": ["Thiết bị có dấu hiệu giả lập ở các phiên khác của cùng khách không?"]
+  },
+  "repayment": {
+    "label": "Cùng quá hạn kỳ đầu",
+    "benign": "Nhiều người cùng gặp khó khăn tài chính trong một giai đoạn.",
+    "questions": ["Các khách quá hạn có liên lạc được không?", "Các hồ sơ quá hạn có liên kết kỹ thuật hoặc dòng tiền chung không?"]
+  },
+  "simo": {
+    "label": "Danh sách SIMO",
+    "benign": "SIMO là danh sách nghi ngờ, có thể nhầm; người nhận có thể là người quen của khách.",
+    "questions": ["Khách đã từng chuyển cho người nhận này nhiều lần và lưu trong danh bạ từ lâu chưa?"]
+  }
+}

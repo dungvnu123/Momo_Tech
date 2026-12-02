@@ -4,109 +4,85 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Khi nhân viên bỏ thử một dấu hiệu (vd "Chung IP"), Thám tử AI phân tích lại **trên bản sao chỉ còn bằng chứng khác** và
-trả lời: nhận định trước/sau, bằng chứng độc lập nào còn đứng, ai cần đánh giá lại, cần bổ sung thông tin gì. Đồng thời agent
-khi điều tra bình thường phải **tự phản biện**: không gán `suspected_participant` nếu căn cứ chỉ là một họ tín hiệu có thể giải thích vô hại.
+> **Phạm vi đã chốt sau review (02/12/2026):** chỉ làm một luồng hoàn chỉnh **"Bỏ thử IP → xem kết quả → AI giải thích"**.
+> Tự phản biện cho mọi lượt điều tra thường + luật chặn trong `validate_case` → **để sau** (mục cuối).
+> Phần backend + giao diện **đã xong** — xem `2026-12-02-kiem-tra-gia-thuyet-backend.md`.
 
-**Architecture:** Dựa trên phần backend (`2026-12-02-kiem-tra-gia-thuyet-backend.md`, cần xong Task 1–5 trước): `robustness.py`
-(họ tín hiệu, `what_if`, `link_keys`) và `prompts/benign_explanations.json`. Phần AI thêm (1) chế độ **bản sao** cho
-`BackendAgentTools` — ẩn bằng chứng thuộc họ bị bỏ; (2) một lượt chạy agent kiểu `challenge` đi qua hạ tầng
-`investigation-runs` sẵn có; (3) trường kết quả + luật kiểm tra trong schema; (4) bản luật dự phòng khi không có key.
+**Goal:** Sau khi nhân viên bỏ thử một dấu hiệu, bấm **"Để AI giải thích"** → Thám tử AI phân tích lại **chỉ bằng bằng chứng còn hiệu
+lực** và trả lời: nhận định trước/sau, bằng chứng độc lập nào còn đứng (dẫn mã bản ghi), ai cần đánh giá lại, cần bổ sung gì.
 
-**Tech Stack:** DeepSeek qua adapter hiện có, LangGraph/BaseAgent, Pydantic schema, unittest với phản hồi giả lập (không gọi API thật trong test).
+**Architecture:** Đầu vào chính là kết quả backend đã tính sẵn `robustness.what_if(...)` (tín hiệu sau khi bỏ, nhóm còn lại,
+hồ sơ bị tách, câu hỏi xác minh). Agent chạy với `BackendAgentTools` ở **chế độ bản sao**: không chỉ che trường IP mà **thay luôn
+mọi thứ suy ra từ IP** bằng bản tính lại. Lượt chạy đi qua hạ tầng `investigation-runs`, lưu riêng, gắn đúng phiên bản gốc đang so sánh.
 
-**Mốc đo hiện tại của Thám tử AI** (system_design 8b, 43 ca): bắt 25/58 kẻ gian, báo nhầm 20 vô hại, **7 nạn nhân bị coi là gian**,
-nhận ra 2/28 nạn nhân. Mục tiêu tính năng: **giảm báo nhầm + nạn nhân bị coi là gian, không giảm số kẻ gian bắt được.**
+**Tech Stack:** DeepSeek qua adapter hiện có, BaseAgent, Pydantic, unittest với phản hồi giả lập (không gọi API thật trong test).
 
-**Nguyên tắc:** lượt thử không ghi đè kết luận gốc (lưu thành run riêng, không tạo `case_versions` mới cho cảnh báo); AI vẫn chỉ
-gợi ý + giải thích, không phán quyết; mỗi nhận định dẫn mã bản ghi như hiện nay.
+**Mốc Thám tử AI hiện tại** (system_design 8b, 43 ca): 25/58 kẻ gian, báo nhầm 20 vô hại, 7 nạn nhân bị coi là gian.
 
 ---
 
-### Task 1: Chế độ bản sao cho công cụ của agent
+### Task 1: Chế độ bản sao cho công cụ của agent — tính lại, không chỉ che
 
-**Files:**
-- Modify: `app/backend/agent_tools.py` (`BackendAgentTools.__init__`, `call`)
-- Test: `tests/test_agent_tools_whatif.py`
+**Files:** Modify `app/backend/agent_tools.py`; Test `tests/test_agent_tools_whatif.py`
 
-- [ ] Thêm tham số `exclude_family: str | None`. Khi có:
-  - `tech_profile` / `get_application`: che trường thuộc họ (vd họ `ip` → ẩn `ip`, `ip_type`, cờ `ip_block`, `home_ip_burst`).
-  - `related_applications(relation=...)`: relation thuộc họ bị bỏ → trả rỗng kèm `note: "Đã bỏ dấu hiệu này trong bản thử"`.
-  - `read_case_snapshot` / tín hiệu cụm: lọc bỏ cờ của họ.
-- [ ] Không đụng dữ liệu gốc: chỉ lọc ở lớp trả kết quả tool.
-- [ ] Test: với họ `ip`, không tool nào trả về giá trị IP của hồ sơ; các tool khác (money_flow, reports_mentioning, timeline) trả y như cũ.
+- [ ] `BackendAgentTools(store, alert, *, whatif=None)` — `whatif` là dict trả từ `robustness.what_if` (backend gọi sẵn).
+- [ ] Khi có `whatif`, **thay** (không chỉ ẩn):
+  - Tín hiệu cụm trong `read_case_snapshot` / ngữ cảnh cụm → `whatif["after"]["signals"]`.
+  - Lý do sàng lọc / tiêu đề / `reason` của cảnh báo (vd "Tổ hợp tín hiệu: ekyc, ip_block") → `whatif["after"]["reason"]`
+    (lý do này được tính từ IP nên không được lọt vào agent).
+  - `tech_profile` / `get_application`: ẩn `ip`, `ip_type` và cờ `ip_block`, `home_ip_burst` (họ lấy từ `robustness.FAMILIES[family]`).
+  - `related_applications`: liên kết thuộc họ bị bỏ → rỗng + `note: "Đã bỏ dấu hiệu này trong bản thử"`.
+  - Kết luận cũ (phiên bản gốc) chỉ đưa vào **đầu vào so sánh**, gắn nhãn rõ "nhận định gốc — có dùng dấu hiệu đã bỏ";
+    không đưa như bằng chứng.
+- [ ] Không đụng dữ liệu gốc: chỉ biến đổi ở lớp trả kết quả tool.
+- [ ] Test: với `drop=ip`, không tool nào trả chuỗi IP, `ip_block`, `home_ip_burst` (quét toàn bộ JSON trả về); `money_flow`,
+  `reports_mentioning`, `timeline` trả y như không có `whatif`.
 
-### Task 2: Lượt chạy "challenge" (phân tích thử)
+### Task 2: Lượt chạy "phân tích thử" lưu riêng, gắn phiên bản gốc
 
-**Files:**
-- Modify: `app/backend/http/alerts.py` — `POST /api/alerts/{aid}/what-if-runs` body `{"drop": "ip"}`
-- Modify: `app/backend/cases/runs.py` (thêm `kind="challenge"` + `drop`)
-- Test: `tests/test_whatif_runs.py`
+**Files:** Modify `app/backend/http/alerts.py` (`POST /api/alerts/{aid}/what-if-runs` body `{"drop":"ip"}`),
+`app/backend/cases/runs.py`; Test `tests/test_whatif_runs.py`
 
-- [ ] Tái dùng hàng đợi/stream của `investigation-runs` (theo dõi tiến trình như nút Điều tra hiện có).
-- [ ] Đầu vào cho agent: kết luận gốc (phiên bản mới nhất), kết quả `what_if` của backend (nhóm còn lại, hồ sơ bị tách,
-  câu hỏi xác minh), mô tả giải thích vô hại của họ bị bỏ, và tools ở chế độ bản sao (Task 1).
-- [ ] Kết quả lưu vào run, **không** tạo `case_versions` mới, không đổi `alerts`. Test: đếm `case_versions` trước/sau = nhau.
-- [ ] Rate-limit như điều tra (12/phút); thiếu `LLM_API_KEY` → dùng bản luật (Task 5), ghi `mode`.
+- [ ] Backend gọi `alert_links` + `robustness.what_if` (đã có) → truyền vào agent.
+- [ ] Run lưu `kind="what_if"`, `drop`, **`base_version_id`** (phiên bản kết quả gốc mới nhất tại lúc bấm). Không tạo `case_versions`,
+  không đổi `alerts`, `cases`. Test đếm trước/sau.
+- [ ] Quyền như điều tra (`investigator`), rate-limit 12/phút. Thiếu `LLM_API_KEY` → Task 4.
+- [ ] Giao diện (phần mình làm khi API xong): nút **"Để AI giải thích"** trong khối `#whatif` sau khi chọn chip, stream tiến trình như nút
+  Điều tra, hiện kết quả ngay dưới bảng Trước/Sau.
 
-### Task 3: Prompt cho lượt thử + tự phản biện khi điều tra thường
+### Task 3: Prompt lượt thử
 
-**Files:**
-- Create: `app/agents/investigation/prompts/challenge.md`
-- Modify: `app/agents/investigation/prompt.md` (đoạn "Thử giải thích vô hại trước…", dòng ~26)
-- Modify: `app/agents/investigation/prompts/messages.json` nếu cần chuỗi mới
+**Files:** Create `app/agents/investigation/prompts/what_if.md` (tiếng Việt; Python chỉ ghép biến)
 
-- [ ] `challenge.md` (tiếng Việt, đúng quy ước: nội dung trong .md, Python chỉ ghép biến). Yêu cầu agent:
-  1. Nêu nhận định gốc dựa vào những gì.
-  2. Giả sử dấu hiệu `<họ>` chỉ là trùng hợp (`<giải thích vô hại>`), tìm bằng chứng **độc lập** còn lại (thiết bị, dòng tiền, tin báo, thời gian…).
-  3. Kết luận sau: giữ / hạ xuống "chưa đủ thông tin" / tăng nếu có bằng chứng mới; mỗi ý dẫn mã bản ghi.
-  4. Liệt kê hồ sơ cần đánh giá lại và thông tin cần bổ sung (dùng câu hỏi trong catalog, được thêm câu riêng).
-- [ ] `prompt.md`: biến câu "Thử giải thích vô hại trước" thành bước bắt buộc có cấu trúc — trước khi gán `suspected_participant`,
-  với mỗi họ tín hiệu đang dùng làm căn cứ, ghi một mục `alternative_explanations` (Task 4).
+- [ ] Yêu cầu agent:
+  1. Nhận định gốc dựa vào những gì (đầu vào so sánh).
+  2. Giả sử `<dấu hiệu>` chỉ là trùng hợp (`<giải thích vô hại>` từ catalog) — tìm bằng chứng **độc lập** còn lại (thiết bị, dòng tiền,
+     tin báo, thời gian…), mỗi ý dẫn mã bản ghi.
+  3. Kết luận sau: giữ / hạ xuống "chưa đủ thông tin" / tăng nếu thấy bằng chứng mới.
+  4. Hồ sơ cần đánh giá lại (bắt đầu từ `whatif["detached"]`) + thông tin cần bổ sung (câu hỏi catalog, được thêm câu riêng).
+- [ ] Tin báo: không coi là tự động đúng — nêu rõ tin báo nào, đã đối chiếu chưa.
+- [ ] Schema kết quả lượt thử: `before_role`/`after_role` theo hồ sơ, `independent_evidence: list[str]` (mã đã đọc; mã bịa bị lọc
+  bằng cơ chế hiện có), `missing_information`.
 
-### Task 4: Schema kết quả + luật kiểm tra
+### Task 4: Bản luật dự phòng (không có key)
 
-**Files:** Modify `app/agents/investigation/schemas.py`, `app/backend/agent_tools.py::validate_case`; Test `tests/test_investigation_schema.py`
+**Files:** Create `app/backend/mock_ai/whatif.py`; Test `tests/test_mock_whatif.py`
 
-- [ ] Thêm vào kết quả:
+- [ ] Sinh lời giải thích từ `whatif`: "Khi bỏ <nhãn>: <còn/không còn> căn cứ; bằng chứng độc lập: …; cần đánh giá lại: …; nên hỏi: …".
+  `mode="rule"`. Demo không chết khi DeepSeek lỗi.
 
-```python
-class AlternativeExplanation(BaseModel):
-    family: Literal["ip", "device", "reference", "recipient", "sim", "ekyc", "simo"]
-    benign_story: str                 # vd "5 người ở chung nhà trọ, dùng chung Wi-Fi"
-    ruled_out_by: list[str] = []      # mã bản ghi loại trừ khả năng vô hại; rỗng = chưa loại trừ
-    missing_information: list[str] = []
-```
+### Task 5: Kiểm tra hai tình huống (bắt buộc)
 
-  Kết quả lượt thử thêm `before_role` / `after_role` theo hồ sơ và `independent_evidence: list[str]` (mã bản ghi).
-- [ ] Luật trong `validate_case` (cùng kiểu luật bảo vệ nạn nhân `protect_victim`):
-  hồ sơ gán `suspected_participant` mà **mọi** `alternative_explanations` của nó có `ruled_out_by` rỗng, và cảnh báo là
-  `fragile` (backend `robustness`) → `ValueError` → vòng sửa schema sẵn có yêu cầu agent bổ sung bằng chứng hoặc đổi vai trò thành
-  `undetermined` kèm `missing_information`.
-- [ ] `ruled_out_by` chỉ nhận mã có trong bằng chứng đã đọc (dùng lại cơ chế lọc mã tự đặt hiện có).
-- [ ] Test: ca fragile + suspected không có `ruled_out_by` → lỗi; có mã hợp lệ → qua; mã bịa → bị lọc rồi lỗi.
+- [ ] **Bỏ IP → thiếu căn cứ:** C00008 (và C00010, C00011, C00017, C00021 — đều vô hại). AI phải kết luận "chưa đủ thông tin", nêu HS90207
+  cần đánh giá lại, không bịa bằng chứng IP.
+- [ ] **Bỏ IP → vẫn còn căn cứ độc lập:** C00013 (trại SIM + VPN). AI giữ nhận định, dẫn lô SIM / máy giả lập / eKYC / quá hạn kỳ đầu.
+- [ ] Ghi số lần đúng, token và thời gian mỗi lượt vào `docs/system_design.md` 8e (chung với số backend).
+- [ ] Toàn bộ test (mốc **469 passed**): `unset VIRTUAL_ENV; LLM_API_KEY= THIENLA_PASSWORD= THIENLA_SECRET= DEMO_PIN= DEMO_AUTOFILL= THIENLA_BEHIND_PROXY= uv run --with pytest python -m pytest -q`
 
-### Task 5: Bản luật dự phòng (không có key)
+---
 
-**Files:** Modify `app/backend/mock_ai/` (file mới `whatif.py`); Test `tests/test_mock_whatif.py`
+## Để sau (đã thống nhất không làm trước)
 
-- [ ] Từ kết quả `what_if` của backend, sinh lời giải thích theo mẫu: "Khi bỏ <họ>: <còn/không còn> căn cứ; bằng chứng độc lập
-  còn lại: …; cần đánh giá lại: …; nên hỏi: …". `mode="rule"`. Demo vẫn chạy khi DeepSeek lỗi/hết hạn.
-
-### Task 6: Đo hiệu quả (bắt buộc trước khi nói con số với giám khảo)
-
-**Files:** script trong `app/ai/evaluation/` (theo kiểu các script đo 8b)
-
-- [ ] Chạy lại Thám tử AI trên **đúng 43 ca** của 8b, bản có tự phản biện (Task 3–4) vs bản cũ: kẻ gian bắt được, báo nhầm vô hại,
-  nạn nhân bị coi là gian, số ca hết 12 lượt tool, token/ca.
-- [ ] Chạy lượt thử bỏ IP trên 6 cụm có IP: AI có hạ đúng 5 cụm vô hại về "chưa đủ thông tin" và giữ C00013 không?
-- [ ] Nếu tự phản biện làm **giảm kẻ gian bắt được** → không bật mặc định (như lần thử "giả thuyết của luật" ở 8d: 25 → 9/58, đã bỏ);
-  chỉ giữ lượt thử theo nút bấm.
-- [ ] Ghi kết quả + chi phí vào `docs/system_design.md` mục 8e (chung với số backend).
-
-### Task 7: Kiểm tra cuối
-
-- [ ] Test adapter dùng phản hồi giả lập: `uv run python -m unittest discover -s tests -p test_deepseek.py -v`.
-- [ ] Toàn bộ test (mốc 454 passed) — lệnh trong plan backend Task 8.
-- [ ] Demo tay có key: C00008 → bấm "Để AI giải thích" sau khi bỏ IP → AI nêu "chỉ còn eKYC bất thường, chưa đủ căn cứ; hỏi cùng nơi
-  làm việc?"; C00013 → AI giữ nhận định nhờ máy giả lập + lô SIM.
+- Tự phản biện trong **mọi** lượt điều tra thường (`alternative_explanations` trong schema + luật chặn trong `validate_case`).
+  Nếu làm: phải đo lại trên đúng 43 ca 8b; giảm số kẻ gian bắt được thì không bật (bài học 8d: 25 → 9/58).
+- Hỏi AI cho nhóm dấu hiệu khác ngoài IP (backend đã hỗ trợ đủ 10 nhóm, chỉ cần mở trên giao diện).

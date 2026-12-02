@@ -888,3 +888,26 @@
   background-image: radial-gradient(#bbc7db65 .7px, transparent .7px);
   background-size: 18px 18px;
 }
+
+/* Kiểm tra giả thuyết */
+.whatif { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfe; font-size: 12px; }
+.whatif .wf-head { display: flex; align-items: center; gap: 10px; }
+.whatif h4 { margin: 0; font-size: 13px; }
+.whatif p { margin: 6px 0; }
+.whatif ul { margin: 4px 0 8px; padding-left: 18px; }
+.wf-label { padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.wf-label.fragile { background: var(--amber-soft); color: var(--amber); }
+.wf-label.solid { background: #e3f5ec; color: #1c8a5a; }
+.wf-hint { color: var(--muted); }
+.wf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+.wf-chip.crit { border-color: var(--amber); }
+.wf-chip.sel { background: var(--pink); border-color: var(--pink); color: #fff; }
+.wf-note { color: var(--muted); font-style: italic; }
+.wf-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+.wf-compare > div { padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.wf-compare b { display: block; margin-bottom: 4px; }
+.wf-dec { display: block; margin-bottom: 6px; font-weight: 700; }
+.wf-dec.investigate { color: var(--red); }
+.wf-dec.skip { color: var(--amber); }
+.tag.fragile { background: var(--amber-soft); color: var(--amber); }
+@media (max-width: 640px) { .wf-compare { grid-template-columns: 1fr; } }

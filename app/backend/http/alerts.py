@@ -4,6 +4,7 @@ from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 from app import db
 from ..cases import runs
+from ..evidence import robustness
 from ..store import mask
 from .common import alert_row
 
@@ -72,6 +73,9 @@ def register(app, tools, adapter, META):
             "SELECT * FROM apps WHERE app_id = ANY(?)", ids)} if ids else {}
         for it in items:   # người duyệt thấy ngay vụ nào còn cứu được nhiều tiền nhất
             it["at_stake"] = at_stake([by_id[x] for x in it["app_ids"] if x in by_id], it["ts"])
+            # Độ vững chỉ tính trên cột đã có (signals, n_reports) → không truy vấn thêm
+            it["robustness"] = robustness.robustness(it["signals"], it.get("n_reports") or 0)["label"] \
+                if it.get("kind") == "cluster" else None
         return {"total": total, "items": items, "has_more": more, "next_cursor": nxt}
 
 
@@ -101,34 +105,12 @@ def register(app, tools, adapter, META):
         if not a:
             raise HTTPException(404, "Không thấy cảnh báo")
         hist = tools.q("SELECT alert_id, ts, title, severity FROM alerts WHERE cid=? ORDER BY ts", a["cid"]) if a["cid"] else []
-        rows = tools.apps(a["app_ids"])
-        nodes, edges, keys = [], [], {}
+        from ..evidence.links import alert_links
+        rows, keys, reported, flows = alert_links(tools, a)
+        nodes, edges = [], []
         for r in rows:
             nodes.append({"data": {"id": r["app_id"], "label": r["app_id"], "kind": "app", "status": r["status"],
                                    "name": r["full_name"], "phone": mask(r["phone"]), "amount": int(r["amount"])}})
-            ks = [("dev", r["device_id"]), ("ref", r["ref1_phone"]), ("ref", r["ref2_phone"])]
-            if r["ip_type"] in ("vpn", "datacenter"):
-                ks.append(("ip", r["ip"].rsplit(".", 1)[0] + ".0/24"))
-            if int(r["sim_age_days"]) < 30:
-                ks.append(("sim", r["phone"][:8] + "xx"))
-            for k in ks:
-                keys.setdefault(k, set()).add(r["app_id"])
-        from app.backend.agent_tools import BackendAgentTools
-        from app.backend.evidence.transactions import money_flow
-        snapshot = BackendAgentTools(tools,a)
-        reports = snapshot.reports()
-        flows = money_flow(snapshot, a["app_ids"], reports, limit=10**6)
-        for to_id, senders in flows["shared_recipients"].items():
-            keys[("rcv", to_id)] = set(senders)
-        # Tin báo → tài khoản nhận → hồ sơ: tài khoản bị tố thì hiện, dù chỉ 1 hồ sơ chuyển vào
-        reported = {}
-        for t in flows["transfers"]:
-            for rid in t["report_ids"]:
-                keys.setdefault(("rcv", t["recipient_node_id"]), set()).add(t["app_id"])
-                reported.setdefault(rid, set()).add(f"rcv:{t['recipient_node_id']}")
-        for r in reports:   # người báo là nạn nhân và có hồ sơ trong cụm → nối thẳng tới hồ sơ đó
-            if r["reporter_is_victim"]:
-                reported.setdefault(r["report_id"], set()).update(set(r["reporter_app_ids"]) & set(a["app_ids"]))
         hit = set().union(*reported.values()) if reported else set()
         for (kind, val), members in keys.items():
             nid = f"{kind}:{val}"
@@ -143,6 +125,31 @@ def register(app, tools, adapter, META):
         case = tools.q("SELECT body FROM cases WHERE alert_id=?", aid)
         return {"alert": {k: v for k, v in a.items() if k != "wallets"}, "graph": nodes + edges, "money_flow": flows["summary"],
                 "history": hist, "case": json.loads(case[0]["body"]) if case else None}
+
+
+    def cluster_alert(aid):
+        a = tools.alert(aid)
+        if not a:
+            raise HTTPException(404, "Không thấy cảnh báo")
+        if (a.get("kind") or "cluster") != "cluster":
+            raise HTTPException(409, "Cảnh báo này không có dấu hiệu nhóm để thử bỏ")
+        return a
+
+    @app.get("/api/alerts/{aid}/robustness")
+    def alert_robustness(aid: str):
+        """Độ vững của cảnh báo: bỏ lần lượt từng nhóm dấu hiệu, xem còn đủ căn cứ không. Chỉ đọc, không gọi AI."""
+        a = cluster_alert(aid)
+        return {"alert_id": aid, **robustness.robustness(a["signals_on"], a.get("n_reports") or 0)}
+
+    @app.get("/api/alerts/{aid}/what-if")
+    def alert_what_if(aid: str, drop: str):
+        """Phân tích thử trên bản sao khi bỏ một nhóm dấu hiệu — dữ liệu và kết luận gốc không đổi."""
+        if drop not in robustness.FAMILIES:
+            raise HTTPException(422, "Dấu hiệu không hỗ trợ bỏ thử")
+        a = cluster_alert(aid)
+        from ..evidence.links import alert_links
+        _, keys, _, _ = alert_links(tools, a)
+        return {"alert_id": aid, **robustness.what_if(a["signals_on"], a.get("n_reports") or 0, a["app_ids"], keys, drop)}
 
 
     @app.get("/api/apps/{app_id}")

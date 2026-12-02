@@ -291,3 +291,37 @@ class CaseVerificationTests(RealtimeFixture):
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             self.assertEqual(sorted(pool.map(lambda _: submit(), range(2))), [201, 409])
+
+
+
+class FragileGuardTests(RealtimeFixture):
+    """Cảnh báo mong manh (chỉ dựa vào chung IP + eKYC) không được xác nhận có người nghi tham gia khi thiếu bằng chứng độc lập."""
+
+    login = CaseVerificationTests.login
+    review = CaseVerificationTests.review
+
+    def setUp(self):
+        super().setUp()
+        create_user(self.store, "reviewer", "Reviewer", PASSWORD)
+        self.store.run("UPDATE alerts SET kind='cluster', signals='[\"ekyc\", \"ip_block\"]', n_reports=0 WHERE alert_id='AL1'")
+        self.alert = self.store.alert("AL1")
+        self.case = {"verdict": "fraud_ring", "confidence": 0.6, "members": [], "victims": [], "summary": "Chung dải IP",
+                     "mode": "deepseek", "status": "completed", "run_id": "fragile-run", "evidence": [], "actions": [],
+                     "missing_information": [], "tool_steps": [],
+                     "application_assessments": [{"app_id": "A", "role": "suspected_participant"}]}
+        persist_case(self.store, self.alert, self.case)
+        self.enterContext(patch.dict(os.environ, {"AI_REALTIME_ENABLED": "0"}))
+        application = create_app(tool_llm_client=self.client, backend_database=self.fixture.database,
+                                 graph_database=self.graph, service_api_key="", web_password="risk-password",
+                                 web_secret="test-web-secret")
+        self.http = self.enterContext(TestClient(application))
+        self.login()
+
+    def test_confirm_with_only_application_record_is_blocked(self):
+        response = self.review(outcome="confirmed", reason="Chung dải IP với hồ sơ khác")
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertIn("Chung IP", response.json()["detail"])
+
+    def test_needs_information_and_reject_still_allowed(self):
+        self.assertEqual(self.review(outcome="needs_information", evidence_refs=[]).status_code, 201)
+        self.assertEqual(self.review(expected_revision=1).status_code, 201)

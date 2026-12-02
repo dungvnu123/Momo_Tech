@@ -4,6 +4,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 
 from app.agents.investigation.assessments import observed_records
+from app.backend.evidence import robustness
 
 
 def source_records(case, alert):
@@ -15,6 +16,20 @@ def source_records(case, alert):
                 ref for ref in observed_records(data) if not ref.startswith("case_reviews:")
             )
     return records
+
+
+def fragile_guard(alert, case, body):
+    """Chống nghi oan: cảnh báo chỉ dựa vào một nhóm dấu hiệu (mong manh) thì không được xác nhận có người nghi tham gia
+    nếu chưa dẫn ít nhất một bằng chứng độc lập (giao dịch, tin báo, liên kết khác)."""
+    if body.outcome != "confirmed" or (alert.get("kind") or "cluster") != "cluster":
+        return
+    if not any(item.get("role") == "suspected_participant" for item in case.get("application_assessments", [])):
+        return
+    verdict = robustness.robustness(alert["signals_on"], alert.get("n_reports") or 0)
+    if verdict["label"] == "fragile" and not robustness.independent_refs(body.evidence_refs, verdict["critical"]):
+        names = ", ".join(robustness.CATALOG[f]["label"] for f in verdict["critical"]) or "một nhóm dấu hiệu"
+        raise HTTPException(409, f"Cảnh báo chỉ dựa vào {names}; cần thêm bằng chứng độc lập "
+                                 "hoặc chọn 'Cần thêm thông tin'")
 
 
 def list_reviews(store, alert_id, *, limit=50, offset=0):
@@ -62,6 +77,7 @@ def add_review(store, alert_id, user, body):
             )
         if not set(body.evidence_refs) <= source_records(case, alert):
             raise HTTPException(422, "Mã nguồn không thuộc bằng chứng của phiên bản đang xác minh")
+        fragile_guard(alert, case, body)
         revision = store.q(
             "SELECT COALESCE(MAX(revision),0) AS n FROM case_reviews WHERE alert_id=?", alert_id
         )[0]["n"]
