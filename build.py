@@ -167,17 +167,21 @@ pin = os.environ.get("DEMO_PIN") or "".join(secrets.choice("0123456789") for _ i
 demo = [a for a in apps if a["status"] == "DISBURSED" and a["disbursed_at"][:7] == "2026-11" and not eng.sig[a["app_id"]]
         and 5_000_000 <= int(a["amount"]) <= 15_000_000][:3]
 # Tài khoản cho tin lừa: 1 tài khoản bị nhiều người báo nhất · 1 tài khoản SIMO đã gắn cờ · 1 tài khoản hoàn toàn mới
+# Lấy cả NGÂN HÀNG từ chính các tin báo: tin mồi phải ghi đúng ngân hàng thì lúc chuyển tiền mới khớp "N người đã báo"
+# (trước đây ghi cứng ACB trong khi tin báo ghi STB → chỉ còn khớp được theo dãy số, dòng đỏ không hiện khi có ngân hàng).
 hits = {}
 for r in reports:
     if analysis[r["report_id"]]["verdict"] == "scam":
-        for acc in analysis[r["report_id"]]["indicators"]["accounts"]:
-            hits[acc] = hits.get(acc, 0) + 1
-reported_acc = max(hits, key=hits.get)
+        for key in analysis[r["report_id"]].get("canonical_indicators", []):
+            if key.startswith("account:bank:"):
+                _, _, bank, acc = key.split(":")
+                hits[(acc, bank)] = hits.get((acc, bank), 0) + 1
+reported_acc, reported_bank = max(hits, key=hits.get)
 simo = cur.execute("SELECT to_id, to_bank FROM simo_list WHERE to_type='bank' ORDER BY to_id LIMIT 1").fetchone()
 simo_acc, simo_bank = simo["to_id"], simo["to_bank"]   # SIMO khớp theo ngân hàng → tin lừa phải ghi đúng ngân hàng đó
 fresh_acc = "".join(secrets.choice("0123456789") for _ in range(12))
 scams = [
-    (reported_acc, "ACB", "NGUYEN THANH TUNG",
+    (reported_acc, reported_bank, "DO MINH TRI",
      "Ho so cua Quy khach dang bi treo do sai thong tin. De xac minh, vui long vay {amt}d tren ung dung roi chuyen toan bo vao "
      "STK {acc} ngan hang {bank} - {name}. He thong se hoan lai trong 15 phut. Lien he 0889 123 456 neu can ho tro."),
     (simo_acc, simo_bank, "TRAN VAN HAU",

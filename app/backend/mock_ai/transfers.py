@@ -9,7 +9,7 @@ def check_transfer(ctx: dict) -> dict:
     reasons = []
     ring = ctx.get('ring_case')
     if ring:
-        reasons.append(f"Tài khoản nhận thuộc đường dây {ring['cid']} đang bị điều tra — đã nhận tiền từ {ring['n_senders']} hồ sơ vay khác.")
+        reasons.append(f"Tài khoản nhận thuộc một đường dây đang bị điều tra — đã nhận tiền từ {ring['n_senders']} hồ sơ vay khác.")
     if ctx.get('simo_flag'):
         reasons.append('Tài khoản nhận nằm trong danh sách nghi gian lận của hệ thống SIMO (NHNN).')
     if ctx.get('times_reported'):

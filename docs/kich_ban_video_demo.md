@@ -17,7 +17,7 @@ Video có đúng một lần phân tích Lá chắn và một phiên đánh giá
 
 ## Cách trình bày kết quả đo
 
-Dùng [bộ minh chứng mới](minh_chung_hackathon_20261202.md) khi thuyết trình: AI nhận ra 9/10 nạn nhân so với luật 3/10, cảnh báo nhầm 0/10 tin hợp lệ so với luật 3/10. Đồng thời nêu AI còn 4/30 lỗi, tin lừa được cảnh báo 7/10 so với luật 8/10, và giới hạn trích chỉ báo. Không gọi các tỷ lệ này là độ chính xác trên người dùng thật.
+Dùng [lượt đo ngày 03/12](../eval/evidence/shield-rules-ai-20261203/ket_qua.md) khi thuyết trình: trên 169 tin mô phỏng (có bộ do thành viên khác viết độc lập), DeepSeek cảnh báo **61/62 tin lừa** (cùng luật dự phòng 62/62), nhận ra **42/43 nạn nhân** (cờ nạn nhân đúng 42/47) và **báo nhầm 0/64** tin hợp lệ; phản hồi hợp lệ 168/169, khoảng 2.500 token và 3 giây mỗi tin. Trên bộ độc lập, lần chấm đầu: AI 10/10 tin lừa, luật cũ 1/10. Luật dự phòng chỉ là lưới an toàn: với cách gõ chưa gặp còn khoảng 80% tin lừa, 60–70% nạn nhân. Không gọi các tỷ lệ này là độ chính xác trên người dùng thật. Số cũ của lượt 02/12 xem [bộ minh chứng](minh_chung_hackathon_20261202.md).
 
 Phần bỏ IP là kiểm tra độ nhạy khi loại một loại quan hệ, AI giải thích các bằng chứng còn lại. Chưa có phép đo riêng về chất lượng phần này, chưa phải suy luận nhân quả hoặc điều tra lại đầy đủ từng nhóm sau tách.
 

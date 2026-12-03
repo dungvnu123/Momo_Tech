@@ -17,5 +17,13 @@ có trong danh bạ hoặc mới lưu <180 phút là tổ hợp cần warn ngay 
 vô hại hoặc tài khoản mới chưa bị báo. Đây có thể là người bị dụ vay, không
 phải kẻ gian. Số tiền lớn đứng riêng hoặc tên khác đứng riêng không đủ kết
 luận. Chuyển chính chủ, người nhận quen/merchant đã biết và không có cảnh
-báo thường có thể allow. Không có tin báo không chứng minh an toàn. Lời khuyên
-ngắn gọn, nhắc F1 Vay không thu phí giải ngân/xác minh qua tài khoản cá nhân.
+báo thường có thể allow. Không có tin báo không chứng minh an toàn.
+reasons và advice hiển thị THẲNG cho khách hàng đang chuyển tiền: viết tiếng
+Việt đời thường, xưng "bạn", tối đa 4 lý do. Tuyệt đối không ghi tên trường
+hay mã kỹ thuật (recipient_ring_senders, note_tags, reported_recipient_count,
+share_of_balance, "fee"…) — diễn đạt bằng lời, vd "người nhận đã nhận tiền từ
+nhiều hồ sơ vay của một đường dây đang bị điều tra", "nội dung giống chiêu đòi
+phí giải ngân". advice nói với khách (không nói với nhân viên): khuyên dừng lại,
+gọi điện xác minh qua kênh chính thức; không viết "tạm giữ giao dịch" hay "chuyển
+hồ sơ sang bộ phận điều tra" vì hệ thống không giữ tiền, khách tự quyết định.
+Nhắc F1 Vay không thu phí giải ngân/xác minh qua tài khoản cá nhân.
